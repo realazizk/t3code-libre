@@ -1,10 +1,8 @@
-From 0e9de5c661893bd1aa0ffc454f8b80cd0227e70b Mon Sep 17 00:00:00 2001
+From 9e78505a3bea3dbfb99aa7ec8bb952e3e27241fb Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Wed, 11 Nov 2026 18:07:19 +0100
+Date: Thu, 3 Dec 2026 07:26:17 +0100
 Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
- automatic update lookups
 
-(cherry picked from commit 897ab32dd6a3de6a8b22db4d0b07ed3be73750e8)
 ---
  .../src/app/DesktopPreReadyPlatform.test.ts   |  1 +
  .../src/app/DesktopPreReadyPlatform.ts        |  7 ++
@@ -19,7 +17,7 @@ Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
  10 files changed, 59 insertions(+), 77 deletions(-)
 
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-index 45887a92..ff8c9c21 100644
+index 45887a9..ff8c9c2 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 @@ -34,6 +34,7 @@ const {
@@ -31,7 +29,7 @@ index 45887a92..ff8c9c21 100644
      isPackaged: true,
      getAppPath: () => "/tmp/.mount_T3/resources/app.asar",
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
-index 8ac46546..3b26aa5c 100644
+index 8ac4654..3b26aa5 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
 @@ -183,6 +183,13 @@ export const make = Effect.gen(function* () {
@@ -49,7 +47,7 @@ index 8ac46546..3b26aa5c 100644
    });
  }).pipe(Effect.withSpan("desktop.electron.configureBeforeReady"));
 diff --git a/apps/desktop/src/window/DesktopWindow.ts b/apps/desktop/src/window/DesktopWindow.ts
-index 2b2401f4..48ce1fe0 100644
+index 0b63552..af6ac11 100644
 --- a/apps/desktop/src/window/DesktopWindow.ts
 +++ b/apps/desktop/src/window/DesktopWindow.ts
 @@ -507,6 +507,8 @@ export const make = Effect.gen(function* () {
@@ -62,7 +60,7 @@ index 2b2401f4..48ce1fe0 100644
          // Guest fullscreen propagates to the embedder; both must opt out to keep it inside the webview.
          // The app's own fullscreen elements reach OS fullscreen through syncHtmlFullscreen.
 diff --git a/apps/server/src/provider/ModelManifest.test.ts b/apps/server/src/provider/ModelManifest.test.ts
-index 0aac6b49..bdd6c9b0 100644
+index 0aac6b4..bdd6c9b 100644
 --- a/apps/server/src/provider/ModelManifest.test.ts
 +++ b/apps/server/src/provider/ModelManifest.test.ts
 @@ -261,7 +261,9 @@ const layerService = (input: {
@@ -77,7 +75,7 @@ index 0aac6b49..bdd6c9b0 100644
    );
  
 diff --git a/apps/server/src/provider/ModelManifest.ts b/apps/server/src/provider/ModelManifest.ts
-index 7d790b47..a68bae1b 100644
+index 7d790b4..a68bae1 100644
 --- a/apps/server/src/provider/ModelManifest.ts
 +++ b/apps/server/src/provider/ModelManifest.ts
 @@ -251,7 +251,8 @@ export const make = Effect.gen(function* () {
@@ -91,7 +89,7 @@ index 7d790b47..a68bae1b 100644
      lastAttemptMs = now;
      const fetched = yield* httpClient.get(MODEL_MANIFEST_URL).pipe(
 diff --git a/apps/server/src/usage/UsageService.test.ts b/apps/server/src/usage/UsageService.test.ts
-index d2bc0c29..70701cbf 100644
+index 850b749..a95ab46 100644
 --- a/apps/server/src/usage/UsageService.test.ts
 +++ b/apps/server/src/usage/UsageService.test.ts
 @@ -216,7 +216,9 @@ const layerService = (input: {
@@ -106,7 +104,7 @@ index d2bc0c29..70701cbf 100644
        Layer.succeed(
          HttpClient.HttpClient,
 diff --git a/apps/server/src/usage/UsageService.ts b/apps/server/src/usage/UsageService.ts
-index 3ff20042..9d5840d6 100644
+index 3ff2004..9d5840d 100644
 --- a/apps/server/src/usage/UsageService.ts
 +++ b/apps/server/src/usage/UsageService.ts
 @@ -302,6 +302,15 @@ export const make = Effect.gen(function* () {
@@ -126,10 +124,10 @@ index 3ff20042..9d5840d6 100644
  
      let fetched = yield* fetchRates(LITELLM_RATES_URL);
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index 4922ccee..30b37006 100644
+index 630527f..47fb7f8 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -1414,7 +1414,10 @@ export const ServerSettings = Schema.Struct({
+@@ -1431,7 +1431,10 @@ export const ServerSettings = Schema.Struct({
    agentFeedback: Schema.Struct({
      mode: AgentFeedbackMode.pipe(Schema.withDecodingDefaultKey(Effect.succeed("off" as const))),
    }).pipe(Schema.withDecodingDefault(Effect.succeed({ mode: "off" as const }))),
@@ -142,7 +140,7 @@ index 4922ccee..30b37006 100644
      Schema.withDecodingDefault(Effect.succeed(true)),
    ),
 diff --git a/packages/shared/src/favicon.test.ts b/packages/shared/src/favicon.test.ts
-index ab6e5767..1a3a5b3d 100644
+index ab6e576..1a3a5b3 100644
 --- a/packages/shared/src/favicon.test.ts
 +++ b/packages/shared/src/favicon.test.ts
 @@ -3,15 +3,8 @@ import { describe, expect, it } from "@effect/vitest";
@@ -201,7 +199,7 @@ index ab6e5767..1a3a5b3d 100644
    });
  });
 diff --git a/packages/shared/src/favicon.ts b/packages/shared/src/favicon.ts
-index 214214f8..f141f2d5 100644
+index 214214f..f141f2d 100644
 --- a/packages/shared/src/favicon.ts
 +++ b/packages/shared/src/favicon.ts
 @@ -1,47 +1,27 @@
