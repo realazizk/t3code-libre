@@ -1,6 +1,6 @@
-From 9e78505a3bea3dbfb99aa7ec8bb952e3e27241fb Mon Sep 17 00:00:00 2001
+From 95415b88aaeb6a0f3b5b86e2dd79aaab64b5027f Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Thu, 3 Dec 2026 07:26:17 +0100
+Date: Mon, 7 Dec 2026 13:17:46 +0100
 Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
 
 ---
@@ -9,18 +9,18 @@ Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
  apps/desktop/src/window/DesktopWindow.ts      |  2 +
  .../server/src/provider/ModelManifest.test.ts |  4 +-
  apps/server/src/provider/ModelManifest.ts     |  3 +-
- apps/server/src/usage/UsageService.test.ts    |  4 +-
- apps/server/src/usage/UsageService.ts         |  9 +++
+ apps/server/src/usage/UsageService.test.ts    |  6 +-
+ apps/server/src/usage/UsageService.ts         | 17 ++++-
  packages/contracts/src/settings.ts            |  5 +-
- packages/shared/src/favicon.test.ts           | 30 +++-----
+ packages/shared/src/favicon.test.ts           | 29 ++++++--
  packages/shared/src/favicon.ts                | 71 +++++--------------
- 10 files changed, 59 insertions(+), 77 deletions(-)
+ 10 files changed, 78 insertions(+), 67 deletions(-)
 
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-index 45887a9..ff8c9c2 100644
+index f418a6f..4be6368 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.test.ts
-@@ -34,6 +34,7 @@ const {
+@@ -33,6 +33,7 @@ const {
  vi.mock("electron", () => ({
    app: {
      setDesktopName: setDesktopNameMock,
@@ -29,10 +29,10 @@ index 45887a9..ff8c9c2 100644
      isPackaged: true,
      getAppPath: () => "/tmp/.mount_T3/resources/app.asar",
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
-index 8ac4654..3b26aa5 100644
+index 7733980..bfa9604 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
-@@ -183,6 +183,13 @@ export const make = Effect.gen(function* () {
+@@ -202,6 +202,13 @@ export const make = Effect.gen(function* () {
        }
      }
  
@@ -47,10 +47,10 @@ index 8ac4654..3b26aa5 100644
    });
  }).pipe(Effect.withSpan("desktop.electron.configureBeforeReady"));
 diff --git a/apps/desktop/src/window/DesktopWindow.ts b/apps/desktop/src/window/DesktopWindow.ts
-index 0b63552..af6ac11 100644
+index 5ad1515..3a85729 100644
 --- a/apps/desktop/src/window/DesktopWindow.ts
 +++ b/apps/desktop/src/window/DesktopWindow.ts
-@@ -507,6 +507,8 @@ export const make = Effect.gen(function* () {
+@@ -508,6 +508,8 @@ export const make = Effect.gen(function* () {
          contextIsolation: true,
          nodeIntegration: false,
          sandbox: true,
@@ -60,10 +60,10 @@ index 0b63552..af6ac11 100644
          // Guest fullscreen propagates to the embedder; both must opt out to keep it inside the webview.
          // The app's own fullscreen elements reach OS fullscreen through syncHtmlFullscreen.
 diff --git a/apps/server/src/provider/ModelManifest.test.ts b/apps/server/src/provider/ModelManifest.test.ts
-index 0aac6b4..bdd6c9b 100644
+index 68e11b5..4626834 100644
 --- a/apps/server/src/provider/ModelManifest.test.ts
 +++ b/apps/server/src/provider/ModelManifest.test.ts
-@@ -261,7 +261,9 @@ const layerService = (input: {
+@@ -131,7 +131,9 @@ const layerService = (input: {
  }) =>
    ServerConfig.layerTest(process.cwd(), { prefix: input.prefix }).pipe(
      Layer.provideMerge(NodeServices.layer),
@@ -89,32 +89,44 @@ index 7d790b4..a68bae1 100644
      lastAttemptMs = now;
      const fetched = yield* httpClient.get(MODEL_MANIFEST_URL).pipe(
 diff --git a/apps/server/src/usage/UsageService.test.ts b/apps/server/src/usage/UsageService.test.ts
-index 850b749..a95ab46 100644
+index 155b435..acd8d31 100644
 --- a/apps/server/src/usage/UsageService.test.ts
 +++ b/apps/server/src/usage/UsageService.test.ts
-@@ -216,7 +216,9 @@ const layerService = (input: {
+@@ -270,7 +270,11 @@ const layerService = (input: {
      Layer.provideMerge(Layer.succeed(HostProcess.Platform, input.platform ?? "linux")),
      Layer.provideMerge(Layer.succeed(HostProcess.Hostname, input.hostname ?? "usage-test-host")),
      Layer.provideMerge(Layer.succeed(HostProcess.HomeDirectory, input.home)),
--    Layer.provideMerge(ServerSettings.layerTest(input.settings)),
+-    Layer.provideMerge(ServerSettings.layerTest(grantUsageAccess(input.settings))),
 +    Layer.provideMerge(
-+      ServerSettings.layerTest({ enableProviderUpdateChecks: true, ...input.settings }),
++      ServerSettings.layerTest(
++        grantUsageAccess({ enableProviderUpdateChecks: true, ...input.settings }),
++      ),
 +    ),
      Layer.provideMerge(
        Layer.succeed(
          HttpClient.HttpClient,
 diff --git a/apps/server/src/usage/UsageService.ts b/apps/server/src/usage/UsageService.ts
-index 3ff2004..9d5840d 100644
+index 845cbdf..b55b371 100644
 --- a/apps/server/src/usage/UsageService.ts
 +++ b/apps/server/src/usage/UsageService.ts
-@@ -302,6 +302,15 @@ export const make = Effect.gen(function* () {
-     const maxAgeMs = force ? RATES_REFRESH_FLOOR_MS : RATES_TTL_MS;
+@@ -582,11 +582,24 @@ export const make = Effect.gen(function* () {
+     );
+   });
+ 
+-  const ensureRates = Effect.fn("UsageService.ensureRates")(function* (force: boolean) {
++  const ensureRates = Effect.fn("UsageService.ensureRates")(function* (
++    force: boolean,
++    explicit = false,
++  ) {
      yield* loadSavedRates;
+     const now = yield* Clock.currentTimeMillis;
+     const maxAgeMs = force ? RATES_REFRESH_FLOOR_MS : RATES_TTL_MS;
      if (ratesFetchedAtMs !== null && now - ratesFetchedAtMs < maxAgeMs) return;
 +
-+    // Privacy build: automatic price-list fetches from GitHub follow the provider update
-+    // checks setting (off by default); an explicit refresh still fetches.
-+    if (!force) {
++    // Privacy build: automatic price-list fetches from GitHub (stale table, unlisted models)
++    // follow the provider update checks setting (off by default); only an explicit user
++    // refresh fetches regardless.
++    if (!explicit) {
 +      const settings = yield* settingsService.getSettings.pipe(
 +        Effect.catchCause(() => Effect.succeed(null)),
 +      );
@@ -122,12 +134,21 @@ index 3ff2004..9d5840d 100644
 +    }
      if (ratesLastFailedAtMs !== null && now - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS) return;
  
-     let fetched = yield* fetchRates(LITELLM_RATES_URL);
+     // When cached rates are already available, refresh stale tables in the background so a slow
+@@ -660,7 +673,7 @@ export const make = Effect.gen(function* () {
+     for (const model of unlisted) checkedUnlistedModels.add(model);
+   });
+ 
+-  const refreshRates = ensureRates(true).pipe(
++  const refreshRates = ensureRates(true, true).pipe(
+     Effect.map(pricing),
+     Effect.withSpan("UsageService.refreshRates"),
+   );
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index 630527f..47fb7f8 100644
+index c6aeec4..e3474f1 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -1431,7 +1431,10 @@ export const ServerSettings = Schema.Struct({
+@@ -1457,7 +1457,10 @@ export const ServerSettings = Schema.Struct({
    agentFeedback: Schema.Struct({
      mode: AgentFeedbackMode.pipe(Schema.withDecodingDefaultKey(Effect.succeed("off" as const))),
    }).pipe(Schema.withDecodingDefault(Effect.succeed({ mode: "off" as const }))),
@@ -140,10 +161,10 @@ index 630527f..47fb7f8 100644
      Schema.withDecodingDefault(Effect.succeed(true)),
    ),
 diff --git a/packages/shared/src/favicon.test.ts b/packages/shared/src/favicon.test.ts
-index ab6e576..1a3a5b3 100644
+index 057d380..1a3a5b3 100644
 --- a/packages/shared/src/favicon.test.ts
 +++ b/packages/shared/src/favicon.test.ts
-@@ -3,15 +3,8 @@ import { describe, expect, it } from "@effect/vitest";
+@@ -3,20 +3,35 @@ import { describe, expect, it } from "@effect/vitest";
  import { faviconUrlForOrigin, toolActivityFaviconUrl } from "./favicon.ts";
  
  describe("faviconUrlForOrigin", () => {
@@ -152,16 +173,12 @@ index ab6e576..1a3a5b3 100644
 -      "https://www.google.com/s2/favicons?domain=github.com&sz=64",
 -    );
 -  });
--
--  // regression: #5838 no favicon request for missing or non-http origins
--  it.each([null, "invalid URL", "file:///tmp/private"])(
--    "rejects an invalid or unsupported origin %s",
 +  it.each([null, "invalid URL", "file:///tmp/private", "https://github.com/pingdotgg/t3code"])(
 +    "never asks a third-party favicon service about %s",
-     (origin) => {
-       expect(faviconUrlForOrigin(origin)).toBeNull();
-     },
-@@ -19,27 +12,26 @@ describe("faviconUrlForOrigin", () => {
++    (origin) => {
++      expect(faviconUrlForOrigin(origin)).toBeNull();
++    },
++  );
  });
  
  describe("toolActivityFaviconUrl", () => {
@@ -176,27 +193,19 @@ index ab6e576..1a3a5b3 100644
        "http://localhost:5173/favicon.ico",
      );
    });
- 
--  it("accepts provider-supplied image URLs but rejects extension URLs", () => {
++
 +  it("accepts inline provider images but never remote image URLs", () => {
 +    const inline = "data:image/png;base64,AAAA";
 +    expect(
 +      toolActivityFaviconUrl({ pageUrl: "https://example.com", faviconUrl: inline }, "light"),
 +    ).toBe(inline);
-     expect(
-       toolActivityFaviconUrl(
-         { pageUrl: "https://example.com/docs", faviconUrl: "https://example.com/icon.png" },
-         "light",
-       ),
--    ).toBe("https://example.com/icon.png");
--    expect(
--      toolActivityFaviconUrl(
--        { pageUrl: "https://example.com/docs", faviconUrl: "chrome-extension://example/_favicon/" },
--        "light",
--      ),
--    ).toBe("https://example.com/favicon.ico");
++    expect(
++      toolActivityFaviconUrl(
++        { pageUrl: "https://example.com/docs", faviconUrl: "https://example.com/icon.png" },
++        "light",
++      ),
 +    ).toBeNull();
-   });
++  });
  });
 diff --git a/packages/shared/src/favicon.ts b/packages/shared/src/favicon.ts
 index 214214f..f141f2d 100644

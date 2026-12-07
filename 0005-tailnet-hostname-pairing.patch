@@ -1,6 +1,6 @@
-From 54ab27034688f209ec3ccd4b19faabb0fa7d35e3 Mon Sep 17 00:00:00 2001
+From 976d6cec0fcffd67cd35c3b8270225b58f9099b1 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Thu, 3 Dec 2026 07:26:17 +0100
+Date: Mon, 7 Dec 2026 13:17:46 +0100
 Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
 
 ---
@@ -14,10 +14,10 @@ Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
  7 files changed, 116 insertions(+), 22 deletions(-)
 
 diff --git a/apps/desktop/src/backend/DesktopServerExposure.test.ts b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-index c222237..274b9d2 100644
+index d2d8ae0..7397d9d 100644
 --- a/apps/desktop/src/backend/DesktopServerExposure.test.ts
 +++ b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-@@ -475,6 +475,7 @@ describe("DesktopServerExposure", () => {
+@@ -381,6 +381,7 @@ describe("DesktopServerExposure", () => {
                  "http://127.0.0.1:4173/",
                  "http://192.168.1.20:4173/",
                  `http://${address}:4173/`,
@@ -26,7 +26,7 @@ index c222237..274b9d2 100644
                ],
              );
 diff --git a/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts b/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
-index 397a757..e3176de 100644
+index 1e279da..e577d58 100644
 --- a/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
 +++ b/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
 @@ -37,6 +37,37 @@ describe("tailscale endpoint provider", () => {
@@ -64,14 +64,14 @@ index 397a757..e3176de 100644
 +    }).pipe(Effect.provide(layerUnusedTailscaleExternalServices)),
 +  );
 +
-   it.effect("keeps native Tailscale interfaces with missing, malformed, or stale status", () =>
-     Effect.gen(function* () {
-       for (const interfaceName of ["tailscale0", "Tailscale"]) {
+   it.effect(
+     "recognizes a macOS Tailscale tunnel by its IPv6 address when status is unavailable",
+     () =>
 diff --git a/apps/desktop/src/backend/tailscaleEndpointProvider.ts b/apps/desktop/src/backend/tailscaleEndpointProvider.ts
-index 1b8d9df..e9a76cf 100644
+index ec498bd..e417c00 100644
 --- a/apps/desktop/src/backend/tailscaleEndpointProvider.ts
 +++ b/apps/desktop/src/backend/tailscaleEndpointProvider.ts
-@@ -85,6 +85,27 @@ const probeServesThisBackend = (localHttpUrl: string) => (baseUrl: string) =>
+@@ -121,6 +121,27 @@ const probeServesThisBackend = (localHttpUrl: string) => (baseUrl: string) =>
      Effect.orElseSucceed(() => false),
    );
  
@@ -99,7 +99,7 @@ index 1b8d9df..e9a76cf 100644
  const resolveTailscaleMagicDnsAdvertisedEndpoint = Effect.fn(
    "resolveTailscaleMagicDnsAdvertisedEndpoint",
  )(function* (input: {
-@@ -157,9 +178,20 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
+@@ -193,9 +214,20 @@ export const resolveTailscaleAdvertisedEndpoints = Effect.fn("resolveTailscaleAd
        ...(input.probe === undefined ? {} : { probe: input.probe }),
      });
  
@@ -123,7 +123,7 @@ index 1b8d9df..e9a76cf 100644
    },
  );
 diff --git a/apps/mobile/src/features/connection/pairing.test.ts b/apps/mobile/src/features/connection/pairing.test.ts
-index a3f2fab..571d336 100644
+index 822d768..85c85d3 100644
 --- a/apps/mobile/src/features/connection/pairing.test.ts
 +++ b/apps/mobile/src/features/connection/pairing.test.ts
 @@ -16,6 +16,15 @@ describe("buildPairingUrl", () => {
@@ -139,9 +139,9 @@ index a3f2fab..571d336 100644
 +    );
 +  });
 +
-   it("preserves an explicit scheme for an IP address", () => {
-     expect(buildPairingUrl("https://192.168.1.100:3773", "pairing-token")).toBe(
-       "https://192.168.1.100:3773/#token=pairing-token",
+   it("pairs with the address's own origin when the address carries a query", () => {
+     const pairingUrl = buildPairingUrl(
+       "https://remote.example.com/?host=https%3A%2F%2Fother.example.com",
 diff --git a/apps/mobile/src/features/connection/pairing.ts b/apps/mobile/src/features/connection/pairing.ts
 index 2d9b129..3916340 100644
 --- a/apps/mobile/src/features/connection/pairing.ts
@@ -184,10 +184,10 @@ index 2d9b129..3916340 100644
      url.search = "";
      url.hash = new URLSearchParams([["token", c]]).toString();
 diff --git a/packages/shared/src/remote.test.ts b/packages/shared/src/remote.test.ts
-index 30f30a2..b53f957 100644
+index 890d61d..9bdab09 100644
 --- a/packages/shared/src/remote.test.ts
 +++ b/packages/shared/src/remote.test.ts
-@@ -107,11 +107,28 @@ describe("remote", () => {
+@@ -61,11 +61,28 @@ describe("remote", () => {
        }),
      ).toEqual({
        credential: "pairing-token",
@@ -215,9 +215,9 @@ index 30f30a2..b53f957 100644
 +    );
 +  });
 +
-   it("rejects unsupported direct pairing URL protocols", () => {
-     let pairingUrlError: unknown;
-     try {
+   it("round-trips pairing urls through app links on every channel scheme", () => {
+     const pairingUrl = "https://vps.example.com/pair#token=ABC123";
+     const appLink = buildPairingAppLink(pairingUrl);
 diff --git a/packages/shared/src/remote.ts b/packages/shared/src/remote.ts
 index 69439fe..5b9831c 100644
 --- a/packages/shared/src/remote.ts
