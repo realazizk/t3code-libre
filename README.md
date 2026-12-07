@@ -1,6 +1,6 @@
 # t3code-libre
 
-A private build of [T3 Code](https://github.com/pingdotgg/t3code) (v0.1.13): upstream source
+A private build of [T3 Code](https://github.com/pingdotgg/t3code) (v0.1.14): upstream source
 plus a set of patches. This repo holds only the patches and packaging, not the source itself.
 
 ## Downloads
@@ -12,7 +12,7 @@ from this repo ([workflow](.github/workflows/release.yml)), so you can check whe
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify T3-Code-libre-0.1.14-1-x86_64.AppImage --repo realazizk/t3code-libre
+gh attestation verify T3-Code-libre-0.1.14-2-x86_64.AppImage --repo realazizk/t3code-libre
 ```
 
 The Windows installer is not code-signed, so SmartScreen warns the first time you run it.
@@ -25,7 +25,7 @@ What the patches change:
 | `0002` | No in-app update feed; your package manager handles updates |
 | `0003` | T3 accounts (Clerk) and the T3 Connect relay/tunnel removed |
 | `0004` | No Google favicon lookups, spellcheck downloads, or automatic model/price/version lookups |
-| `0005` | Pair devices by tailnet hostname / MagicDNS over plain http |
+| `0005` | Pair devices by tailnet hostname / MagicDNS over plain http (public hostnames still default to https) |
 | `0006` | Android app without Google Play Services, Firebase, ML Kit, telemetry, or accounts |
 | `0007` | Lockfile matching the removed dependencies |
 

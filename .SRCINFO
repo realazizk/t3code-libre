@@ -1,7 +1,7 @@
 pkgbase = t3code
 	pkgdesc = Desktop control surface for local coding agents (private build: no telemetry, accounts, or cloud relay)
 	pkgver = 0.1.14
-	pkgrel = 1
+	pkgrel = 2
 	url = https://github.com/pingdotgg/t3code
 	install = t3code.install
 	arch = x86_64
@@ -61,7 +61,7 @@ pkgbase = t3code
 	sha256sums = baec1e3119b06d9725d82f14273d86294964365ddd6c709ed9b095d78d74b103
 	sha256sums = bb93b93dec8336b164c81b36b4debc19ec528b173c0eb3e514b1097df335c697
 	sha256sums = 2259f8a5a3b8077fcaa301fa01d7562e2fc3c4e62f481eec5c6de2c51f7b9c02
-	sha256sums = 867d8d952d733844a8f865c30961ea766e1b277cb0d25d757704178c64c27b39
+	sha256sums = 92b7a232e31b0bdfa6717e14ed97ca2628ad5fb81d2f424e6fe3f52256d4015f
 	sha256sums = b761ed54df7cd5e4c3a4c55dfde02b1aed73e62eeb3e71bd9fb687d22a165a6e
 	sha256sums = 86f8dc332054060c867d48e4e2a29f1af6cee16a2062639c5ea9dceeb4e0ba05
 	sha256sums = 3c3349d80453f2c372e16782a914b8742c3b68faac0e15555008cef6e1bc5814
