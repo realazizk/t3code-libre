@@ -15,7 +15,7 @@
 
 pkgname=t3code
 pkgver=0.1.14
-pkgrel=1
+pkgrel=2
 pkgdesc='Desktop control surface for local coding agents (private build: no telemetry, accounts, or cloud relay)'
 arch=('x86_64')
 url='https://github.com/pingdotgg/t3code'
@@ -82,7 +82,7 @@ sha256sums=('3b78f8ec837a03802d86c1c38987a1b0d5e5f9c8c6ca88b6c159123b2cd82f6a'
             'baec1e3119b06d9725d82f14273d86294964365ddd6c709ed9b095d78d74b103'
             'bb93b93dec8336b164c81b36b4debc19ec528b173c0eb3e514b1097df335c697'
             '2259f8a5a3b8077fcaa301fa01d7562e2fc3c4e62f481eec5c6de2c51f7b9c02'
-            '867d8d952d733844a8f865c30961ea766e1b277cb0d25d757704178c64c27b39'
+            '92b7a232e31b0bdfa6717e14ed97ca2628ad5fb81d2f424e6fe3f52256d4015f'
             'b761ed54df7cd5e4c3a4c55dfde02b1aed73e62eeb3e71bd9fb687d22a165a6e'
             '86f8dc332054060c867d48e4e2a29f1af6cee16a2062639c5ea9dceeb4e0ba05'
             '3c3349d80453f2c372e16782a914b8742c3b68faac0e15555008cef6e1bc5814'
