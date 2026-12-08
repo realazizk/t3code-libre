@@ -1,6 +1,6 @@
-From 95415b88aaeb6a0f3b5b86e2dd79aaab64b5027f Mon Sep 17 00:00:00 2001
+From 71774eac7bb74c9977e128520699d756a1f64d1e Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Mon, 7 Dec 2026 13:17:46 +0100
+Date: Tue, 8 Dec 2026 09:01:18 +0100
 Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
 
 ---
@@ -47,7 +47,7 @@ index 7733980..bfa9604 100644
    });
  }).pipe(Effect.withSpan("desktop.electron.configureBeforeReady"));
 diff --git a/apps/desktop/src/window/DesktopWindow.ts b/apps/desktop/src/window/DesktopWindow.ts
-index 5ad1515..3a85729 100644
+index 0ea0c23..27faffa 100644
 --- a/apps/desktop/src/window/DesktopWindow.ts
 +++ b/apps/desktop/src/window/DesktopWindow.ts
 @@ -508,6 +508,8 @@ export const make = Effect.gen(function* () {
@@ -89,7 +89,7 @@ index 7d790b4..a68bae1 100644
      lastAttemptMs = now;
      const fetched = yield* httpClient.get(MODEL_MANIFEST_URL).pipe(
 diff --git a/apps/server/src/usage/UsageService.test.ts b/apps/server/src/usage/UsageService.test.ts
-index 155b435..acd8d31 100644
+index b10bc4e..667f27d 100644
 --- a/apps/server/src/usage/UsageService.test.ts
 +++ b/apps/server/src/usage/UsageService.test.ts
 @@ -270,7 +270,11 @@ const layerService = (input: {
@@ -106,10 +106,10 @@ index 155b435..acd8d31 100644
        Layer.succeed(
          HttpClient.HttpClient,
 diff --git a/apps/server/src/usage/UsageService.ts b/apps/server/src/usage/UsageService.ts
-index 845cbdf..b55b371 100644
+index d6f2a14..af4addc 100644
 --- a/apps/server/src/usage/UsageService.ts
 +++ b/apps/server/src/usage/UsageService.ts
-@@ -582,11 +582,24 @@ export const make = Effect.gen(function* () {
+@@ -584,11 +584,24 @@ export const make = Effect.gen(function* () {
      );
    });
  
@@ -135,7 +135,7 @@ index 845cbdf..b55b371 100644
      if (ratesLastFailedAtMs !== null && now - ratesLastFailedAtMs < RATES_REFRESH_FLOOR_MS) return;
  
      // When cached rates are already available, refresh stale tables in the background so a slow
-@@ -660,7 +673,7 @@ export const make = Effect.gen(function* () {
+@@ -662,7 +675,7 @@ export const make = Effect.gen(function* () {
      for (const model of unlisted) checkedUnlistedModels.add(model);
    });
  
@@ -145,10 +145,10 @@ index 845cbdf..b55b371 100644
      Effect.withSpan("UsageService.refreshRates"),
    );
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index c6aeec4..e3474f1 100644
+index 16d626a..2a0fafe 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -1457,7 +1457,10 @@ export const ServerSettings = Schema.Struct({
+@@ -1467,7 +1467,10 @@ export const ServerSettings = Schema.Struct({
    agentFeedback: Schema.Struct({
      mode: AgentFeedbackMode.pipe(Schema.withDecodingDefaultKey(Effect.succeed("off" as const))),
    }).pipe(Schema.withDecodingDefault(Effect.succeed({ mode: "off" as const }))),

@@ -1,6 +1,6 @@
-From 976d6cec0fcffd67cd35c3b8270225b58f9099b1 Mon Sep 17 00:00:00 2001
+From a9d12947ffb3c9790473e0a10e489bd81e7ec955 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Mon, 7 Dec 2026 13:17:46 +0100
+Date: Tue, 8 Dec 2026 09:01:18 +0100
 Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
 
 ---
@@ -14,10 +14,10 @@ Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
  7 files changed, 116 insertions(+), 22 deletions(-)
 
 diff --git a/apps/desktop/src/backend/DesktopServerExposure.test.ts b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-index d2d8ae0..7397d9d 100644
+index 897e903..67eb71d 100644
 --- a/apps/desktop/src/backend/DesktopServerExposure.test.ts
 +++ b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-@@ -381,6 +381,7 @@ describe("DesktopServerExposure", () => {
+@@ -386,6 +386,7 @@ describe("DesktopServerExposure", () => {
                  "http://127.0.0.1:4173/",
                  "http://192.168.1.20:4173/",
                  `http://${address}:4173/`,

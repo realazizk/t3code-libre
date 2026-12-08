@@ -12,7 +12,7 @@ from this repo ([workflow](.github/workflows/release.yml)), so you can check whe
 
 ```sh
 sha256sum -c SHA256SUMS --ignore-missing
-gh attestation verify T3-Code-libre-0.1.14-1-x86_64.AppImage --repo realazizk/t3code-libre
+gh attestation verify T3-Code-libre-0.1.15-1-x86_64.AppImage --repo realazizk/t3code-libre
 ```
 
 The Windows installer is not code-signed, so SmartScreen warns the first time you run it.
@@ -48,8 +48,8 @@ dependency check: `PATH=/path/to/node26/bin:$PATH makepkg -sid`.
 ## Getting the patched source (Windows, macOS, Android, other Linux)
 
 ```sh
-scripts/prepare-source.sh          # → build/t3code-0.1.14
-cd build/t3code-0.1.14
+scripts/prepare-source.sh          # → build/t3code-0.1.15
+cd build/t3code-0.1.15
 ../../scripts/ci/install-toolchain.sh   # pinned pnpm + vite-plus, then the workspace install
 export PATH="$PWD/../toolchain/node_modules/.bin:$PATH"
 ```
@@ -62,7 +62,7 @@ The script downloads the upstream release tarball, checks it against the sha256 
 From the patched source, after the steps above:
 
 ```sh
-export PKGVER=0.1.14
+export PKGVER=0.1.15
 ../../scripts/ci/build-desktop.sh linux AppImage      # other Linux distros
 ../../scripts/ci/build-desktop.sh win nsis            # on Windows, in Git Bash
 ../../scripts/ci/build-desktop.sh mac dmg arm64       # on a Mac; x64 for Intel

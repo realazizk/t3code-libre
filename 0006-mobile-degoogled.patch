@@ -1,6 +1,6 @@
-From 88b4e17ed663d92865a84b6e0c63d209702d503c Mon Sep 17 00:00:00 2001
+From 496c1b1e960ae0028b3e752459a0ff858c5bcf52 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Mon, 7 Dec 2026 13:17:46 +0100
+Date: Tue, 8 Dec 2026 09:01:18 +0100
 Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
 
 ---
@@ -42,12 +42,12 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../liveActivityPreferences.ts                |  109 --
  .../notificationPermissions.ts                |   81 --
  .../agent-awareness/registrationPayload.ts    |   58 -
- .../remoteRegistration.test.ts                |  793 -----------
+ .../remoteRegistration.test.ts                |  796 -----------
  .../agent-awareness/remoteRegistration.ts     | 1182 -----------------
  .../features/cloud/CloudAuthProvider.test.ts  |  111 --
  .../src/features/cloud/CloudAuthProvider.tsx  |   32 -
  .../cloud/ConnectOnboardingRouteScreen.tsx    |  123 --
- .../features/cloud/T3ConnectProfilePage.tsx   |  290 ----
+ .../features/cloud/T3ConnectProfilePage.tsx   |  297 -----
  .../mobile/src/features/cloud/cloud-drafts.ts |   58 -
  .../src/features/cloud/cloudAccountService.ts |  108 --
  .../features/cloud/connectOnboarding.test.ts  |   48 -
@@ -55,7 +55,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../features/cloud/connectOnboardingOptOut.ts |   19 -
  .../features/cloud/linkEnvironment.test.ts    |  313 -----
  .../src/features/cloud/linkEnvironment.ts     |  341 -----
- .../src/features/cloud/managedRelayState.ts   |   69 -
+ .../src/features/cloud/managedRelayState.ts   |   99 --
  .../mobile/src/features/cloud/publicConfig.ts |  102 +-
  .../connection/CloudEnvironmentRows.tsx       |   16 +-
  .../ConnectionsNewRouteScreen.test.tsx        |    7 -
@@ -96,7 +96,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../state/use-remote-environment-registry.ts  |   11 +-
  ...@clerk__expo-native-components@1.0.0.patch |  132 --
  pnpm-workspace.yaml                           |    6 -
- 92 files changed, 506 insertions(+), 8888 deletions(-)
+ 92 files changed, 506 insertions(+), 8928 deletions(-)
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/build.gradle
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
@@ -225,7 +225,7 @@ index 518875b..65c65dd 100644
 +  expect(config.plugins).toContain("./plugins/withNoGooglePlayServices.cjs");
  });
 diff --git a/apps/mobile/app.config.ts b/apps/mobile/app.config.ts
-index 87fd958..b47e438 100644
+index 21768cc..41c3dc8 100644
 --- a/apps/mobile/app.config.ts
 +++ b/apps/mobile/app.config.ts
 @@ -12,19 +12,10 @@ process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
@@ -371,16 +371,16 @@ index 87fd958..b47e438 100644
      [
        "expo-quick-actions",
        {
-@@ -417,6 +387,8 @@ const config: ExpoConfig = {
-       {
-         cameraPermission: "Allow T3 Code to access your camera so you can scan pairing QR codes.",
+@@ -418,6 +388,8 @@ const config: ExpoConfig = {
+         cameraPermission:
+           "Allow T3 Code to use your camera to scan pairing QR codes and take photos to attach.",
          microphonePermission: false,
 +        // iOS scans with AVFoundation. Android does not link expo-camera (package.json) and
 +        // scans with ZXing in modules/t3-qr-scanner, so ML Kit never ships.
          barcodeScannerEnabled: true,
          recordAudioAndroid: false,
        },
-@@ -444,18 +416,19 @@ const config: ExpoConfig = {
+@@ -445,18 +417,19 @@ const config: ExpoConfig = {
          android: {
            minSdkVersion: 24,
            // SDK 58 lacks Kotlin 2.3's runtime-inert annotation. R8 needs explicit InputMerger constructors for widgets.
@@ -405,7 +405,7 @@ index 87fd958..b47e438 100644
          },
        },
      ],
-@@ -478,26 +451,8 @@ const config: ExpoConfig = {
+@@ -480,26 +453,8 @@ const config: ExpoConfig = {
    extra: {
      appVariant: APP_VARIANT,
      iosPersonalTeamBuild: isIosPersonalTeamBuild,
@@ -2748,7 +2748,7 @@ index 9626dea..7f4942a 100644
    }
  }
 diff --git a/apps/mobile/package.json b/apps/mobile/package.json
-index 18dd9d9..4fc6450 100644
+index 5c33710..173c2d4 100644
 --- a/apps/mobile/package.json
 +++ b/apps/mobile/package.json
 @@ -21,6 +21,7 @@
@@ -2787,7 +2787,7 @@ index 18dd9d9..4fc6450 100644
      "expo-paste-input": "^0.2.2",
      "expo-quick-actions": "^6.0.2",
      "expo-secure-store": "~58.0.3",
-@@ -117,9 +113,7 @@
+@@ -118,9 +114,7 @@
      "expo-splash-screen": "~58.0.14",
      "expo-sqlite": "~58.0.18",
      "expo-symbols": "~58.0.5",
@@ -2797,7 +2797,7 @@ index 18dd9d9..4fc6450 100644
      "expo-widgets": "58.0.29",
      "gt-react-native": "12.0.0-samsara.15",
      "pele": "catalog:",
-@@ -191,6 +185,11 @@
+@@ -192,6 +186,11 @@
          "exclude": [
            "react-native-pdf-jsi"
          ]
@@ -3015,7 +3015,7 @@ index 0000000..eeb0d6f
 +  echo "    T3CODE_ANDROID_KEYSTORE_ALIAS and T3CODE_ANDROID_KEYSTORE_PASSWORD and rerun, or use apksigner."
 +fi
 diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index c1951e2..63eaa67 100644
+index 0117245..1ec79f3 100644
 --- a/apps/mobile/src/App.tsx
 +++ b/apps/mobile/src/App.tsx
 @@ -20,13 +20,11 @@ import {
@@ -3032,7 +3032,7 @@ index c1951e2..63eaa67 100644
  import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
  import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
  import {
-@@ -110,7 +108,6 @@ import {
+@@ -112,7 +110,6 @@ import {
  } from "./lib/rootNavigation";
  import { pruneNewTaskFlowStates } from "./features/threads/new-task-flow-state";
  import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRouteScreen";
@@ -3040,7 +3040,7 @@ index c1951e2..63eaa67 100644
  import { perfProbe } from "./features/development/perf-probe-hooks";
  
  import "../global.css";
-@@ -142,13 +139,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
+@@ -144,13 +141,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
  }
  
  const appLinking = {
@@ -3054,8 +3054,8 @@ index c1951e2..63eaa67 100644
 +  prefixes: [Linking.createURL("/"), "t3code://", "t3code-dev://", "t3code-preview://"],
    config: { initialRouteName: "Home" },
    filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
-   getInitialURL: async () => (await Linking.getInitialURL()) ?? (await launchWorkspaceURL()),
-@@ -223,7 +214,6 @@ const appServiceDisposers = [
+   getInitialURL: async () =>
+@@ -248,7 +239,6 @@ const appServiceDisposers = [
    startIncomingShareInbox(),
    installAgentNotificationNavigation(linkToAppPath),
    installAppShortcuts(linkToAppPath),
@@ -3063,7 +3063,7 @@ index c1951e2..63eaa67 100644
    installShowcaseCapture(rootPathnameFromState),
  ];
  disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
-@@ -282,13 +272,11 @@ function QuickActionsLanguage() {
+@@ -307,13 +297,11 @@ function QuickActionsLanguage() {
  export default function App() {
    return (
      <RegistryContext.Provider value={appAtomRegistry}>
@@ -3633,10 +3633,10 @@ index c66ed4c..0000000
 -}
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 deleted file mode 100644
-index def448f..0000000
+index 954863b..0000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 +++ /dev/null
-@@ -1,793 +0,0 @@
+@@ -1,796 +0,0 @@
 -/// <reference types="node" />
 -
 -import * as NodeCrypto from "node:crypto";
@@ -4362,6 +4362,9 @@ index def448f..0000000
 -          getT3ChatLink: unexpected,
 -          createT3ChatLinkRequest: unexpected,
 -          unlinkT3Chat: unexpected,
+-          listHostRequests: unexpected,
+-          approveHostRequest: unexpected,
+-          rejectHostRequest: unexpected,
 -          createEnvironmentLinkChallenge: unexpected,
 -          linkEnvironment: unexpected,
 -          unlinkEnvironment: unexpected,
@@ -5904,10 +5907,10 @@ index 49bcc00..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx b/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 deleted file mode 100644
-index fcdf799..0000000
+index 4e40c31..0000000
 --- a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 +++ /dev/null
-@@ -1,290 +0,0 @@
+@@ -1,297 +0,0 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import { msg, T, useGT, useMessages } from "gt-react-native";
 -import { findErrorTraceId } from "@t3tools/client-runtime/errors";
@@ -5931,9 +5934,11 @@ index fcdf799..0000000
 -import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 -import { relayEnvironmentDiscovery } from "../../state/relay";
 -import { useAtomCommand } from "../../state/use-atom-command";
+-import { HostRequestsSection } from "./HostRequestsSection";
 -import {
 -  deregisterManagedRelayEnvironmentCommand,
 -  useManagedRelayEnvironments,
+-  useManagedRelayHostRequests,
 -} from "./managedRelayState";
 -
 -function linkedAtLabel(value: string, locale: string, resolve: MessageResolver): string {
@@ -5973,6 +5978,7 @@ index fcdf799..0000000
 -  const m = useMessages();
 -  const locale = useFormattingLocale();
 -  const environmentsState = useManagedRelayEnvironments();
+-  const hostRequests = useManagedRelayHostRequests();
 -  const deregisterEnvironment = useAtomCommand(deregisterManagedRelayEnvironmentCommand, {
 -    reportFailure: false,
 -  });
@@ -6072,10 +6078,14 @@ index fcdf799..0000000
 -      refreshControl={
 -        <RefreshControl
 -          refreshing={environmentsState.isPending && environmentsState.data !== null}
--          onRefresh={environmentsState.refresh}
+-          onRefresh={() => {
+-            environmentsState.refresh();
+-            hostRequests.refresh();
+-          }}
 -        />
 -      }
 -    >
+-      <HostRequestsSection />
 -      <ClerkSectionHeader>{gt`Registered servers`}</ClerkSectionHeader>
 -
 -      {environmentsState.error ? (
@@ -7175,10 +7185,10 @@ index 53fd86f..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/managedRelayState.ts b/apps/mobile/src/features/cloud/managedRelayState.ts
 deleted file mode 100644
-index 3b34f6f..0000000
+index f8d9658..0000000
 --- a/apps/mobile/src/features/cloud/managedRelayState.ts
 +++ /dev/null
-@@ -1,69 +0,0 @@
+@@ -1,99 +0,0 @@
 -import { useAtomValue } from "@effect/atom-react";
 -import {
 -  createManagedRelayQueryManager,
@@ -7189,17 +7199,22 @@ index 3b34f6f..0000000
 -import {
 -  createAtomCommandScheduler,
 -  createRuntimeCommand,
+-  runAtomCommand,
 -} from "@t3tools/client-runtime/state/runtime";
 -import type { EnvironmentId } from "@t3tools/contracts";
--import type { RelayClientEnvironmentRecord } from "@t3tools/contracts/relay";
+-import type { RelayClientEnvironmentRecord, RelayHostRequest } from "@t3tools/contracts/relay";
 -import { AsyncResult, Atom } from "effect/reactivity";
 -
 -import * as Runtime from "../../lib/runtime";
 -import { appAtomRegistry } from "../../state/atom-registry";
+-import { relayEnvironmentDiscovery } from "../../state/relay";
 -
 -const managedRelayAtomRuntime = Atom.runtime(Runtime.layer);
 -
--const managedRelayQueryManager = createManagedRelayQueryManager(managedRelayAtomRuntime);
+-const managedRelayQueryManager = createManagedRelayQueryManager(managedRelayAtomRuntime, {
+-  onHostLinked: (registry) =>
+-    void runAtomCommand(registry, relayEnvironmentDiscovery.refreshAfterMutation, undefined),
+-});
 -
 -const managedRelayMutationScheduler = createAtomCommandScheduler();
 -
@@ -7247,6 +7262,31 @@ index 3b34f6f..0000000
 -  if (session) {
 -    managedRelayQueryManager.refreshEnvironments(appAtomRegistry, session.accountId);
 -  }
+-}
+-
+-export const decideManagedRelayHostRequestCommand = createRuntimeCommand(managedRelayAtomRuntime, {
+-  label: "mobile:managed-relay:decide-host-request",
+-  scheduler: managedRelayMutationScheduler,
+-  concurrency: { mode: "serial", key: (input: { readonly accountId: string }) => input.accountId },
+-  execute: (input: Parameters<typeof managedRelayQueryManager.decideHostRequest>[1], registry) =>
+-    managedRelayQueryManager.decideHostRequest(registry, input),
+-});
+-
+-const EMPTY_HOST_REQUESTS_ATOM = Atom.make(
+-  AsyncResult.success<ReadonlyArray<RelayHostRequest>>([]),
+-).pipe(Atom.keepAlive, Atom.withLabel("managed-relay:mobile:host-requests:null"));
+-
+-/** Pending and approved machine requests. Polls while a component reads it. */
+-export function useManagedRelayHostRequests() {
+-  const accountId = useAtomValue(managedRelaySessionAtom)?.accountId ?? null;
+-  const atom = accountId
+-    ? managedRelayQueryManager.hostRequestsAtom(accountId)
+-    : EMPTY_HOST_REQUESTS_ATOM;
+-  const snapshot = readManagedRelaySnapshotState(useAtomValue(atom));
+-  const refresh = () => {
+-    if (accountId) managedRelayQueryManager.refreshHostRequests(appAtomRegistry, accountId);
+-  };
+-  return { ...snapshot, accountId, refresh };
 -}
 diff --git a/apps/mobile/src/features/cloud/publicConfig.ts b/apps/mobile/src/features/cloud/publicConfig.ts
 index a91a802..8990adb 100644
@@ -7366,7 +7406,7 @@ index a91a802..8990adb 100644
 +  return false;
  }
 diff --git a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
-index 5cf3ed4..ed65962 100644
+index d892d30..8da2aed 100644
 --- a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 +++ b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 @@ -2,7 +2,6 @@ import { T, useGT, useMessages } from "gt-react-native";
@@ -7385,7 +7425,7 @@ index 5cf3ed4..ed65962 100644
  import { ConnectionStatusDot } from "./ConnectionStatusDot";
  import { useConnectionDiagnosis } from "./ConnectionDiagnosisDetails";
  import { environmentStatusText } from "./environmentStatusText";
-@@ -45,21 +43,11 @@ interface CloudEnvironmentRowsProps {
+@@ -46,21 +44,11 @@ interface CloudEnvironmentRowsProps {
  }
  
  export function CloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
@@ -9359,7 +9399,7 @@ index 26cc7cf..9a4f1fc 100644
    "SettingsUsage",
  ] as const;
 diff --git a/apps/mobile/src/features/threads/ThreadComposer.tsx b/apps/mobile/src/features/threads/ThreadComposer.tsx
-index 6f2bc47..79c6289 100644
+index 26e57b7..b5524ea 100644
 --- a/apps/mobile/src/features/threads/ThreadComposer.tsx
 +++ b/apps/mobile/src/features/threads/ThreadComposer.tsx
 @@ -42,7 +42,6 @@ import {
@@ -9370,7 +9410,7 @@ index 6f2bc47..79c6289 100644
  import { scopedThreadKey } from "../../lib/scopedEntities";
  import {
    getComposerDraftSnapshot,
-@@ -611,12 +610,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
+@@ -612,12 +611,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
          },
        });
      }
@@ -10094,10 +10134,10 @@ index 716385d..0000000
 -  return () => subscription.remove();
 -}
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index ce2a3cb..475a0dd 100644
+index 5eb8b73..dcef903 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -10932,8 +10932,6 @@
+@@ -11059,8 +11059,6 @@
    },
    "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
    "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
@@ -10106,7 +10146,7 @@ index ce2a3cb..475a0dd 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10989,7 +10987,6 @@
+@@ -11116,7 +11114,6 @@
    "7faad0b047fe4aa9": "QR-Code scannen",
    "b39cfcc77695cca9": "Oder gib ihn ein",
    "5aecefdf7630f733": "Zum Scannen tippen",
@@ -10114,7 +10154,7 @@ index ce2a3cb..475a0dd 100644
    "5883004554464d02": "Umgebungen schließen",
    "83a931e05f64c696": ["Mehrere Rechner mit ", ["environment"], " verknüpfen…"],
    "613383a88d730855": "Mehrere Umgebungen verknüpfen",
-@@ -11100,9 +11097,6 @@
+@@ -11226,9 +11223,6 @@
      ["product"],
      " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
    ],
@@ -10125,10 +10165,10 @@ index ce2a3cb..475a0dd 100644
    "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
    "6303d25312581389": "Diff erneut laden",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 99afa2a..11b09c8 100644
+index 1f5c21e..6f77754 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -10713,8 +10713,6 @@
+@@ -10840,8 +10840,6 @@
    },
    "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
    "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
@@ -10137,7 +10177,7 @@ index 99afa2a..11b09c8 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10765,7 +10763,6 @@
+@@ -10892,7 +10890,6 @@
    "7faad0b047fe4aa9": "Scan QR code",
    "b39cfcc77695cca9": "Or enter it",
    "5aecefdf7630f733": "Tap to scan",
@@ -10145,7 +10185,7 @@ index 99afa2a..11b09c8 100644
    "5883004554464d02": "Close environments",
    "83a931e05f64c696": ["Link several machines to ", ["environment"], "…"],
    "613383a88d730855": "Link several environments",
-@@ -10877,9 +10874,6 @@
+@@ -11003,9 +11000,6 @@
      ["product"],
      ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
    ],
@@ -10156,10 +10196,10 @@ index 99afa2a..11b09c8 100644
    "9f5803fbf9c4c9f2": "Try loading the diff view again.",
    "6303d25312581389": "Retry diff",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index ee546b3..a11c6c6 100644
+index 5b18255..ad8dfc3 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -10905,8 +10905,6 @@
+@@ -11032,8 +11032,6 @@
    },
    "bb42e5259b4a0da4": "Ayuda al equipo de T3 Code a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
@@ -10168,7 +10208,7 @@ index ee546b3..a11c6c6 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10962,7 +10960,6 @@
+@@ -11089,7 +11087,6 @@
    "7faad0b047fe4aa9": "Escanear código QR",
    "b39cfcc77695cca9": "O introdúcelo",
    "5aecefdf7630f733": "Toca para escanear",
@@ -10176,7 +10216,7 @@ index ee546b3..a11c6c6 100644
    "5883004554464d02": "Cerrar entornos",
    "83a931e05f64c696": ["Vincular varias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular varios entornos",
-@@ -11074,9 +11071,6 @@
+@@ -11200,9 +11197,6 @@
      ["product"],
      ", envía al equipo de T3 Code cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
    ],
@@ -10187,10 +10227,10 @@ index ee546b3..a11c6c6 100644
    "9f5803fbf9c4c9f2": "Prueba a cargar de nuevo la vista del diff.",
    "6303d25312581389": "Reintentar diff",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index 6697c44..190b21a 100644
+index 1745976..572f0f9 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -10956,8 +10956,6 @@
+@@ -11083,8 +11083,6 @@
    },
    "bb42e5259b4a0da4": "Aide l’équipe T3 Code à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant de cette session de l’app et la version de l’app, jamais vos fils, prompts ni votre code. Modifiable dans Réglages > À propos de T3 Code > Diagnostic.",
    "303f9e0e53a6ce33": ["Actions pour ", ["environment"]],
@@ -10199,7 +10239,7 @@ index 6697c44..190b21a 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11013,7 +11011,6 @@
+@@ -11140,7 +11138,6 @@
    "7faad0b047fe4aa9": "Scanner un code QR",
    "b39cfcc77695cca9": "Ou saisissez-le",
    "5aecefdf7630f733": "Touchez pour scanner",
@@ -10207,7 +10247,7 @@ index 6697c44..190b21a 100644
    "5883004554464d02": "Fermer les environnements",
    "83a931e05f64c696": ["Associer plusieurs machines à ", ["environment"], "…"],
    "613383a88d730855": "Associer plusieurs environnements",
-@@ -11124,9 +11121,6 @@
+@@ -11250,9 +11247,6 @@
      ["product"],
      ", elle envoie à l’équipe T3 Code la durée de chaque étape, le type d’erreur, un identifiant de cette session de l’app et la version de l’app. Les traces n’incluent jamais vos fils, prompts ni votre code."
    ],
@@ -10218,10 +10258,10 @@ index 6697c44..190b21a 100644
    "9f5803fbf9c4c9f2": "Essayez de recharger la vue du diff.",
    "6303d25312581389": "Recharger le diff",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 5d81d52..524329a 100644
+index 54d52c2..17b1131 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -10344,8 +10344,6 @@
+@@ -10464,8 +10464,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code チームが接続の問題を修正するのに役立ちます。トレースには所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンが含まれ、スレッド、プロンプト、コードは含まれません。設定 > T3 Code について > 診断 で変更できます。",
    "303f9e0e53a6ce33": [["environment"], " の操作"],
@@ -10230,7 +10270,7 @@ index 5d81d52..524329a 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10395,7 +10393,6 @@
+@@ -10515,7 +10513,6 @@
    "7faad0b047fe4aa9": "QR コードをスキャン",
    "b39cfcc77695cca9": "または入力",
    "5aecefdf7630f733": "タップしてスキャン",
@@ -10238,7 +10278,7 @@ index 5d81d52..524329a 100644
    "5883004554464d02": "環境を閉じる",
    "83a931e05f64c696": ["複数のマシンを ", ["environment"], " にリンク…"],
    "613383a88d730855": "複数の環境をリンク",
-@@ -10502,9 +10499,6 @@
+@@ -10621,9 +10618,6 @@
      ["product"],
      " 経由でコンピューターに接続すると、各ステップの所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンを T3 Code チームに送信します。トレースにスレッド、プロンプト、コードは含まれません。"
    ],
@@ -10249,10 +10289,10 @@ index 5d81d52..524329a 100644
    "9f5803fbf9c4c9f2": "差分ビューをもう一度読み込んでください。",
    "6303d25312581389": "差分を再試行",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index 47bfc0d..9e7bd54 100644
+index bb2add8..0b9fb35 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -10241,8 +10241,6 @@
+@@ -10365,8 +10365,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code 팀이 연결 문제를 해결하는 데 도움이 됩니다. 트레이스에는 소요 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전이 포함되며 스레드, 프롬프트, 코드는 포함되지 않습니다. 설정 > T3 Code 정보 > 진단에서 변경할 수 있습니다.",
    "303f9e0e53a6ce33": [["environment"], " 작업"],
@@ -10261,7 +10301,7 @@ index 47bfc0d..9e7bd54 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10292,7 +10290,6 @@
+@@ -10416,7 +10414,6 @@
    "7faad0b047fe4aa9": "QR 코드 스캔",
    "b39cfcc77695cca9": "또는 직접 입력",
    "5aecefdf7630f733": "탭하여 스캔",
@@ -10269,7 +10309,7 @@ index 47bfc0d..9e7bd54 100644
    "5883004554464d02": "환경 닫기",
    "83a931e05f64c696": ["여러 머신을 ", ["environment"], "에 연결…"],
    "613383a88d730855": "여러 환경 연결",
-@@ -10400,9 +10397,6 @@
+@@ -10523,9 +10520,6 @@
      ["product"],
      "를 통해 컴퓨터에 연결하면 각 단계에 걸린 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전을 T3 Code 팀에 보냅니다. 트레이스에는 스레드, 프롬프트, 코드가 포함되지 않습니다."
    ],
@@ -10280,10 +10320,10 @@ index 47bfc0d..9e7bd54 100644
    "9f5803fbf9c4c9f2": "변경 사항 보기를 다시 불러와 보세요.",
    "6303d25312581389": "변경 사항 다시 시도",
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 5e66299..75bc30a 100644
+index 9fe08c8..6c98d09 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -10889,8 +10889,6 @@
+@@ -11016,8 +11016,6 @@
    },
    "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
@@ -10292,7 +10332,7 @@ index 5e66299..75bc30a 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10946,7 +10944,6 @@
+@@ -11073,7 +11071,6 @@
    "7faad0b047fe4aa9": "Escanear QR code",
    "b39cfcc77695cca9": "Ou digite",
    "5aecefdf7630f733": "Toque para escanear",
@@ -10300,7 +10340,7 @@ index 5e66299..75bc30a 100644
    "5883004554464d02": "Fechar ambientes",
    "83a931e05f64c696": ["Vincular várias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular vários ambientes",
-@@ -11057,9 +11054,6 @@
+@@ -11183,9 +11180,6 @@
      ["product"],
      ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
    ],
@@ -10311,10 +10351,10 @@ index 5e66299..75bc30a 100644
    "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
    "6303d25312581389": "Tentar o diff novamente",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index a339794..5741078 100644
+index f6202da..81abbd9 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -11676,8 +11676,6 @@
+@@ -11817,8 +11817,6 @@
    },
    "bb42e5259b4a0da4": "Помогает команде T3 Code устранять проблемы с подключением. Трассировки содержат время, типы ошибок, ID этого сеанса приложения и версию приложения, но никогда ваши треды, промпты или код. Это можно изменить в разделе Настройки > О T3 Code > Диагностика.",
    "303f9e0e53a6ce33": ["Действия для ", ["environment"]],
@@ -10323,7 +10363,7 @@ index a339794..5741078 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11743,7 +11741,6 @@
+@@ -11884,7 +11882,6 @@
    "7faad0b047fe4aa9": "Сканировать QR-код",
    "b39cfcc77695cca9": "Или введите его",
    "5aecefdf7630f733": "Нажмите, чтобы сканировать",
@@ -10331,7 +10371,7 @@ index a339794..5741078 100644
    "5883004554464d02": "Закрыть окружения",
    "83a931e05f64c696": ["Привязать несколько машин к ", ["environment"], "…"],
    "613383a88d730855": "Привязать несколько окружений",
-@@ -11861,9 +11858,6 @@
+@@ -12001,9 +11998,6 @@
      ["product"],
      ", оно отправляет команде T3 Code длительность каждого шага, тип ошибки, ID этого сеанса приложения и версию приложения. Трассировки никогда не содержат ваши треды, промпты или код."
    ],
@@ -10342,10 +10382,10 @@ index a339794..5741078 100644
    "9f5803fbf9c4c9f2": "Попробуйте загрузить дифф снова.",
    "6303d25312581389": "Повторить дифф",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index 6ee7c49..a8e37f3 100644
+index 1c690b5..357b631 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -10824,8 +10824,6 @@
+@@ -10951,8 +10951,6 @@
    },
    "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
    "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
@@ -10354,7 +10394,7 @@ index 6ee7c49..a8e37f3 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10877,7 +10875,6 @@
+@@ -11004,7 +11002,6 @@
    "7faad0b047fe4aa9": "Skanna QR-kod",
    "b39cfcc77695cca9": "Eller ange den",
    "5aecefdf7630f733": "Tryck för att skanna",
@@ -10362,7 +10402,7 @@ index 6ee7c49..a8e37f3 100644
    "5883004554464d02": "Stäng miljöer",
    "83a931e05f64c696": ["Länka flera datorer till ", ["environment"], "…"],
    "613383a88d730855": "Länka flera miljöer",
-@@ -10989,9 +10986,6 @@
+@@ -11115,9 +11112,6 @@
      ["product"],
      " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
    ],
@@ -10373,10 +10413,10 @@ index 6ee7c49..a8e37f3 100644
    "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
    "6303d25312581389": "Försök med diffen igen",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 650982d..0e8591e 100644
+index 728b8f2..c6024a8 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -9960,8 +9960,6 @@
+@@ -10084,8 +10084,6 @@
    },
    "bb42e5259b4a0da4": "帮助 T3 Code 团队修复连接问题。追踪数据包含耗时、错误类型、此应用会话的 ID 和应用版本，绝不包含你的线程、提示词或代码。可在 设置 > 关于 T3 Code > 诊断 中更改。",
    "303f9e0e53a6ce33": [["environment"], " 的操作"],
@@ -10385,7 +10425,7 @@ index 650982d..0e8591e 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10008,7 +10006,6 @@
+@@ -10132,7 +10130,6 @@
    "7faad0b047fe4aa9": "扫描二维码",
    "b39cfcc77695cca9": "或手动输入",
    "5aecefdf7630f733": "轻点以扫描",
@@ -10393,7 +10433,7 @@ index 650982d..0e8591e 100644
    "5883004554464d02": "关闭环境",
    "83a931e05f64c696": ["将多台机器关联到 ", ["environment"], "…"],
    "613383a88d730855": "关联多个环境",
-@@ -10115,9 +10112,6 @@
+@@ -10238,9 +10235,6 @@
      ["product"],
      " 连接到电脑时，会向 T3 Code 团队发送每一步的耗时、错误类型、此应用会话的 ID 和应用版本。追踪数据绝不包含你的线程、提示词或代码。"
    ],
@@ -10685,7 +10725,7 @@ index f758315..0000000
 -  }
 -}
 diff --git a/apps/mobile/src/state/use-remote-environment-registry.ts b/apps/mobile/src/state/use-remote-environment-registry.ts
-index 1a55150..0316e3a 100644
+index 5a55087..1f90f34 100644
 --- a/apps/mobile/src/state/use-remote-environment-registry.ts
 +++ b/apps/mobile/src/state/use-remote-environment-registry.ts
 @@ -1,7 +1,6 @@
@@ -10704,7 +10744,7 @@ index 1a55150..0316e3a 100644
  import { m } from "../i18n/messages";
  import { useConnectionController } from "../features/connection/useConnectionController";
  import { useRetryEnvironment } from "../features/connection/useRetryEnvironment";
-@@ -157,7 +155,6 @@ export function useRemoteConnectionStatus() {
+@@ -168,7 +166,6 @@ export function useRemoteConnectionStatus() {
  
  export function useRemoteConnections() {
    const controller = useConnectionController();
@@ -10712,7 +10752,7 @@ index 1a55150..0316e3a 100644
    const connectionPairingUrl = useAtomValue(connectionPairingUrlAtom);
    const { connectedEnvironments, connectionError, connectionState } = useRemoteConnectionStatus();
  
-@@ -195,19 +192,13 @@ export function useRemoteConnections() {
+@@ -208,19 +205,13 @@ export function useRemoteConnections() {
          appAtomRegistry.get(relayEnvironmentDiscovery.stateValueAtom),
          environmentId,
        );
@@ -10872,7 +10912,7 @@ index d40b77e..0000000
 -+  return nil
 -+}
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 9f634ed..7d720b6 100644
+index 7cfdabf..89c146a 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -39,7 +39,6 @@ catalog:
@@ -10883,7 +10923,7 @@ index 9f634ed..7d720b6 100644
    "@clerk/react": 6.20.1
    "@clerk/shared": 4.53.0
    # Must match the version alchemy depends on: the relay overrides its
-@@ -121,7 +120,6 @@ overrides:
+@@ -123,7 +122,6 @@ overrides:
    alchemy: "catalog:"
    expo-audio: 58.0.12
    expo-network: 58.0.5
@@ -10891,7 +10931,7 @@ index 9f634ed..7d720b6 100644
    "@cursor/sdk": 1.5.5
    expo-sharing: 58.0.23
    expo-widgets: 58.0.29
-@@ -173,7 +171,6 @@ overrides:
+@@ -175,7 +173,6 @@ overrides:
    "@clerk/clerk-js>@wallet-standard/core": "-"
    "@clerk/electron": "catalog:"
    "@clerk/electron-passkeys": "catalog:"
@@ -10899,7 +10939,7 @@ index 9f634ed..7d720b6 100644
    "@clerk/react": "catalog:"
    "@clerk/shared": "catalog:"
    "@effect/atom-react": "catalog:"
-@@ -252,7 +249,6 @@ patchedDependencies:
+@@ -254,7 +251,6 @@ patchedDependencies:
    expo-audio@58.0.12: patches/expo-audio@58.0.12.patch
    expo-video@58.0.14: patches/expo-video@58.0.14.patch
    expo-network@58.0.5: patches/expo-network@58.0.5.patch
