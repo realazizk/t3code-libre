@@ -18,6 +18,8 @@ name: Release
 on:
   push:
     tags: ["v*"]
+    # Test run without a token (builds, never publishes): git push -f origin HEAD:ci-debug
+    branches: [ci-debug]
   workflow_dispatch:
 
 permissions:
@@ -145,7 +147,17 @@ jobs:
           node-version-file: build/t3code-${{ env.PKGVER }}/package.json
       - name: Build
         working-directory: build/t3code-${{ env.PKGVER }}
-        run: ../../scripts/ci/build-desktop.sh win nsis
+        run: |
+          set -o pipefail
+          ../../scripts/ci/build-desktop.sh win nsis 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            status=$?
+            # Job logs need a signed-in admin, annotations are public: surface the tail there.
+            tail -n 150 "$RUNNER_TEMP/build.log" | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' | split -l 50 - "$RUNNER_TEMP/tail."
+            for f in "$RUNNER_TEMP"/tail.*; do
+              echo "::error title=build log tail ${f##*.}::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
+            done
+            exit $status
+          }
       - name: Collect
         run: |
           mkdir -p dist
