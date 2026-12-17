@@ -1,6 +1,6 @@
-From 71774eac7bb74c9977e128520699d756a1f64d1e Mon Sep 17 00:00:00 2001
+From ece0905b3ec718ed957cfb34f856bb5ffdc89ae4 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Tue, 8 Dec 2026 09:01:18 +0100
+Date: Thu, 17 Dec 2026 09:01:12 +0100
 Subject: [PATCH 4/7] privacy: no favicon services, spellcheck downloads, or
 
 ---
@@ -29,7 +29,7 @@ index f418a6f..4be6368 100644
      isPackaged: true,
      getAppPath: () => "/tmp/.mount_T3/resources/app.asar",
 diff --git a/apps/desktop/src/app/DesktopPreReadyPlatform.ts b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
-index 7733980..bfa9604 100644
+index 7c636ff..96b0307 100644
 --- a/apps/desktop/src/app/DesktopPreReadyPlatform.ts
 +++ b/apps/desktop/src/app/DesktopPreReadyPlatform.ts
 @@ -202,6 +202,13 @@ export const make = Effect.gen(function* () {
@@ -47,10 +47,10 @@ index 7733980..bfa9604 100644
    });
  }).pipe(Effect.withSpan("desktop.electron.configureBeforeReady"));
 diff --git a/apps/desktop/src/window/DesktopWindow.ts b/apps/desktop/src/window/DesktopWindow.ts
-index 0ea0c23..27faffa 100644
+index 5bb0fe6..0df5f2f 100644
 --- a/apps/desktop/src/window/DesktopWindow.ts
 +++ b/apps/desktop/src/window/DesktopWindow.ts
-@@ -508,6 +508,8 @@ export const make = Effect.gen(function* () {
+@@ -527,6 +527,8 @@ export const make = Effect.gen(function* () {
          contextIsolation: true,
          nodeIntegration: false,
          sandbox: true,
@@ -89,7 +89,7 @@ index 7d790b4..a68bae1 100644
      lastAttemptMs = now;
      const fetched = yield* httpClient.get(MODEL_MANIFEST_URL).pipe(
 diff --git a/apps/server/src/usage/UsageService.test.ts b/apps/server/src/usage/UsageService.test.ts
-index b10bc4e..667f27d 100644
+index 9b332e9..e686495 100644
 --- a/apps/server/src/usage/UsageService.test.ts
 +++ b/apps/server/src/usage/UsageService.test.ts
 @@ -270,7 +270,11 @@ const layerService = (input: {
@@ -106,7 +106,7 @@ index b10bc4e..667f27d 100644
        Layer.succeed(
          HttpClient.HttpClient,
 diff --git a/apps/server/src/usage/UsageService.ts b/apps/server/src/usage/UsageService.ts
-index d6f2a14..af4addc 100644
+index 38ec39a..c9d68e0 100644
 --- a/apps/server/src/usage/UsageService.ts
 +++ b/apps/server/src/usage/UsageService.ts
 @@ -584,11 +584,24 @@ export const make = Effect.gen(function* () {
@@ -145,10 +145,10 @@ index d6f2a14..af4addc 100644
      Effect.withSpan("UsageService.refreshRates"),
    );
 diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
-index 16d626a..2a0fafe 100644
+index e37a63e..a64fd46 100644
 --- a/packages/contracts/src/settings.ts
 +++ b/packages/contracts/src/settings.ts
-@@ -1467,7 +1467,10 @@ export const ServerSettings = Schema.Struct({
+@@ -1475,7 +1475,10 @@ export const ServerSettings = Schema.Struct({
    agentFeedback: Schema.Struct({
      mode: AgentFeedbackMode.pipe(Schema.withDecodingDefaultKey(Effect.succeed("off" as const))),
    }).pipe(Schema.withDecodingDefault(Effect.succeed({ mode: "off" as const }))),
@@ -310,5 +310,5 @@ index 214214f..f141f2d 100644
 +  return null;
  }
 -- 
-2.56.0
+2.56.1
 

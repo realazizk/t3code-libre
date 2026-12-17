@@ -1,12 +1,12 @@
-From 496c1b1e960ae0028b3e752459a0ff858c5bcf52 Mon Sep 17 00:00:00 2001
+From c143b5bff19f0c0c5efbec55c4816165e8c5e215 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Tue, 8 Dec 2026 09:01:18 +0100
+Date: Thu, 17 Dec 2026 09:01:12 +0100
 Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
 
 ---
  apps/mobile/app.config.test.ts                |   41 +-
  apps/mobile/app.config.ts                     |   91 +-
- apps/mobile/index.ts                          |    4 +-
+ apps/mobile/index.ts                          |    5 +-
  .../android/build.gradle                      |    2 -
  .../android/src/main/AndroidManifest.xml      |    6 +-
  .../AgentNotifications.kt                     |   14 +-
@@ -16,38 +16,38 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../t3-qr-scanner/expo-module.config.json     |    4 +
  .../android/build.gradle                      |   33 -
  .../android/src/main/AndroidManifest.xml      |    5 -
- .../GoogleVoiceTranscriber.kt                 |  183 ---
- .../t3voicetranscription/LivePcmCapture.kt    |  216 ---
- .../t3voicetranscription/LiveVoiceRecorder.kt |  198 ---
- .../modules/t3voicetranscription/PcmOutput.kt |  110 --
- .../modules/t3voicetranscription/PcmPipe.kt   |  105 --
- .../t3voicetranscription/RecordedPcm.kt       |  172 ---
+ .../GoogleVoiceTranscriber.kt                 |  184 ---
+ .../t3voicetranscription/LivePcmCapture.kt    |  224 ---
+ .../t3voicetranscription/LiveVoiceRecorder.kt |  202 ---
+ .../modules/t3voicetranscription/PcmOutput.kt |  117 --
+ .../modules/t3voicetranscription/PcmPipe.kt   |  111 --
+ .../t3voicetranscription/RecordedPcm.kt       |  179 ---
  .../RecordingPcmConverter.kt                  |   68 -
- .../T3VoiceTranscriptionModule.kt             |  183 ---
+ .../T3VoiceTranscriptionModule.kt             |  176 ---
  .../VoiceTranscriptionFailure.kt              |   24 -
  .../GoogleVoiceTranscriberTest.kt             |  227 ----
- .../LivePcmCaptureTest.kt                     |  184 ---
- .../LiveVoiceRecorderTest.kt                  |  123 --
- .../t3voicetranscription/PcmReplayTest.kt     |  126 --
+ .../LivePcmCaptureTest.kt                     |  192 ---
+ .../LiveVoiceRecorderTest.kt                  |  127 --
+ .../t3voicetranscription/PcmReplayTest.kt     |  129 --
  .../RecordingPcmConverterTest.kt              |   51 -
  .../expo-module.config.json                   |    5 +-
  apps/mobile/package.json                      |   13 +-
  .../plugins/withNoGooglePlayServices.cjs      |  100 ++
  apps/mobile/scripts/build-android-private.sh  |   93 ++
- apps/mobile/src/App.tsx                       |   24 +-
- apps/mobile/src/Stack.tsx                     |   29 -
+ apps/mobile/src/App.tsx                       |   56 +-
+ apps/mobile/src/Stack.tsx                     |   38 -
  .../src/components/RenderErrorBoundary.tsx    |    6 +-
  .../features/agent-awareness/capabilities.ts  |    9 -
  .../liveActivityPreferences.test.ts           |  158 ---
  .../liveActivityPreferences.ts                |  109 --
  .../notificationPermissions.ts                |   81 --
  .../agent-awareness/registrationPayload.ts    |   58 -
- .../remoteRegistration.test.ts                |  796 -----------
- .../agent-awareness/remoteRegistration.ts     | 1182 -----------------
+ .../remoteRegistration.test.ts                |  854 ------------
+ .../agent-awareness/remoteRegistration.ts     | 1203 -----------------
  .../features/cloud/CloudAuthProvider.test.ts  |  111 --
- .../src/features/cloud/CloudAuthProvider.tsx  |   32 -
+ .../src/features/cloud/CloudAuthProvider.tsx  |   41 -
  .../cloud/ConnectOnboardingRouteScreen.tsx    |  123 --
- .../features/cloud/T3ConnectProfilePage.tsx   |  297 -----
+ .../features/cloud/T3ConnectProfilePage.tsx   |  297 ----
  .../mobile/src/features/cloud/cloud-drafts.ts |   58 -
  .../src/features/cloud/cloudAccountService.ts |  108 --
  .../features/cloud/connectOnboarding.test.ts  |   48 -
@@ -59,7 +59,8 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../mobile/src/features/cloud/publicConfig.ts |  102 +-
  .../connection/CloudEnvironmentRows.tsx       |   16 +-
  .../ConnectionsNewRouteScreen.test.tsx        |    7 -
- .../connection/ConnectionsNewRouteScreen.tsx  |  101 +-
+ .../connection/ConnectionsNewRouteScreen.tsx  |  150 +-
+ .../connection/WelcomeRouteScreen.tsx         |  109 --
  .../usePairingQrScanner.android.tsx           |   44 +
  .../connection/usePairingQrScanner.tsx        |   60 +
  .../SettingsDiagnosticsRouteScreen.tsx        |  264 ----
@@ -71,13 +72,13 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../src/features/observability/tracing.ts     |   61 -
  .../settings/SettingsAboutRouteScreen.tsx     |  120 +-
  .../settings/SettingsAuthRouteScreen.tsx      |   61 -
- .../SettingsNotificationsRouteScreen.tsx      |  611 +--------
+ .../SettingsNotificationsRouteScreen.tsx      |  621 +--------
  .../settings/SettingsRouteScreen.logic.ts     |   15 -
  .../features/settings/SettingsRouteScreen.tsx |   41 +-
  .../components/settings-page-targets.ts       |    1 -
  .../src/features/threads/ThreadComposer.tsx   |    7 -
  .../src/features/updates/app-updates.test.ts  |  177 ---
- .../src/features/updates/app-updates.ts       |  521 --------
+ .../src/features/updates/app-updates.ts       |  521 -------
  apps/mobile/src/i18n/translations/de.json     |    6 -
  apps/mobile/src/i18n/translations/en.json     |    6 -
  apps/mobile/src/i18n/translations/es.json     |    6 -
@@ -96,7 +97,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../state/use-remote-environment-registry.ts  |   11 +-
  ...@clerk__expo-native-components@1.0.0.patch |  132 --
  pnpm-workspace.yaml                           |    6 -
- 92 files changed, 506 insertions(+), 8928 deletions(-)
+ 93 files changed, 515 insertions(+), 9258 deletions(-)
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/build.gradle
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
@@ -138,6 +139,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  delete mode 100644 apps/mobile/src/features/cloud/linkEnvironment.test.ts
  delete mode 100644 apps/mobile/src/features/cloud/linkEnvironment.ts
  delete mode 100644 apps/mobile/src/features/cloud/managedRelayState.ts
+ delete mode 100644 apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
  create mode 100644 apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
  create mode 100644 apps/mobile/src/features/connection/usePairingQrScanner.tsx
  delete mode 100644 apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx
@@ -433,10 +435,10 @@ index 21768cc..41c3dc8 100644
    },
    owner: "pingdotgg",
 diff --git a/apps/mobile/index.ts b/apps/mobile/index.ts
-index 02ad9f4..76a4ac5 100644
+index e71caba..9540b66 100644
 --- a/apps/mobile/index.ts
 +++ b/apps/mobile/index.ts
-@@ -1,11 +1,9 @@
+@@ -1,12 +1,9 @@
  // Must stay first: the render counter and behavior probe wrap the DevTools hook before any React commit.
  import "./src/features/development/render-counter-entry";
  import "./src/features/development/behavior-probe-entry";
@@ -446,9 +448,10 @@ index 02ad9f4..76a4ac5 100644
  import "./src/features/files/text-decoder-polyfill";
 -// Record errors thrown while the rest of the app loads.
 -import "./src/features/observability/observe";
+-// Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
+ import { waitForEarlyStartup } from "./src/startup";
  import { registerRootComponent } from "expo";
- import "react-native-gesture-handler";
- import { LogBox } from "react-native";
+ import { createElement, useEffect, useState, type ComponentType } from "react";
 diff --git a/apps/mobile/modules/t3-agent-notifications/android/build.gradle b/apps/mobile/modules/t3-agent-notifications/android/build.gradle
 index 34b1d92..2415c3b 100644
 --- a/apps/mobile/modules/t3-agent-notifications/android/build.gradle
@@ -679,10 +682,10 @@ index 05bc93c..0000000
 -</manifest>
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt
 deleted file mode 100644
-index 1e2e726..0000000
+index ad3d677..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt
 +++ /dev/null
-@@ -1,183 +0,0 @@
+@@ -1,184 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.content.Context
@@ -816,6 +819,7 @@ index 1e2e726..0000000
 -
 -internal interface GoogleSpeechClient : Closeable {
 -  suspend fun checkStatus(): Int
+-
 -  suspend fun download()
 -}
 -
@@ -868,10 +872,10 @@ index 1e2e726..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt
 deleted file mode 100644
-index bd72828..0000000
+index d1b943e..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt
 +++ /dev/null
-@@ -1,216 +0,0 @@
+@@ -1,224 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import java.io.File
@@ -895,9 +899,13 @@ index bd72828..0000000
 -
 -internal interface PcmCaptureSource {
 -  val capacityBytes: Int
+-
 -  fun start()
+-
 -  suspend fun read(buffer: ByteArray, blocking: Boolean): Int
+-
 -  fun stop()
+-
 -  fun release()
 -}
 -
@@ -1044,6 +1052,10 @@ index bd72828..0000000
 -
 -  suspend fun awaitFinished() = completion.await().getOrThrow()
 -
+-  suspend fun awaitMicrophoneStopped() {
+-    microphoneStopped.await()
+-  }
+-
 -  fun abort() {
 -    stopping = true
 -    worker?.cancel()
@@ -1090,10 +1102,10 @@ index bd72828..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt
 deleted file mode 100644
-index b5032b5..0000000
+index 4a4da9a..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt
 +++ /dev/null
-@@ -1,198 +0,0 @@
+@@ -1,202 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.content.Context
@@ -1166,21 +1178,25 @@ index b5032b5..0000000
 -        capture = LivePcmCapture(
 -          object : PcmCaptureSource {
 -            override val capacityBytes = capacity
+-
 -            override fun start() {
 -              recorder.startRecording()
 -              check(recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) {
 -                "The microphone could not start."
 -              }
 -            }
+-
 -            override suspend fun read(buffer: ByteArray, blocking: Boolean) = recorder.read(
 -              buffer,
 -              0,
 -              buffer.size,
 -              if (blocking) AudioRecord.READ_BLOCKING else AudioRecord.READ_NON_BLOCKING
 -            )
+-
 -            override fun stop() {
 -              if (recorder.recordingState == AudioRecord.RECORDSTATE_RECORDING) recorder.stop()
 -            }
+-
 -            override fun release() {
 -              try {
 -                recorder.release()
@@ -1204,9 +1220,9 @@ index b5032b5..0000000
 -    }
 -  }
 -
--  fun record(seconds: Double) {
+-  fun record() {
 -    val recording = requireNotNull(capture) { "The microphone is not prepared." }
--    recording.start(scope, seconds) { error ->
+-    recording.start(scope, Double.POSITIVE_INFINITY) { error ->
 -      emit(
 -        "recordingStatusUpdate",
 -        mapOf(
@@ -1294,10 +1310,10 @@ index b5032b5..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt
 deleted file mode 100644
-index d8a5c9d..0000000
+index 3723a93..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt
 +++ /dev/null
-@@ -1,110 +0,0 @@
+@@ -1,117 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import com.google.mlkit.genai.speechrecognition.SpeechRecognizerResponse
@@ -1308,6 +1324,7 @@ index d8a5c9d..0000000
 -import kotlinx.coroutines.delay
 -import kotlinx.coroutines.flow.Flow
 -import kotlinx.coroutines.flow.flow
+-import kotlinx.coroutines.launch
 -import kotlinx.coroutines.withContext
 -import kotlinx.coroutines.withTimeout
 -import java.io.File
@@ -1315,7 +1332,9 @@ index d8a5c9d..0000000
 -
 -internal interface PcmOutput : AutoCloseable {
 -  suspend fun write(buffer: ByteArray, count: Int)
+-
 -  fun finish()
+-
 -  fun verifyConsumed()
 -}
 -
@@ -1386,20 +1405,24 @@ index d8a5c9d..0000000
 -  responses: () -> Flow<SpeechRecognizerResponse>
 -): Flow<SpeechRecognizerResponse> = flow {
 -  try {
--    withTimeout(330000) {
+-    coroutineScope {
+-      // Recordings have no length limit, so only the time after the microphone stops is bounded.
+-      val watchdog = launch {
+-        capture.awaitMicrophoneStopped()
+-        delay(30000)
+-        throw VoiceTranscriptionException(
+-          "incomplete-audio",
+-          "Speech recognition did not finish the complete recording. No transcript was added. Retry dictation."
+-        )
+-      }
 -      responses().collect { emit(it) }
 -      requireCompleteAudio(capture.inputExhausted) {
 -        "Speech recognition ended before receiving the complete recording."
 -      }
 -      capture.awaitFinished()
 -      output.verifyConsumed()
+-      watchdog.cancel()
 -    }
--  } catch (e: TimeoutCancellationException) {
--    throw VoiceTranscriptionException(
--      "incomplete-audio",
--      "Speech recognition did not finish the complete recording. No transcript was added. Retry dictation.",
--      e
--    )
 -  } finally {
 -    capture.cancel()
 -  }
@@ -1410,10 +1433,10 @@ index d8a5c9d..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt
 deleted file mode 100644
-index b654ce0..0000000
+index 1ad61e0..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt
 +++ /dev/null
-@@ -1,105 +0,0 @@
+@@ -1,111 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.os.ParcelFileDescriptor
@@ -1435,6 +1458,7 @@ index b654ce0..0000000
 -) : PcmOutput {
 -  private val closed = AtomicBoolean()
 -  private val reader = ParcelFileDescriptor.AutoCloseInputStream(verificationReader)
+-
 -  override suspend fun write(buffer: ByteArray, count: Int) {
 -    try {
 -      withTimeout(5000) {
@@ -1465,12 +1489,15 @@ index b654ce0..0000000
 -      )
 -    }
 -  }
+-
 -  override fun finish() = writer.close()
+-
 -  override fun verifyConsumed() {
 -    requireCompleteAudio(reader.available() == 0) {
 -      "Speech recognition ended with unread recorded audio. No transcript was added. Retry dictation."
 -    }
 -  }
+-
 -  override fun close() {
 -    if (!closed.compareAndSet(false, true)) return
 -    try {
@@ -1483,6 +1510,7 @@ index b654ce0..0000000
 -      }
 -    }
 -  }
+-
 -  companion object {
 -    fun open(): PcmPipe {
 -      val ends = ParcelFileDescriptor.createPipe()
@@ -1503,6 +1531,7 @@ index b654ce0..0000000
 -        if (!retained) closeFailedPipe(sdkReader, ends)
 -      }
 -    }
+-
 -    private fun closeFailedPipe(
 -      sdkReader: ParcelFileDescriptor?,
 -      ends: Array<ParcelFileDescriptor>
@@ -1521,10 +1550,10 @@ index b654ce0..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt
 deleted file mode 100644
-index b719981..0000000
+index 8be81c8..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt
 +++ /dev/null
-@@ -1,172 +0,0 @@
+@@ -1,179 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.content.Context
@@ -1550,7 +1579,7 @@ index b719981..0000000
 -  val pcm = File.createTempFile("dictation-", ".pcm", context.cacheDir)
 -  try {
 -    try {
--      withTimeout(30000) { decodeRecording(context, Uri.parse(uri), pcm) }
+-      decodeRecording(context, Uri.parse(uri), pcm)
 -    } catch (_: TimeoutCancellationException) {
 -      throw VoiceTranscriptionException(
 -        "incomplete-audio",
@@ -1574,7 +1603,14 @@ index b719981..0000000
 -      extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
 -    } ?: throw VoiceTranscriptionException("incomplete-audio", "The recording has no audio track.")
 -    extractor.selectTrack(track)
--    decodeTrack(extractor, extractor.getTrackFormat(track), output)
+-    val format = extractor.getTrackFormat(track)
+-    // Decoding runs far faster than real time, so a long recording earns its own length on top.
+-    val durationMillis = if (format.containsKey(MediaFormat.KEY_DURATION)) {
+-      format.getLong(MediaFormat.KEY_DURATION) / 1000
+-    } else {
+-      0L
+-    }
+-    withTimeout(30000 + durationMillis) { decodeTrack(extractor, format, output) }
 -  }
 -}
 -
@@ -1773,10 +1809,10 @@ index 3272b2b..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt
 deleted file mode 100644
-index 3218690..0000000
+index 8daf10c..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt
 +++ /dev/null
-@@ -1,183 +0,0 @@
+@@ -1,176 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.content.res.Resources
@@ -1890,12 +1926,7 @@ index 3218690..0000000
 -      val context = requireNotNull(appContext.reactContext)
 -      withContext(Dispatchers.IO) {
 -        require(android.net.Uri.parse(uri).scheme == "file") { "Expected a local recording." }
--        withRecordedPcm(context, uri) { pcm ->
--          requireCompleteAudio(pcm.length() <= 16000L * 2 * 301) {
--            "Recording exceeds five minutes."
--          }
--          pcm.readBytes()
--        }
+-        withRecordedPcm(context, uri) { pcm -> pcm.readBytes() }
 -      }
 -    }
 -  }
@@ -1912,9 +1943,7 @@ index 3218690..0000000
 -      AsyncFunction("prepareToRecordAsync") Coroutine { recorder: LiveVoiceRecorder ->
 -        withContext(Dispatchers.IO) { recorder.prepare() }
 -      }
--      Function("record") { recorder: LiveVoiceRecorder, options: Map<String, Double> ->
--        recorder.record(options["forDuration"] ?: 300.0)
--      }
+-      Function("record") { recorder: LiveVoiceRecorder -> recorder.record() }
 -      AsyncFunction("stop") Coroutine { recorder: LiveVoiceRecorder -> recorder.stop() }
 -      Function("getStatus") { recorder: LiveVoiceRecorder -> recorder.status() }
 -      Function("getAvailableInputs") { recorder: LiveVoiceRecorder -> recorder.inputs() }
@@ -2225,10 +2254,10 @@ index e1eb1be..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt
 deleted file mode 100644
-index b47c47c..0000000
+index bd769f4..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt
 +++ /dev/null
-@@ -1,184 +0,0 @@
+@@ -1,192 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import com.google.mlkit.genai.speechrecognition.SpeechRecognizerResponse
@@ -2253,14 +2282,18 @@ index b47c47c..0000000
 -    val chunks = Channel<ByteArray>(Channel.UNLIMITED)
 -    val reading = Channel<Unit>(Channel.UNLIMITED)
 -    var released = false
+-
 -    override fun start() = Unit
+-
 -    override suspend fun read(buffer: ByteArray, blocking: Boolean): Int {
 -      reading.send(Unit)
 -      val chunk = if (blocking) chunks.receive() else chunks.tryReceive().getOrNull() ?: return 0
 -      chunk.copyInto(buffer)
 -      return chunk.size
 -    }
+-
 -    override fun stop() = Unit
+-
 -    override fun release() {
 -      released = true
 -    }
@@ -2272,16 +2305,20 @@ index b47c47c..0000000
 -    val writing = CompletableDeferred<Unit>()
 -    val ended = CompletableDeferred<Unit>()
 -    var unread = false
+-
 -    override suspend fun write(buffer: ByteArray, count: Int) {
 -      writing.complete(Unit)
 -      gate?.await()
 -      bytes.write(buffer, 0, count)
 -      first.complete(Unit)
 -    }
+-
 -    override fun finish() {
 -      ended.complete(Unit)
 -    }
+-
 -    override fun verifyConsumed() = requireCompleteAudio(!unread) { "Unread captured audio." }
+-
 -    override fun close() = Unit
 -  }
 -
@@ -2415,10 +2452,10 @@ index b47c47c..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt
 deleted file mode 100644
-index 6c78053..0000000
+index 1c00fbe..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt
 +++ /dev/null
-@@ -1,123 +0,0 @@
+@@ -1,127 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import android.content.Context
@@ -2451,16 +2488,20 @@ index 6c78053..0000000
 -    override val capacityBytes = 32000
 -    val chunks = Channel<ByteArray>(Channel.UNLIMITED)
 -    val reading = Channel<Unit>(Channel.UNLIMITED)
+-
 -    override fun start() = Unit
+-
 -    override suspend fun read(buffer: ByteArray, blocking: Boolean): Int {
 -      reading.send(Unit)
 -      val chunk = if (blocking) chunks.receive() else chunks.tryReceive().getOrNull() ?: return 0
 -      chunk.copyInto(buffer)
 -      return chunk.size
 -    }
+-
 -    override fun stop() {
 -      check(!failStop) { "The microphone could not stop." }
 -    }
+-
 -    override fun release() = Unit
 -  }
 -
@@ -2544,10 +2585,10 @@ index 6c78053..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt
 deleted file mode 100644
-index f226cbe..0000000
+index 2f0402f..0000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt
 +++ /dev/null
-@@ -1,126 +0,0 @@
+@@ -1,129 +0,0 @@
 -package expo.modules.t3voicetranscription
 -
 -import com.google.mlkit.genai.speechrecognition.SpeechRecognizerResponse
@@ -2575,12 +2616,15 @@ index f226cbe..0000000
 -    override suspend fun write(buffer: ByteArray, count: Int) {
 -      bytes.write(buffer, 0, count)
 -    }
+-
 -    override fun finish() {
 -      ended.complete(Unit)
 -    }
+-
 -    override fun verifyConsumed() {
 -      requireCompleteAudio(!unread) { "Unread audio." }
 -    }
+-
 -    override fun close() {
 -      closed = true
 -    }
@@ -2748,7 +2792,7 @@ index 9626dea..7f4942a 100644
    }
  }
 diff --git a/apps/mobile/package.json b/apps/mobile/package.json
-index 5c33710..173c2d4 100644
+index 72b30f3..ffa2a29 100644
 --- a/apps/mobile/package.json
 +++ b/apps/mobile/package.json
 @@ -21,6 +21,7 @@
@@ -2759,8 +2803,8 @@ index 5c33710..173c2d4 100644
      "eas:android:dev": "eas build --profile development -p android",
      "eas:android:preview": "eas build --profile preview -p android",
      "eas:android:preview:dev": "eas build --profile preview:dev -p android",
-@@ -53,8 +54,6 @@
-     "typecheck": "effect-tsgo tsrs --noEmit"
+@@ -52,8 +53,6 @@
+     "test": "vp test run --project unit --project react"
    },
    "dependencies": {
 -    "@clerk/expo": "catalog:",
@@ -2768,7 +2812,7 @@ index 5c33710..173c2d4 100644
      "@effect/atom-react": "catalog:",
      "@exodus/bytes": "1.15.1",
      "@expo-google-fonts/dm-sans": "^0.4.2",
-@@ -84,10 +83,8 @@
+@@ -83,10 +82,8 @@
      "diff": "8.0.3",
      "effect": "catalog:",
      "expo": "58.0.26",
@@ -2779,7 +2823,7 @@ index 5c33710..173c2d4 100644
      "expo-blur": "58.0.6",
      "expo-build-properties": "~58.0.12",
      "expo-camera": "~58.0.14",
-@@ -108,7 +105,6 @@
+@@ -107,7 +104,6 @@
      "expo-linking": "~58.0.17",
      "expo-network": "~58.0.5",
      "expo-notifications": "~58.1.9",
@@ -2787,7 +2831,7 @@ index 5c33710..173c2d4 100644
      "expo-paste-input": "^0.2.2",
      "expo-quick-actions": "^6.0.2",
      "expo-secure-store": "~58.0.3",
-@@ -118,9 +114,7 @@
+@@ -117,9 +113,7 @@
      "expo-splash-screen": "~58.0.14",
      "expo-sqlite": "~58.0.18",
      "expo-symbols": "~58.0.5",
@@ -2797,7 +2841,7 @@ index 5c33710..173c2d4 100644
      "expo-widgets": "58.0.29",
      "gt-react-native": "12.0.0-samsara.15",
      "pele": "catalog:",
-@@ -192,6 +186,11 @@
+@@ -191,6 +185,11 @@
          "exclude": [
            "react-native-pdf-jsi"
          ]
@@ -3015,10 +3059,19 @@ index 0000000..eeb0d6f
 +  echo "    T3CODE_ANDROID_KEYSTORE_ALIAS and T3CODE_ANDROID_KEYSTORE_PASSWORD and rerun, or use apksigner."
 +fi
 diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index 0117245..1ec79f3 100644
+index 1826464..a72b172 100644
 --- a/apps/mobile/src/App.tsx
 +++ b/apps/mobile/src/App.tsx
-@@ -20,13 +20,11 @@ import {
+@@ -5,7 +5,7 @@ import * as Linking from "expo-linking";
+ import * as SplashScreen from "expo-splash-screen";
+ import { requireNativeModule } from "expo";
+ import { useLocale } from "gt-react-native";
+-import { useEffect, useLayoutEffect, useRef, useState } from "react";
++import { useEffect, useRef, useState } from "react";
+ import { AppState, Platform, StatusBar } from "react-native";
+ import { GestureHandlerRootView } from "react-native-gesture-handler";
+ import { KeyboardProvider } from "react-native-keyboard-controller";
+@@ -20,15 +20,11 @@ import {
    type NavigationState,
  } from "@react-navigation/native";
  import { pipe } from "effect/Function";
@@ -3028,11 +3081,17 @@ index 0117245..1ec79f3 100644
  import { ProjectChipIconRasterizer } from "./native/ProjectChipIconImages";
  import { ThreadArrangementHost } from "./features/threads/ThreadArrangementSheet";
  import * as Dialog from "./components/ui/Dialog";
+-import { useAuth } from "@clerk/expo";
+-import { environmentCatalog } from "./connection/catalog";
 -import { CloudAuthProvider } from "./features/cloud/CloudAuthProvider";
  import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
  import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
  import {
-@@ -112,7 +110,6 @@ import {
+@@ -109,11 +105,9 @@ import {
+   flushRootNavigationQueue,
+   linkToRootPath,
+   rootNavigationRef,
+-  whenRootNavigationReady,
  } from "./lib/rootNavigation";
  import { pruneNewTaskFlowStates } from "./features/threads/new-task-flow-state";
  import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRouteScreen";
@@ -3040,7 +3099,7 @@ index 0117245..1ec79f3 100644
  import { perfProbe } from "./features/development/perf-probe-hooks";
  
  import "../global.css";
-@@ -144,13 +141,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
+@@ -143,13 +137,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
  }
  
  const appLinking = {
@@ -3055,7 +3114,7 @@ index 0117245..1ec79f3 100644
    config: { initialRouteName: "Home" },
    filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
    getInitialURL: async () =>
-@@ -248,7 +239,6 @@ const appServiceDisposers = [
+@@ -243,7 +231,6 @@ const appServiceDisposers = [
    startIncomingShareInbox(),
    installAgentNotificationNavigation(linkToAppPath),
    installAppShortcuts(linkToAppPath),
@@ -3063,7 +3122,39 @@ index 0117245..1ec79f3 100644
    installShowcaseCapture(rootPathnameFromState),
  ];
  disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
-@@ -307,13 +297,11 @@ function QuickActionsLanguage() {
+@@ -254,31 +241,6 @@ disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.ho
+ // read, or a list that does not lay out, from holding the splash screen.
+ const SPLASH_WAIT_MS = 1_500;
+ 
+-function ConnectLaunch() {
+-  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+-  const empty = useAtomValue(environmentCatalog.catalogValueAtom, (catalog) =>
+-    catalog.isReady ? catalog.entries.size === 0 : undefined,
+-  );
+-  const pending = !isSignedIn && (empty === undefined || (empty && !isLoaded));
+-  const decided = useRef(false);
+-
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Choose the first route once, even when account restoration outlasts the native splash.
+-  useLayoutEffect(() => {
+-    if (decided.current || pending) return;
+-    decided.current = true;
+-    if (!empty || isSignedIn) return;
+-    whenRootNavigationReady(() => {
+-      // A notification or link already chose its own destination.
+-      const routes = rootNavigationRef.getRootState()?.routes;
+-      if (routes?.length === 1 && routes[0]?.name === "Home") {
+-        rootNavigationRef.navigate("Welcome");
+-      }
+-    });
+-  }, [pending, empty, isSignedIn]);
+-
+-  return <SplashScreenCoordinator welcomePending={pending} />;
+-}
+-
+ function SplashScreenCoordinator({
+   welcomePending = false,
+ }: {
+@@ -331,13 +293,11 @@ function QuickActionsLanguage() {
  export default function App() {
    return (
      <RegistryContext.Provider value={appAtomRegistry}>
@@ -3082,8 +3173,17 @@ index 0117245..1ec79f3 100644
      </RegistryContext.Provider>
    );
  }
+@@ -356,7 +316,7 @@ function AppContent() {
+ 
+   return (
+     <>
+-      {hasCloudPublicConfig() ? <ConnectLaunch /> : <SplashScreenCoordinator />}
++      <SplashScreenCoordinator />
+       <QuickActionsLanguage />
+       <SubscriptionUsageCoordinator />
+       <ConnectDeviceApprovalCoordinator />
 diff --git a/apps/mobile/src/Stack.tsx b/apps/mobile/src/Stack.tsx
-index 9d6ce8a..1add4c7 100644
+index 476dbf2..e78f3c9 100644
 --- a/apps/mobile/src/Stack.tsx
 +++ b/apps/mobile/src/Stack.tsx
 @@ -50,7 +50,6 @@ import {
@@ -3094,7 +3194,15 @@ index 9d6ce8a..1add4c7 100644
  import { AttachmentFileScreen } from "./features/files/AttachmentFileScreen";
  import { ThreadFilesTreeScreen, ThreadFileScreen } from "./features/files/ThreadFilesRouteScreen";
  import { AdaptiveWorkspaceLayout } from "./features/layout/AdaptiveWorkspaceLayout";
-@@ -107,9 +106,7 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
+@@ -82,7 +81,6 @@ import {
+ } from "./features/threads/ThreadRouteScreen";
+ import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
+ import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
+-import { WelcomeRouteScreen } from "./features/connection/WelcomeRouteScreen";
+ import { ConnectionsNewRouteScreen } from "./features/connection/ConnectionsNewRouteScreen";
+ import { AddProjectDestinationRoute } from "./features/projects/AddProjectDestinationRoute";
+ import {
+@@ -108,9 +106,7 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
  import { SettingsThreadRowsRouteScreen } from "./features/settings/SettingsThreadRowsRouteScreen";
  import { SettingsAppearanceRouteScreen } from "./features/settings/SettingsAppearanceRouteScreen";
  import { SettingsClientStorageRouteScreen } from "./features/settings/SettingsClientStorageRouteScreen";
@@ -3104,7 +3212,7 @@ index 9d6ce8a..1add4c7 100644
  import { SettingsEnvironmentDetailRouteScreen } from "./features/settings/SettingsEnvironmentDetailRouteScreen";
  import {
    SettingsIssueTrackerRouteScreen,
-@@ -208,7 +205,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+@@ -213,7 +209,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    SettingsScheduledTaskBranch: msg("Base branch"),
    SettingsScheduledTaskThread: msg("Destination"),
    SettingsClientStorage: msg("Client Storage"),
@@ -3112,7 +3220,7 @@ index 9d6ce8a..1add4c7 100644
    SettingsUsageAccount: msg("Account"),
    SettingsOpenSourceLicenses: msg("Open source licenses"),
    SettingsOpenSourceLicense: msg("License notice"),
-@@ -222,7 +218,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+@@ -227,7 +222,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    ThreadFiles: msg("Files"),
    WorkflowRun: msg({ context: "noun, page title for one workflow run" })`Run`,
    SettingsLegal: msg("Legal"),
@@ -3120,7 +3228,7 @@ index 9d6ce8a..1add4c7 100644
    Connections: msg("Environments"),
    ConnectionsNew: msg("Add Environment"),
  };
-@@ -416,11 +411,6 @@ const SETTINGS_SCREENS = {
+@@ -426,11 +420,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/client-storage",
      options: settingsPage(),
    }),
@@ -3132,7 +3240,7 @@ index 9d6ce8a..1add4c7 100644
    // These params snapshot the tap time, local filters, and freshly aggregated pools.
    // A linking path would round-trip them as URL query strings and preserve stale values.
    SettingsUsageAccount: createNativeStackScreen({
-@@ -442,16 +432,6 @@ const SETTINGS_SCREENS = {
+@@ -452,16 +441,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/usage",
      options: settingsPage(),
    }),
@@ -3149,10 +3257,18 @@ index 9d6ce8a..1add4c7 100644
  };
  
  // iOS 26 header morphing requires one UINavigationBar; nested stacks make the whole screen slide.
-@@ -873,15 +853,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
+@@ -883,23 +862,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
        linking: "settings/legal",
        options: modalRoute({ header: "solid" }),
      }),
+-    Welcome: createNativeStackScreen({
+-      screen: WelcomeRouteScreen,
+-      options: {
+-        ...immersiveRoute({ fullWidth: true }),
+-        animation: "none",
+-        statusBarStyle: "light",
+-      },
+-    }),
 -    ConnectOnboarding: createNativeStackScreen({
 -      screen: ConnectOnboardingRouteScreen,
 -      linking: "connect-onboarding",
@@ -3633,10 +3749,10 @@ index c66ed4c..0000000
 -}
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 deleted file mode 100644
-index 954863b..0000000
+index 38e04bc..0000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 +++ /dev/null
-@@ -1,796 +0,0 @@
+@@ -1,854 +0,0 @@
 -/// <reference types="node" />
 -
 -import * as NodeCrypto from "node:crypto";
@@ -4040,6 +4156,64 @@ index 954863b..0000000
 -    );
 -  });
 -
+-  it.effect("registers the device again when the relay no longer has it", () => {
+-    const calls: Array<string> = [];
+-    let rejectLiveActivity = true;
+-    vi.stubGlobal("fetch", (request: RequestInfo | URL) => {
+-      const url = request instanceof Request ? request.url : String(request);
+-      if (url.endsWith("/v1/client/dpop-token")) {
+-        return Promise.resolve(
+-          Response.json({
+-            access_token: "relay-dpop-token",
+-            issued_token_type: "urn:ietf:params:oauth:token-type:access_token",
+-            token_type: "DPoP",
+-            expires_in: 300,
+-            scope: "mobile:registration",
+-          }),
+-        );
+-      }
+-      const path = new URL(url).pathname;
+-      if (path === "/v1/mobile/devices" || path === "/v1/mobile/live-activities") calls.push(path);
+-      if (url.endsWith("/v1/mobile/live-activities") && rejectLiveActivity) {
+-        rejectLiveActivity = false;
+-        return Promise.resolve(
+-          Response.json(
+-            {
+-              _tag: "RelayMobileDeviceNotRegisteredError",
+-              code: "mobile_device_not_registered",
+-              traceId: "trace-1",
+-            },
+-            { status: 404 },
+-          ),
+-        );
+-      }
+-      return Promise.resolve(Response.json({ ok: true }));
+-    });
+-    Constants.expoConfig!.extra = { relay: { url: "https://relay.example.test/" } };
+-    setAgentAwarenessRelayTokenProvider(() => Promise.resolve("clerk-token-user-a"));
+-    const activity = {
+-      getId: () => "activity-1",
+-      getPushToken: vi.fn(() => Promise.resolve("activity-token")),
+-      addPushTokenListener: vi.fn(() => ({ remove: vi.fn() })),
+-    };
+-
+-    return Effect.gen(function* () {
+-      yield* runBackgroundOperations();
+-      expect(registrationRecordStore.current).not.toBeNull();
+-
+-      expect(yield* registerLiveActivityPushToken({ activity: activity as never })).toBe(true);
+-      expect(calls).toEqual([
+-        "/v1/mobile/devices",
+-        "/v1/mobile/live-activities",
+-        "/v1/mobile/devices",
+-        "/v1/mobile/live-activities",
+-      ]);
+-    }).pipe(
+-      Effect.provideService(FetchHttpClient.Fetch, globalThis.fetch),
+-      Effect.provide(layerRelayTest),
+-    );
+-  });
+-
 -  it("ends local Live Activities and stops foreground reconciliation on cloud sign-out", () => {
 -    const end = vi.fn(() => Promise.resolve());
 -    const activity = {
@@ -4435,10 +4609,10 @@ index 954863b..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 deleted file mode 100644
-index 99d7e81..0000000
+index 4e7240c..0000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 +++ /dev/null
-@@ -1,1182 +0,0 @@
+@@ -1,1203 +0,0 @@
 -import { type LiveActivity } from "expo-widgets";
 -import {
 -  configureAndroidAgentNotifications,
@@ -4602,6 +4776,8 @@ index 99d7e81..0000000
 -
 -interface RegisterDeviceInput extends DeviceRegistrationInput {
 -  readonly preferencesOverride?: Partial<Preferences>;
+-  /** Send even when the saved record matches, because the relay reported the device missing. */
+-  readonly force?: boolean;
 -}
 -
 -function mergeAgentAwarenessRegistrationPreferences(
@@ -4830,6 +5006,7 @@ index 99d7e81..0000000
 -const registerDeviceWithRelay = Effect.fn("remoteRegistration.registerDeviceWithRelay")(function* (
 -  body: RelayDeviceRegistrationRequest,
 -  expectedGeneration: number,
+-  force = false,
 -): Effect.fn.Return<void, AgentAwarenessRegistrationError, AgentAwarenessRegistrationServices> {
 -  if (expectedGeneration !== deviceRegistrationGeneration) {
 -    return;
@@ -4872,6 +5049,7 @@ index 99d7e81..0000000
 -    (androidDeviceReplayedAt === null ||
 -      now - androidDeviceReplayedAt >= ACTIVITY_TOKEN_REREGISTER_INTERVAL_MS);
 -  if (
+-    !force &&
 -    persisted &&
 -    persisted.identity === identity &&
 -    persisted.signature === signature &&
@@ -5205,6 +5383,7 @@ index 99d7e81..0000000
 -      preferences,
 -    }),
 -    expectedGeneration,
+-    input.force,
 -  );
 -});
 -
@@ -5429,6 +5608,7 @@ index 99d7e81..0000000
 -  ) {
 -    return true;
 -  }
+-  const generation = deviceRegistrationGeneration;
 -  const storage = yield* MobileStorage.MobileStorage;
 -  const deviceId = yield* storage.loadOrCreateAgentAwarenessDeviceId.pipe(
 -    Effect.mapError(
@@ -5439,10 +5619,25 @@ index 99d7e81..0000000
 -        }),
 -    ),
 -  );
--  const registered = yield* registerLiveActivityWithRelay({
+-  const register = registerLiveActivityWithRelay({
 -    deviceId,
 -    activityPushToken: input.activityPushToken,
 -  });
+-  const registered = yield* register.pipe(
+-    // The relay pruned this device, so the saved record no longer proves it is registered.
+-    // A sign-out or account switch meanwhile must not re-send this token under the new account.
+-    Effect.catchIf(ManagedRelay.isDeviceNotRegisteredError, (error) =>
+-      generation !== deviceRegistrationGeneration
+-        ? Effect.fail(error)
+-        : registerDevice({ force: true }, generation).pipe(
+-            Effect.andThen(
+-              Effect.suspend(() =>
+-                generation === deviceRegistrationGeneration ? register : Effect.fail(error),
+-              ),
+-            ),
+-          ),
+-    ),
+-  );
 -  if (registered) {
 -    registeredActivityPushTokens.set(input.activityPushToken, yield* Clock.currentTimeMillis);
 -  }
@@ -5740,11 +5935,12 @@ index 5932518..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/CloudAuthProvider.tsx b/apps/mobile/src/features/cloud/CloudAuthProvider.tsx
 deleted file mode 100644
-index df20ef8..0000000
+index 1e62974..0000000
 --- a/apps/mobile/src/features/cloud/CloudAuthProvider.tsx
 +++ /dev/null
-@@ -1,32 +0,0 @@
+@@ -1,41 +0,0 @@
 -import { ClerkProvider, getClerkInstance } from "@clerk/expo";
+-import { resourceCache } from "@clerk/expo/resource-cache";
 -import { tokenCache } from "@clerk/expo/token-cache";
 -import type { ReactNode } from "react";
 -
@@ -5757,8 +5953,12 @@ index df20ef8..0000000
 -
 -if (publishableKey) {
 -  // The same native singleton ClerkProvider renders with, so the service
--  // observes it for the app's lifetime without a React subscription.
--  cloudAccountService.attach(getClerkInstance({ publishableKey }));
+-  // observes it for the app's lifetime without a React subscription. Clerk
+-  // reads the resource cache only when this creates the singleton; without
+-  // it, a launch load that fails offline is never retried.
+-  cloudAccountService.attach(
+-    getClerkInstance({ publishableKey, __experimental_resourceCache: resourceCache }),
+-  );
 -} else {
 -  // Without cloud config no account can ever activate, so drop anything a
 -  // previous build with cloud enabled left registered.
@@ -5771,7 +5971,11 @@ index df20ef8..0000000
 -  }
 -
 -  return (
--    <ClerkProvider publishableKey={publishableKey} tokenCache={tokenCache}>
+-    <ClerkProvider
+-      publishableKey={publishableKey}
+-      tokenCache={tokenCache}
+-      __experimental_resourceCache={resourceCache}
+-    >
 -      {props.children}
 -    </ClerkProvider>
 -  );
@@ -7406,7 +7610,7 @@ index a91a802..8990adb 100644
 +  return false;
  }
 diff --git a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
-index d892d30..8da2aed 100644
+index 11ead3d..de11d86 100644
 --- a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 +++ b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 @@ -2,7 +2,6 @@ import { T, useGT, useMessages } from "gt-react-native";
@@ -7450,10 +7654,10 @@ index d892d30..8da2aed 100644
  
  function ConnectedOnlyCloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
-index 8c61f84..cf29c82 100644
+index b9072bf..6a27b45 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
-@@ -42,7 +42,6 @@ vi.mock("@react-navigation/native", () => ({
+@@ -43,7 +43,6 @@ vi.mock("@react-navigation/native", () => ({
    useRoute: () => ({ name: "ConnectionsNew" }),
  }));
  vi.mock("@effect/atom-react", () => ({ useAtomValue: () => null }));
@@ -7461,7 +7665,7 @@ index 8c61f84..cf29c82 100644
  vi.mock("expo-camera", () => ({
    CameraView: () => null,
    useCameraPermissions: () => [null, vi.fn()],
-@@ -51,7 +50,6 @@ vi.mock("expo-haptics", () => ({
+@@ -52,7 +51,6 @@ vi.mock("expo-haptics", () => ({
    notificationAsync: harness.haptics,
    NotificationFeedbackType: { Success: "success", Error: "error" },
  }));
@@ -7469,7 +7673,7 @@ index 8c61f84..cf29c82 100644
  vi.mock("../../components/ui/Dialog", () => ({ alert: vi.fn() }));
  vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: Children }));
  vi.mock("../../components/ui/AppText", () => ({
-@@ -103,11 +101,6 @@ vi.mock("../settings/settings-navigation", () => ({
+@@ -104,11 +102,6 @@ vi.mock("../settings/settings-navigation", () => ({
  vi.mock("../layout/workspace/workspace-selection-store", () => ({
    workspaceHasColumns: () => false,
  }));
@@ -7482,12 +7686,13 @@ index 8c61f84..cf29c82 100644
    autoConnectReport: () => ({ connecting: false, error: null }),
    devAutoConnectAttemptAtom: {},
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
-index 3e3dc2d..9629801 100644
+index 9048b26..8ff500a 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
-@@ -1,21 +1,13 @@
+@@ -1,22 +1,13 @@
  import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
  import { T, useGT } from "gt-react-native";
+-import { Button } from "../../components/ui/Button";
 -import { ListRow } from "../../components/ui/ListRow";
  import * as Dialog from "../../components/ui/Dialog";
  import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -7510,7 +7715,7 @@ index 3e3dc2d..9629801 100644
  import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
  import { useSafeAreaInsets } from "react-native-safe-area-context";
  import { cn } from "../../lib/cn";
-@@ -27,15 +19,13 @@ import { FrostedCutout } from "../../components/ui/FrostedCutout";
+@@ -28,15 +19,13 @@ import { FrostedCutout } from "../../components/ui/FrostedCutout";
  import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing";
  import { useRemoteConnections } from "../../state/use-remote-environment-registry";
  import { SymbolView } from "../../components/ui/AppSymbol";
@@ -7527,7 +7732,53 @@ index 3e3dc2d..9629801 100644
  import { leaveSettingsPage } from "../settings/settings-navigation";
  import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
  import { m } from "../../i18n/messages";
-@@ -96,8 +86,6 @@ function PairingForm({
+@@ -58,10 +47,9 @@ export function ConnectionsNewRouteScreen({
+   const routePairingUrl = pairingLinksAllowed() ? (params.pairingUrl?.trim() ?? "") : "";
+   const known = useAtomValue(linkedEnvironmentPrefillAtom);
+   const linked = known !== null && known.environmentId === params.linked ? known : null;
+-  const Form = hasCloudPublicConfig() && params.mode !== "direct" ? CloudPairingForm : PairingForm;
+   // A new prefill link replaces whatever the form held.
+   return (
+-    <Form
++    <PairingForm
+       key={`${routePairingUrl}:${linked?.environmentId ?? ""}`}
+       routePairingUrl={routePairingUrl}
+       routeFor={params.routeFor ?? linked?.environmentId}
+@@ -70,28 +58,15 @@ export function ConnectionsNewRouteScreen({
+   );
+ }
+ 
+-type PairingFormProps = {
+-  readonly routePairingUrl: string;
+-  readonly routeFor: EnvironmentId | undefined;
+-  readonly linked: { readonly label: string; readonly host: string | null } | null;
+-};
+-
+-function CloudPairingForm(props: PairingFormProps) {
+-  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+-  return (
+-    <PairingForm
+-      {...props}
+-      account={isSignedIn ? "signed-in" : isLoaded ? "signed-out" : "loading"}
+-    />
+-  );
+-}
+-
+ function PairingForm({
+   routePairingUrl,
+   routeFor,
+   linked,
+-  account,
+-}: PairingFormProps & { readonly account?: "loading" | "signed-in" | "signed-out" }) {
++}: {
++  readonly routePairingUrl: string;
++  readonly routeFor: EnvironmentId | undefined;
++  readonly linked: { readonly label: string; readonly host: string | null } | null;
++}) {
+   const gt = useGT();
+   const { connectionPairingUrl, onChangeConnectionPairingUrl, onConnectPress } =
+     useRemoteConnections();
+@@ -111,8 +86,6 @@ function PairingForm({
    );
    const connecting = isSubmitting || autoConnect.connecting;
    const pairingConnectionError = submitError ?? autoConnect.error;
@@ -7536,23 +7787,26 @@ index 3e3dc2d..9629801 100644
    const mountedRef = useRef(true);
    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount so a pairing that settles after this form is gone does not update or navigate
    useEffect(() => {
-@@ -107,8 +95,6 @@ function PairingForm({
+@@ -122,11 +95,6 @@ function PairingForm({
      };
    }, []);
    const [scannerLocked, setScannerLocked] = useState(false);
--  // A good scan parks the camera so it can't re-read the code over later edits.
--  const [scanComplete, setScanComplete] = useState(false);
+-  const showSignIn = account === "signed-out" || account === "loading";
+-  const signInFirst = showSignIn && !routeFor && !routePairingUrl;
+-  // Wait for a tap when sign-in comes first, and park the camera after a good scan.
+-  const [scannerPaused, setScannerPaused] = useState(signInFirst);
+-  const cameraActive = cameraPermission?.granted === true && screenFocused && !scannerPaused;
  
    const headerIconColor = useUniwindTheme()["--color-icon"];
  
-@@ -135,26 +121,9 @@ function PairingForm({
+@@ -153,26 +121,9 @@ function PairingForm({
      clearError();
    };
  
 -  const handleScanPress = async () => {
 -    const permission = await requestCameraPermission();
 -    if (permission.granted) {
--      setScanComplete(false);
+-      setScannerPaused(false);
 -      return;
 -    }
 -    if (permission.canAskAgain) return;
@@ -7574,17 +7828,17 @@ index 3e3dc2d..9629801 100644
      }
  
      setScannerLocked(true);
-@@ -165,8 +134,8 @@ function PairingForm({
+@@ -183,8 +134,8 @@ function PairingForm({
        setHostInput(host);
        setCodeInput(code);
        onChangeConnectionPairingUrl(pairingUrl);
--      setScanComplete(true);
+-      setScannerPaused(true);
        setScannerLocked(false);
 +      return true;
      } catch (error) {
        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
        Dialog.alert(
-@@ -178,8 +147,10 @@ function PairingForm({
+@@ -196,8 +147,10 @@ function PairingForm({
        setTimeout(() => {
          setScannerLocked(false);
        }, 600);
@@ -7595,40 +7849,89 @@ index 3e3dc2d..9629801 100644
  
    const handleSubmit = async () => {
      const pairingUrl = buildPairingUrl(hostInput, codeInput);
-@@ -241,11 +212,9 @@ function PairingForm({
+@@ -226,21 +179,6 @@ function PairingForm({
+     }
+   };
+ 
+-  const signIn = showSignIn ? (
+-    <View className="gap-2">
+-      <Button
+-        fullWidth
+-        tone="primary"
+-        label={gt`Sign in to ${{ product: "T3 Connect" }}`}
+-        disabled={account === "loading"}
+-        onPress={() => navigation.navigate("SettingsAuth")}
+-      />
+-      <Text className="px-2 text-center text-sm leading-normal text-foreground-muted">
+-        {gt`Connect to all your computers automatically.`}
+-      </Text>
+-    </View>
+-  ) : null;
+-
+   return (
+     <SettingsScreen
+       title={linked ? gt`Connect to ${{ environment: linked.label }}` : gt`Add environment`}
+@@ -268,17 +206,15 @@ function PairingForm({
+         className="flex-1"
+         contentContainerStyle={{
+           paddingHorizontal: 16,
+-          paddingTop: signInFirst ? 16 : 4,
++          paddingTop: 4,
+           paddingBottom: Math.max(insets.bottom, 18) + 18,
+         }}
        >
          <View collapsable={false} className="gap-6.5">
+-          {signInFirst ? signIn : null}
            <PairingScanCard
--            cameraActive={cameraPermission?.granted === true && screenFocused && !scanComplete}
+-            compact={signInFirst}
+-            cameraActive={cameraActive}
 -            onScan={handleQrScan}
--            onScanPress={() => {
--              void handleScanPress();
--            }}
+-            onScanPress={() => void handleScanPress()}
 +            cameraActive={scanner.cameraActive}
 +            preview={scanner.preview}
 +            onScanPress={scanner.start}
            />
  
            <View collapsable={false} className="gap-2">
-@@ -291,8 +260,6 @@ function PairingForm({
+@@ -324,9 +260,6 @@ function PairingForm({
                    : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
              </Text>
            </View>
 -
--          {hasCloudPublicConfig() ? <T3ConnectSection /> : null}
+-          {account === "signed-in" ? <T3ConnectSection /> : null}
+-          {!signInFirst ? signIn : null}
          </View>
        </ScrollView>
      </SettingsScreen>
-@@ -306,7 +273,7 @@ const SCAN_RETICLE_RADIUS = 28;
+@@ -339,26 +272,13 @@ const SCAN_RETICLE_TOP = 36;
+ const SCAN_RETICLE_RADIUS = 28;
  
  function PairingScanCard(props: {
+-  readonly compact: boolean;
    readonly cameraActive: boolean;
 -  readonly onScan: (result: { readonly data: string }) => void;
 +  readonly preview: ReactNode;
    readonly onScanPress: () => void;
  }) {
    const gt = useGT();
-@@ -335,12 +302,7 @@ function PairingScanCard(props: {
+   const light = useAppearancePreferences().themeAppearance === "light";
+   const hint = gt`On desktop, open Sharing & access or run ${{ command: "t3 pair" }}.`;
+-  if (props.compact && !props.cameraActive) {
+-    return (
+-      <View className="overflow-hidden rounded-[26px] border-continuous">
+-        <ListRow
+-          icon="qrcode.viewfinder"
+-          label={gt`Scan QR code`}
+-          description={hint}
+-          onPress={props.onScanPress}
+-        />
+-      </View>
+-    );
+-  }
+   return (
+     <Pressable
+       accessibilityRole={props.cameraActive ? undefined : "button"}
+@@ -383,12 +303,7 @@ function PairingScanCard(props: {
  
        {props.cameraActive ? (
          <>
@@ -7642,14 +7945,11 @@ index 3e3dc2d..9629801 100644
            <FrostedCutout
              cutoutTop={SCAN_RETICLE_TOP}
              cutoutWidth={SCAN_RETICLE_SIZE}
-@@ -392,41 +354,6 @@ function PairingScanCard(props: {
+@@ -440,29 +355,6 @@ function PairingScanCard(props: {
    );
  }
  
 -function T3ConnectSection() {
--  const gt = useGT();
--  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
--  const navigation = useNavigation();
 -  const { connectedEnvironments, onSetEnvironmentEnabled, onRemoveEnvironmentPress } =
 -    useRemoteConnections();
 -  const { connectedCloudEnvironments } = splitEnvironmentSections({
@@ -7662,21 +7962,12 @@ index 3e3dc2d..9629801 100644
 -      <Text className="px-4 text-sm font-t3-medium text-foreground-muted">
 -        <T>Or use the managed relay</T>
 -      </Text>
--      {isSignedIn ? (
--        <CloudEnvironmentRows
--          connectedCloudEnvironments={connectedCloudEnvironments}
--          onSetEnvironmentEnabled={onSetEnvironmentEnabled}
--          onRemoveEnvironment={onRemoveEnvironmentPress}
--          showHeader={false}
--        />
--      ) : (
--        <ListRow
--          label={gt`Sign in to ${{ product: "T3 Connect" }}`}
--          description={gt`Reach your machines from anywhere, no network setup.`}
--          disabled={!isLoaded}
--          onPress={() => navigation.navigate("SettingsAuth")}
--        />
--      )}
+-      <CloudEnvironmentRows
+-        connectedCloudEnvironments={connectedCloudEnvironments}
+-        onSetEnvironmentEnabled={onSetEnvironmentEnabled}
+-        onRemoveEnvironment={onRemoveEnvironmentPress}
+-        showHeader={false}
+-      />
 -    </View>
 -  );
 -}
@@ -7684,6 +7975,121 @@ index 3e3dc2d..9629801 100644
  function PairingInputRow({
    label,
    ...inputProps
+diff --git a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx b/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
+deleted file mode 100644
+index d7b0529..0000000
+--- a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
++++ /dev/null
+@@ -1,109 +0,0 @@
+-import { useAuth } from "@clerk/expo";
+-import { useAtomValue } from "@effect/atom-react";
+-import { useIsFocused, useNavigation } from "@react-navigation/native";
+-import { useGT } from "gt-react-native";
+-import { useEffect } from "react";
+-import { Pressable, StatusBar, View } from "react-native";
+-import { useSafeAreaInsets } from "react-native-safe-area-context";
+-
+-import { SymbolView } from "../../components/ui/AppSymbol";
+-import { AppText as Text } from "../../components/ui/AppText";
+-import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
+-import { WelcomeIntro } from "../../components/ui/WelcomeIntro";
+-import { resetRootStack } from "../../lib/root-stack-reset";
+-import { environmentCatalog } from "../../connection/catalog";
+-
+-export function WelcomeRouteScreen() {
+-  const gt = useGT();
+-  const navigation = useNavigation();
+-  const insets = useSafeAreaInsets();
+-  const signIn = gt`Sign in to ${{ product: "T3 Connect" }}`;
+-  const pair = gt`Connect locally instead`;
+-  const focused = useIsFocused();
+-  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+-  const paired = useAtomValue(
+-    environmentCatalog.catalogValueAtom,
+-    (catalog) => catalog.entries.size > 0,
+-  );
+-
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Clerk and pairing finish outside this screen. Leave any link or subsequent setup sheet in control.
+-  useEffect(() => {
+-    if (focused) {
+-      if (isSignedIn || paired) navigation.goBack();
+-      return;
+-    }
+-    const routes = navigation.getState()?.routes;
+-    if (
+-      isSignedIn &&
+-      routes?.at(-2)?.name === "Welcome" &&
+-      routes.at(-1)?.name === "SettingsAuth"
+-    ) {
+-      resetRootStack(navigation, (state) => ({
+-        ...state,
+-        index: state.index - 2,
+-        routes: state.routes.slice(0, -2),
+-      }));
+-    }
+-  }, [focused, isSignedIn, navigation, paired]);
+-
+-  return (
+-    <View className="flex-1 bg-black">
+-      {focused ? <StatusBar barStyle="light-content" /> : null}
+-      <ScreenScrollView
+-        contentInsetAdjustmentBehavior="never"
+-        showsVerticalScrollIndicator={false}
+-        alwaysBounceVertical={false}
+-        contentContainerStyle={{
+-          flexGrow: 1,
+-          justifyContent: "center",
+-          alignItems: "center",
+-          paddingTop: insets.top,
+-          paddingBottom: Math.max(insets.bottom, 20) + 24,
+-          paddingLeft: insets.left,
+-          paddingRight: insets.right,
+-        }}
+-      >
+-        <WelcomeIntro>
+-          <Text
+-            accessibilityRole="header"
+-            className="text-center font-t3-bold text-white"
+-            style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25 }}
+-          >
+-            {gt`Welcome to ${{ product: "T3 Code" }}`}
+-          </Text>
+-          <Text
+-            className="mt-3 max-w-[246px] text-center"
+-            style={{ fontSize: 17, lineHeight: 24, color: "#aaa9b2" }}
+-          >
+-            {gt`Sign in once to connect to all your computers.`}
+-          </Text>
+-          <Pressable
+-            accessibilityRole="button"
+-            accessibilityLabel={signIn}
+-            onPress={() => navigation.navigate("SettingsAuth")}
+-            className="mt-9 min-h-[54px] w-full flex-row items-center justify-center gap-2.5 rounded-[18px] bg-white px-4 py-3 active:opacity-75"
+-          >
+-            <Text className="shrink text-center font-t3-bold text-black" style={{ fontSize: 17 }}>
+-              {signIn}
+-            </Text>
+-            <SymbolView name="arrow.right" size={17} weight="semibold" tintColor="#000000" />
+-          </Pressable>
+-          <Pressable
+-            accessibilityRole="button"
+-            accessibilityLabel={pair}
+-            accessibilityHint={gt`Pair with a QR code or address`}
+-            onPress={() => navigation.navigate("ConnectionsNew", { mode: "direct" })}
+-            className="mt-1.5 min-h-[54px] w-full items-center justify-center px-4 py-3 active:opacity-70"
+-          >
+-            <Text
+-              className="text-center underline"
+-              style={{ fontSize: 15, color: "#aaa9b2", textDecorationColor: "#626168" }}
+-            >
+-              {pair}
+-            </Text>
+-          </Pressable>
+-        </WelcomeIntro>
+-      </ScreenScrollView>
+-    </View>
+-  );
+-}
 diff --git a/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx b/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
 new file mode 100644
 index 0000000..b672b82
@@ -8667,10 +9073,10 @@ index 276f51f..0000000
 -  );
 -}
 diff --git a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-index 7c8a97f..38bd9c1 100644
+index aad7b80..38bd9c1 100644
 --- a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-@@ -1,613 +1,20 @@
+@@ -1,623 +1,20 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import { msg, useGT, useMessages } from "gt-react-native";
 -import * as Dialog from "../../components/ui/Dialog";
@@ -9163,11 +9569,18 @@ index 7c8a97f..38bd9c1 100644
 -    );
 -    if (updateResult._tag === "Failure") {
 -      setLiveActivityStatus(isSignedIn ? "enabled" : "signed-out");
--      if (!reportPartialEnvironmentUpdate(squashAtomCommandFailure(updateResult))) {
--        reportAtomCommandResult(updateResult, {
--          label: "live activity disable",
--        });
--      }
+-      if (isAtomCommandInterrupted(updateResult)) return;
+-      const error = squashAtomCommandFailure(updateResult);
+-      if (reportPartialEnvironmentUpdate(error)) return;
+-      reportAtomCommandResult(updateResult, { label: "live activity disable" });
+-      Dialog.alert(
+-        Platform.OS === "android"
+-          ? gt`Ongoing activity unavailable`
+-          : gt`Live Activities unavailable`,
+-        error instanceof Error
+-          ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-          : gt`Could not turn off agent activity updates.`,
+-      );
 -      return;
 -    }
 -    refreshManagedRelayEnvironments();
@@ -9262,7 +9675,10 @@ index 7c8a97f..38bd9c1 100644
 -            }
 -            onValueChange={(enabled) => void handleLiveActivitiesChange(enabled)}
 -          />
--          {liveActivityStatus === "signed-out" && canClearLiveActivitiesPreference ? (
+-          {/* The switch reads off until this device registers, so it cannot turn a saved preference off. */}
+-          {canClearLiveActivitiesPreference &&
+-          (liveActivityStatus === "signed-out" ||
+-            (liveActivityStatus === "enabled" && !deviceRegistered)) ? (
 -            <SettingsRow
 -              icon="bolt.circle"
 -              label={gt`Turn off Live Activity preference`}
@@ -9399,7 +9815,7 @@ index 26cc7cf..9a4f1fc 100644
    "SettingsUsage",
  ] as const;
 diff --git a/apps/mobile/src/features/threads/ThreadComposer.tsx b/apps/mobile/src/features/threads/ThreadComposer.tsx
-index 26e57b7..b5524ea 100644
+index 13961c6..9c2207c 100644
 --- a/apps/mobile/src/features/threads/ThreadComposer.tsx
 +++ b/apps/mobile/src/features/threads/ThreadComposer.tsx
 @@ -42,7 +42,6 @@ import {
@@ -9410,7 +9826,7 @@ index 26e57b7..b5524ea 100644
  import { scopedThreadKey } from "../../lib/scopedEntities";
  import {
    getComposerDraftSnapshot,
-@@ -612,12 +611,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
+@@ -630,12 +629,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
          },
        });
      }
@@ -10134,10 +10550,10 @@ index 716385d..0000000
 -  return () => subscription.remove();
 -}
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index 5eb8b73..dcef903 100644
+index 02d3bf9..4a5232a 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -11059,8 +11059,6 @@
+@@ -11107,8 +11107,6 @@
    },
    "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
    "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
@@ -10146,15 +10562,15 @@ index 5eb8b73..dcef903 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11116,7 +11114,6 @@
+@@ -11163,7 +11161,6 @@
+   ],
    "7faad0b047fe4aa9": "QR-Code scannen",
-   "b39cfcc77695cca9": "Oder gib ihn ein",
    "5aecefdf7630f733": "Zum Scannen tippen",
 -  "230a7de3117292db": "Oder das verwaltete Relay verwenden",
    "5883004554464d02": "Umgebungen schließen",
    "83a931e05f64c696": ["Mehrere Rechner mit ", ["environment"], " verknüpfen…"],
    "613383a88d730855": "Mehrere Umgebungen verknüpfen",
-@@ -11226,9 +11223,6 @@
+@@ -11273,9 +11270,6 @@
      ["product"],
      " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
    ],
@@ -10165,10 +10581,10 @@ index 5eb8b73..dcef903 100644
    "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
    "6303d25312581389": "Diff erneut laden",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 1f5c21e..6f77754 100644
+index cac2484..1e79922 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -10840,8 +10840,6 @@
+@@ -10888,8 +10888,6 @@
    },
    "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
    "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
@@ -10177,15 +10593,15 @@ index 1f5c21e..6f77754 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10892,7 +10890,6 @@
+@@ -10939,7 +10937,6 @@
+   ],
    "7faad0b047fe4aa9": "Scan QR code",
-   "b39cfcc77695cca9": "Or enter it",
    "5aecefdf7630f733": "Tap to scan",
 -  "230a7de3117292db": "Or use the managed relay",
    "5883004554464d02": "Close environments",
    "83a931e05f64c696": ["Link several machines to ", ["environment"], "…"],
    "613383a88d730855": "Link several environments",
-@@ -11003,9 +11000,6 @@
+@@ -11050,9 +11047,6 @@
      ["product"],
      ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
    ],
@@ -10196,10 +10612,10 @@ index 1f5c21e..6f77754 100644
    "9f5803fbf9c4c9f2": "Try loading the diff view again.",
    "6303d25312581389": "Retry diff",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index 5b18255..ad8dfc3 100644
+index 935a26c..14313f2 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -11032,8 +11032,6 @@
+@@ -11080,8 +11080,6 @@
    },
    "bb42e5259b4a0da4": "Ayuda al equipo de T3 Code a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
@@ -10208,15 +10624,15 @@ index 5b18255..ad8dfc3 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11089,7 +11087,6 @@
+@@ -11136,7 +11134,6 @@
+   ],
    "7faad0b047fe4aa9": "Escanear código QR",
-   "b39cfcc77695cca9": "O introdúcelo",
    "5aecefdf7630f733": "Toca para escanear",
 -  "230a7de3117292db": "O usa el relay gestionado",
    "5883004554464d02": "Cerrar entornos",
    "83a931e05f64c696": ["Vincular varias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular varios entornos",
-@@ -11200,9 +11197,6 @@
+@@ -11247,9 +11244,6 @@
      ["product"],
      ", envía al equipo de T3 Code cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
    ],
@@ -10227,10 +10643,10 @@ index 5b18255..ad8dfc3 100644
    "9f5803fbf9c4c9f2": "Prueba a cargar de nuevo la vista del diff.",
    "6303d25312581389": "Reintentar diff",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index 1745976..572f0f9 100644
+index 0c82546..86e247a 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -11083,8 +11083,6 @@
+@@ -11131,8 +11131,6 @@
    },
    "bb42e5259b4a0da4": "Aide l’équipe T3 Code à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant de cette session de l’app et la version de l’app, jamais vos fils, prompts ni votre code. Modifiable dans Réglages > À propos de T3 Code > Diagnostic.",
    "303f9e0e53a6ce33": ["Actions pour ", ["environment"]],
@@ -10239,15 +10655,15 @@ index 1745976..572f0f9 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11140,7 +11138,6 @@
+@@ -11187,7 +11185,6 @@
+   ],
    "7faad0b047fe4aa9": "Scanner un code QR",
-   "b39cfcc77695cca9": "Ou saisissez-le",
    "5aecefdf7630f733": "Touchez pour scanner",
 -  "230a7de3117292db": "Ou utilisez le relais géré",
    "5883004554464d02": "Fermer les environnements",
    "83a931e05f64c696": ["Associer plusieurs machines à ", ["environment"], "…"],
    "613383a88d730855": "Associer plusieurs environnements",
-@@ -11250,9 +11247,6 @@
+@@ -11297,9 +11294,6 @@
      ["product"],
      ", elle envoie à l’équipe T3 Code la durée de chaque étape, le type d’erreur, un identifiant de cette session de l’app et la version de l’app. Les traces n’incluent jamais vos fils, prompts ni votre code."
    ],
@@ -10258,10 +10674,10 @@ index 1745976..572f0f9 100644
    "9f5803fbf9c4c9f2": "Essayez de recharger la vue du diff.",
    "6303d25312581389": "Recharger le diff",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 54d52c2..17b1131 100644
+index 932c57e..35e782f 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -10464,8 +10464,6 @@
+@@ -10507,8 +10507,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code チームが接続の問題を修正するのに役立ちます。トレースには所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンが含まれ、スレッド、プロンプト、コードは含まれません。設定 > T3 Code について > 診断 で変更できます。",
    "303f9e0e53a6ce33": [["environment"], " の操作"],
@@ -10270,15 +10686,15 @@ index 54d52c2..17b1131 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10515,7 +10513,6 @@
+@@ -10557,7 +10555,6 @@
+   ],
    "7faad0b047fe4aa9": "QR コードをスキャン",
-   "b39cfcc77695cca9": "または入力",
    "5aecefdf7630f733": "タップしてスキャン",
 -  "230a7de3117292db": "または管理対象のリレーを使用",
    "5883004554464d02": "環境を閉じる",
    "83a931e05f64c696": ["複数のマシンを ", ["environment"], " にリンク…"],
    "613383a88d730855": "複数の環境をリンク",
-@@ -10621,9 +10618,6 @@
+@@ -10663,9 +10660,6 @@
      ["product"],
      " 経由でコンピューターに接続すると、各ステップの所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンを T3 Code チームに送信します。トレースにスレッド、プロンプト、コードは含まれません。"
    ],
@@ -10289,10 +10705,10 @@ index 54d52c2..17b1131 100644
    "9f5803fbf9c4c9f2": "差分ビューをもう一度読み込んでください。",
    "6303d25312581389": "差分を再試行",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index bb2add8..0b9fb35 100644
+index 061b88b..cf11778 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -10365,8 +10365,6 @@
+@@ -10407,8 +10407,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code 팀이 연결 문제를 해결하는 데 도움이 됩니다. 트레이스에는 소요 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전이 포함되며 스레드, 프롬프트, 코드는 포함되지 않습니다. 설정 > T3 Code 정보 > 진단에서 변경할 수 있습니다.",
    "303f9e0e53a6ce33": [["environment"], " 작업"],
@@ -10301,15 +10717,15 @@ index bb2add8..0b9fb35 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10416,7 +10414,6 @@
+@@ -10457,7 +10455,6 @@
+   ],
    "7faad0b047fe4aa9": "QR 코드 스캔",
-   "b39cfcc77695cca9": "또는 직접 입력",
    "5aecefdf7630f733": "탭하여 스캔",
 -  "230a7de3117292db": "또는 관리형 릴레이 사용",
    "5883004554464d02": "환경 닫기",
    "83a931e05f64c696": ["여러 머신을 ", ["environment"], "에 연결…"],
    "613383a88d730855": "여러 환경 연결",
-@@ -10523,9 +10520,6 @@
+@@ -10564,9 +10561,6 @@
      ["product"],
      "를 통해 컴퓨터에 연결하면 각 단계에 걸린 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전을 T3 Code 팀에 보냅니다. 트레이스에는 스레드, 프롬프트, 코드가 포함되지 않습니다."
    ],
@@ -10320,10 +10736,10 @@ index bb2add8..0b9fb35 100644
    "9f5803fbf9c4c9f2": "변경 사항 보기를 다시 불러와 보세요.",
    "6303d25312581389": "변경 사항 다시 시도",
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 9fe08c8..6c98d09 100644
+index 91b9615..90098b2 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -11016,8 +11016,6 @@
+@@ -11068,8 +11068,6 @@
    },
    "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
@@ -10332,15 +10748,15 @@ index 9fe08c8..6c98d09 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11073,7 +11071,6 @@
+@@ -11124,7 +11122,6 @@
+   ],
    "7faad0b047fe4aa9": "Escanear QR code",
-   "b39cfcc77695cca9": "Ou digite",
    "5aecefdf7630f733": "Toque para escanear",
 -  "230a7de3117292db": "Ou use o relay gerenciado",
    "5883004554464d02": "Fechar ambientes",
    "83a931e05f64c696": ["Vincular várias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular vários ambientes",
-@@ -11183,9 +11180,6 @@
+@@ -11234,9 +11231,6 @@
      ["product"],
      ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
    ],
@@ -10351,10 +10767,10 @@ index 9fe08c8..6c98d09 100644
    "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
    "6303d25312581389": "Tentar o diff novamente",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index f6202da..81abbd9 100644
+index dad81ab..0e5cf0f 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -11817,8 +11817,6 @@
+@@ -11869,8 +11869,6 @@
    },
    "bb42e5259b4a0da4": "Помогает команде T3 Code устранять проблемы с подключением. Трассировки содержат время, типы ошибок, ID этого сеанса приложения и версию приложения, но никогда ваши треды, промпты или код. Это можно изменить в разделе Настройки > О T3 Code > Диагностика.",
    "303f9e0e53a6ce33": ["Действия для ", ["environment"]],
@@ -10363,15 +10779,15 @@ index f6202da..81abbd9 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11884,7 +11882,6 @@
+@@ -11935,7 +11933,6 @@
+   ],
    "7faad0b047fe4aa9": "Сканировать QR-код",
-   "b39cfcc77695cca9": "Или введите его",
    "5aecefdf7630f733": "Нажмите, чтобы сканировать",
 -  "230a7de3117292db": "Или используйте управляемый relay",
    "5883004554464d02": "Закрыть окружения",
    "83a931e05f64c696": ["Привязать несколько машин к ", ["environment"], "…"],
    "613383a88d730855": "Привязать несколько окружений",
-@@ -12001,9 +11998,6 @@
+@@ -12052,9 +12049,6 @@
      ["product"],
      ", оно отправляет команде T3 Code длительность каждого шага, тип ошибки, ID этого сеанса приложения и версию приложения. Трассировки никогда не содержат ваши треды, промпты или код."
    ],
@@ -10382,10 +10798,10 @@ index f6202da..81abbd9 100644
    "9f5803fbf9c4c9f2": "Попробуйте загрузить дифф снова.",
    "6303d25312581389": "Повторить дифф",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index 1c690b5..357b631 100644
+index 988e1d8..6cbbc66 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -10951,8 +10951,6 @@
+@@ -10990,8 +10990,6 @@
    },
    "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
    "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
@@ -10394,15 +10810,15 @@ index 1c690b5..357b631 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11004,7 +11002,6 @@
+@@ -11042,7 +11040,6 @@
+   ],
    "7faad0b047fe4aa9": "Skanna QR-kod",
-   "b39cfcc77695cca9": "Eller ange den",
    "5aecefdf7630f733": "Tryck för att skanna",
 -  "230a7de3117292db": "Eller använd det hanterade reläet",
    "5883004554464d02": "Stäng miljöer",
    "83a931e05f64c696": ["Länka flera datorer till ", ["environment"], "…"],
    "613383a88d730855": "Länka flera miljöer",
-@@ -11115,9 +11112,6 @@
+@@ -11153,9 +11150,6 @@
      ["product"],
      " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
    ],
@@ -10413,10 +10829,10 @@ index 1c690b5..357b631 100644
    "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
    "6303d25312581389": "Försök med diffen igen",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 728b8f2..c6024a8 100644
+index 23fb175..e1edefb 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -10084,8 +10084,6 @@
+@@ -10127,8 +10127,6 @@
    },
    "bb42e5259b4a0da4": "帮助 T3 Code 团队修复连接问题。追踪数据包含耗时、错误类型、此应用会话的 ID 和应用版本，绝不包含你的线程、提示词或代码。可在 设置 > 关于 T3 Code > 诊断 中更改。",
    "303f9e0e53a6ce33": [["environment"], " 的操作"],
@@ -10425,15 +10841,15 @@ index 728b8f2..c6024a8 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10132,7 +10130,6 @@
+@@ -10174,7 +10172,6 @@
+   ],
    "7faad0b047fe4aa9": "扫描二维码",
-   "b39cfcc77695cca9": "或手动输入",
    "5aecefdf7630f733": "轻点以扫描",
 -  "230a7de3117292db": "或使用托管中继",
    "5883004554464d02": "关闭环境",
    "83a931e05f64c696": ["将多台机器关联到 ", ["environment"], "…"],
    "613383a88d730855": "关联多个环境",
-@@ -10238,9 +10235,6 @@
+@@ -10280,9 +10277,6 @@
      ["product"],
      " 连接到电脑时，会向 T3 Code 团队发送每一步的耗时、错误类型、此应用会话的 ID 和应用版本。追踪数据绝不包含你的线程、提示词或代码。"
    ],
@@ -10458,7 +10874,7 @@ index d8a7fd7..223fbba 100644
    const Layer = await import("effect/Layer");
    return { layerRemoteHttpClient: () => Layer.empty };
 diff --git a/apps/mobile/src/lib/runtime.ts b/apps/mobile/src/lib/runtime.ts
-index 576289f..f498865 100644
+index 64b98d4..428419f 100644
 --- a/apps/mobile/src/lib/runtime.ts
 +++ b/apps/mobile/src/lib/runtime.ts
 @@ -7,7 +7,6 @@ import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
@@ -10912,10 +11328,10 @@ index d40b77e..0000000
 -+  return nil
 -+}
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index 7cfdabf..89c146a 100644
+index d503b1a..074a35a 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
-@@ -39,7 +39,6 @@ catalog:
+@@ -41,7 +41,6 @@ catalog:
    "@clerk/clerk-js": 6.50.1
    "@clerk/electron": 0.1.25
    "@clerk/electron-passkeys": 0.0.3
@@ -10923,7 +11339,7 @@ index 7cfdabf..89c146a 100644
    "@clerk/react": 6.20.1
    "@clerk/shared": 4.53.0
    # Must match the version alchemy depends on: the relay overrides its
-@@ -123,7 +122,6 @@ overrides:
+@@ -125,7 +124,6 @@ overrides:
    alchemy: "catalog:"
    expo-audio: 58.0.12
    expo-network: 58.0.5
@@ -10931,7 +11347,7 @@ index 7cfdabf..89c146a 100644
    "@cursor/sdk": 1.5.5
    expo-sharing: 58.0.23
    expo-widgets: 58.0.29
-@@ -175,7 +173,6 @@ overrides:
+@@ -177,7 +175,6 @@ overrides:
    "@clerk/clerk-js>@wallet-standard/core": "-"
    "@clerk/electron": "catalog:"
    "@clerk/electron-passkeys": "catalog:"
@@ -10939,7 +11355,7 @@ index 7cfdabf..89c146a 100644
    "@clerk/react": "catalog:"
    "@clerk/shared": "catalog:"
    "@effect/atom-react": "catalog:"
-@@ -254,7 +251,6 @@ patchedDependencies:
+@@ -256,7 +253,6 @@ patchedDependencies:
    expo-audio@58.0.12: patches/expo-audio@58.0.12.patch
    expo-video@58.0.14: patches/expo-video@58.0.14.patch
    expo-network@58.0.5: patches/expo-network@58.0.5.patch
@@ -10947,7 +11363,7 @@ index 7cfdabf..89c146a 100644
    "@alchemy.run/test@2.0.0-beta.85": patches/@alchemy.run__test@2.0.0-beta.85.patch
    "@effect/vitest@4.2.0": patches/@effect__vitest@4.2.0.patch
    expo-sharing@58.0.23: patches/expo-sharing@58.0.23.patch
-@@ -403,8 +399,6 @@ minimumReleaseAgeExclude:
+@@ -405,8 +401,6 @@ minimumReleaseAgeExclude:
    - "@clerk/backend@3.36.0"
    - "@clerk/clerk-js@6.50.1"
    - "@clerk/electron@0.1.25"
@@ -10957,5 +11373,5 @@ index 7cfdabf..89c146a 100644
    - "@clerk/shared@4.53.0"
    - "@generaltranslation/api@0.7.0-samsara.4"
 -- 
-2.56.0
+2.56.1
 

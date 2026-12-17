@@ -1,6 +1,6 @@
-From def0ad5c455bfb364533845ffee7962b9abc6f51 Mon Sep 17 00:00:00 2001
+From b1569caa6b2cf23e4a0d001ed113f67537fac8a8 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Tue, 8 Dec 2026 09:01:18 +0100
+Date: Thu, 17 Dec 2026 09:01:12 +0100
 Subject: [PATCH 3/7] privacy: remove T3 accounts and T3 Connect
 
 ---
@@ -8,36 +8,35 @@ Subject: [PATCH 3/7] privacy: remove T3 accounts and T3 Connect
  apps/desktop/src/app/DesktopApp.test.ts       |    2 -
  apps/desktop/src/app/DesktopClerk.test.ts     |   50 +-
  apps/desktop/src/app/DesktopClerk.ts          |   95 +-
- apps/desktop/src/electron/ElectronProtocol.ts |    2 +-
  apps/desktop/src/preload.ts                   |    3 -
  apps/mobile-nitro/src/cloud/config.ts         |    9 +-
  .../server/src/auth/ServerSecretStore.test.ts |   15 +
  apps/server/src/auth/ServerSecretStore.ts     |   11 +-
  apps/server/src/cli/connect.test.ts           |   42 +-
- apps/server/src/cli/up.connect.test.ts        |  124 --
+ apps/server/src/cli/up.connect.test.ts        |  126 --
  apps/server/src/cloud/CliState.test.ts        |   96 --
- .../src/cloud/CloudLink.lifecycle.test.ts     |  935 --------------
+ .../src/cloud/CloudLink.lifecycle.test.ts     |  935 ------------
  apps/server/src/cloud/CloudLink.test.ts       |  422 ------
  apps/server/src/cloud/CloudLink.ts            |    2 +-
- .../src/cloud/ManagedEndpointRuntime.test.ts  | 1134 -----------------
+ .../src/cloud/ManagedEndpointRuntime.test.ts  | 1282 -----------------
  .../src/cloud/ManagedEndpointRuntime.ts       |    2 +-
  apps/server/src/cloud/RelayClientLedger.ts    |    9 -
  apps/server/src/cloud/environmentKeys.test.ts |   61 -
  apps/server/src/cloud/environmentKeys.ts      |    2 +-
- apps/server/src/cloud/http.test.ts            |  308 -----
+ apps/server/src/cloud/http.test.ts            |  308 ----
  apps/server/src/cloud/publicConfig.ts         |    7 +-
  apps/server/src/policy/ManagedPolicy.ts       |    4 +-
  apps/server/src/policy/managedLimits.test.ts  |    4 +-
  apps/server/src/policy/managedLimits.ts       |    4 +-
  apps/server/src/telemetry/Identify.test.ts    |   12 +
- apps/web/src/cloud/publicConfig.test.ts       |   44 +-
- apps/web/src/cloud/publicConfig.ts            |   36 +-
+ apps/web/src/cloud/publicConfig.test.ts       |   73 +-
+ apps/web/src/cloud/publicConfig.ts            |   37 +-
  .../components/settings/pairingUrls.test.ts   |    9 +-
  .../src/components/settings/pairingUrls.ts    |   15 +-
  scripts/build-desktop-artifact.ts             |   32 -
  scripts/lib/public-config.test.ts             |   52 +-
- scripts/lib/public-config.ts                  |  156 +--
- 33 files changed, 152 insertions(+), 3550 deletions(-)
+ scripts/lib/public-config.ts                  |  156 +-
+ 32 files changed, 152 insertions(+), 3728 deletions(-)
  delete mode 100644 apps/server/src/cli/up.connect.test.ts
  delete mode 100644 apps/server/src/cloud/CliState.test.ts
  delete mode 100644 apps/server/src/cloud/CloudLink.lifecycle.test.ts
@@ -47,7 +46,7 @@ Subject: [PATCH 3/7] privacy: remove T3 accounts and T3 Connect
  delete mode 100644 apps/server/src/cloud/http.test.ts
 
 diff --git a/apps/desktop/package.json b/apps/desktop/package.json
-index 90dc65d..24328e5 100644
+index 1d86ba1..0b2650e 100644
 --- a/apps/desktop/package.json
 +++ b/apps/desktop/package.json
 @@ -11,8 +11,6 @@
@@ -68,7 +67,7 @@ index 90dc65d..24328e5 100644
      "electron-webauthn": "catalog:",
      "ffi-rs": "1.3.2",
 diff --git a/apps/desktop/src/app/DesktopApp.test.ts b/apps/desktop/src/app/DesktopApp.test.ts
-index a045ffa..dff0646 100644
+index 5027e7a..4229454 100644
 --- a/apps/desktop/src/app/DesktopApp.test.ts
 +++ b/apps/desktop/src/app/DesktopApp.test.ts
 @@ -17,8 +17,6 @@ import * as Stream from "effect/Stream";
@@ -81,7 +80,7 @@ index a045ffa..dff0646 100644
    installDesktopIpcHandlers: () => Effect.void,
  }));
 diff --git a/apps/desktop/src/app/DesktopClerk.test.ts b/apps/desktop/src/app/DesktopClerk.test.ts
-index 4207f4f..c622408 100644
+index 24c33b7..6db9341 100644
 --- a/apps/desktop/src/app/DesktopClerk.test.ts
 +++ b/apps/desktop/src/app/DesktopClerk.test.ts
 @@ -17,24 +17,8 @@ afterAll(() => {
@@ -111,7 +110,7 @@ index 4207f4f..c622408 100644
  }));
  import * as Exit from "effect/Exit";
  import * as FileSystem from "effect/FileSystem";
-@@ -113,9 +97,7 @@ const layerDesktopClerk = (
+@@ -114,9 +98,7 @@ const layerDesktopClerk = (
  
  describe("DesktopClerk", () => {
    beforeEach(() => {
@@ -121,7 +120,7 @@ index 4207f4f..c622408 100644
    });
  
    it.each([
-@@ -138,14 +120,9 @@ describe("DesktopClerk", () => {
+@@ -139,14 +121,9 @@ describe("DesktopClerk", () => {
        userData: "/tmp/app-data/t3code-dev",
      },
    ])(
@@ -137,7 +136,7 @@ index 4207f4f..c622408 100644
        // oxlint-disable-next-line t3code/no-manual-effect-runtime-in-tests -- The assertion IS that the layer builds synchronously; it.effect would mask a regression to async.
        Effect.runSync(
          Effect.scoped(
-@@ -160,20 +137,14 @@ describe("DesktopClerk", () => {
+@@ -161,20 +138,14 @@ describe("DesktopClerk", () => {
          "requestSingleInstanceLock",
          "on:second-instance",
          "on:open-url",
@@ -159,7 +158,7 @@ index 4207f4f..c622408 100644
        const quit = vi.fn();
        const listeners = new Map<string, (...args: unknown[]) => void>();
        const revealed = Promise.withResolvers<unknown>();
-@@ -209,8 +180,6 @@ describe("DesktopClerk", () => {
+@@ -210,8 +181,6 @@ describe("DesktopClerk", () => {
    );
  
    it.effect("delivers each queued startup link once, before later links", () => {
@@ -168,7 +167,7 @@ index 4207f4f..c622408 100644
      const listeners = new Map<string, (...args: unknown[]) => void>();
      const received: string[] = [];
      const first = "t3code://new?prompt=first";
-@@ -260,11 +229,10 @@ describe("DesktopClerk", () => {
+@@ -261,11 +230,10 @@ describe("DesktopClerk", () => {
    });
  
    it.effect.each(["darwin"] as const)(
@@ -181,7 +180,7 @@ index 4207f4f..c622408 100644
          const events: string[] = [];
          const runtime = layerDesktopClerk(false, events, platform).pipe(
            Layer.flatMap(() =>
-@@ -283,8 +251,6 @@ describe("DesktopClerk", () => {
+@@ -284,8 +252,6 @@ describe("DesktopClerk", () => {
            "requestSingleInstanceLock",
            "quit",
          ]);
@@ -190,7 +189,7 @@ index 4207f4f..c622408 100644
        }),
    );
  });
-@@ -292,8 +258,6 @@ describe("DesktopClerk", () => {
+@@ -293,8 +259,6 @@ describe("DesktopClerk", () => {
  it.effect(
    "provider auth deep links navigate and reveal the running desktop without handling Clerk URLs",
    () => {
@@ -199,7 +198,7 @@ index 4207f4f..c622408 100644
      const listeners = new Map<string, (...args: unknown[]) => void>();
      const revealed = Promise.withResolvers<void>();
      const loadURL = vi.fn(async (_url: string) => undefined);
-@@ -340,8 +304,6 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
+@@ -341,8 +305,6 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
    "receives hosted web sign-in through the desktop %s handler",
    (entry) =>
      Effect.gen(function* () {
@@ -208,7 +207,7 @@ index 4207f4f..c622408 100644
        const port = yield* Effect.promise(async () => {
          const server = NodeHttp.createServer();
          await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
-@@ -424,8 +386,6 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
+@@ -426,8 +388,6 @@ it.effect.each(["startup", "open-url", "early-second-instance"] as const)(
  
  it.effect("hands web and app links to the renderer and leaves other links alone", () =>
    Effect.gen(function* () {
@@ -218,7 +217,7 @@ index 4207f4f..c622408 100644
      const electronApp = {
        whenReady: Effect.void,
 diff --git a/apps/desktop/src/app/DesktopClerk.ts b/apps/desktop/src/app/DesktopClerk.ts
-index e84dea4..e0f1dd2 100644
+index d2e18f7..a2023fd 100644
 --- a/apps/desktop/src/app/DesktopClerk.ts
 +++ b/apps/desktop/src/app/DesktopClerk.ts
 @@ -1,12 +1,8 @@
@@ -277,7 +276,7 @@ index e84dea4..e0f1dd2 100644
  export class DesktopClerk extends Context.Service<
    DesktopClerk,
    {
-@@ -66,49 +33,19 @@ export class DesktopClerk extends Context.Service<
+@@ -66,36 +33,8 @@ export class DesktopClerk extends Context.Service<
    }
  >()("@t3tools/desktop/app/DesktopClerk") {}
  
@@ -314,8 +313,9 @@ index e84dea4..e0f1dd2 100644
 +// Privacy build: no T3 account sign-in, so no Clerk bridge, token store, or Clerk origin in the CSP.
 +export const desktopClerkFrontendApiHostname: string | undefined = undefined;
  
- /** @public */
- export const make = Effect.gen(function* () {
+ // Matches devSupervisedLaunchFlag in apps/desktop/scripts/dev-electron.mjs.
+ const DEV_SUPERVISED_LAUNCH_FLAG = "--t3code-dev-supervised";
+@@ -105,13 +44,11 @@ export const make = Effect.gen(function* () {
    const environment = yield* DesktopEnvironment.DesktopEnvironment;
    const electronApp = yield* ElectronApp.ElectronApp;
    const shell = yield* ElectronShell.ElectronShell;
@@ -330,7 +330,7 @@ index e84dea4..e0f1dd2 100644
    if (!(yield* electronApp.requestSingleInstanceLock)) {
      yield* electronApp.quit;
      return yield* Effect.interrupt;
-@@ -136,32 +73,6 @@ export const make = Effect.gen(function* () {
+@@ -139,32 +76,6 @@ export const make = Effect.gen(function* () {
      if (handleOpenUrl(url)) event.preventDefault();
    });
  
@@ -363,21 +363,8 @@ index e84dea4..e0f1dd2 100644
    return DesktopClerk.of({
      configure: Effect.gen(function* () {
        const electronApp = yield* ElectronApp.ElectronApp;
-diff --git a/apps/desktop/src/electron/ElectronProtocol.ts b/apps/desktop/src/electron/ElectronProtocol.ts
-index 33acd33..3e5a27e 100644
---- a/apps/desktop/src/electron/ElectronProtocol.ts
-+++ b/apps/desktop/src/electron/ElectronProtocol.ts
-@@ -12,7 +12,7 @@ import * as Scope from "effect/Scope";
- 
- import * as Electron from "electron";
- 
--export const DESKTOP_HOST = "app";
-+const DESKTOP_HOST = "app";
- const DESKTOP_PRODUCTION_SCHEME = "t3code";
- const DESKTOP_DEVELOPMENT_SCHEME = "t3code-dev";
- 
 diff --git a/apps/desktop/src/preload.ts b/apps/desktop/src/preload.ts
-index 6e15870..b4e56d2 100644
+index 672644a..be3c75f 100644
 --- a/apps/desktop/src/preload.ts
 +++ b/apps/desktop/src/preload.ts
 @@ -8,7 +8,6 @@ import type {
@@ -388,7 +375,7 @@ index 6e15870..b4e56d2 100644
  import { contextBridge, ipcRenderer, webFrame, webUtils } from "electron";
  
  import * as IpcChannels from "./ipc/channels.ts";
-@@ -31,8 +30,6 @@ function isSnapShotEvent(value: unknown): value is DesktopSnapShotEvent {
+@@ -33,8 +32,6 @@ function isSnapShotEvent(value: unknown): value is DesktopSnapShotEvent {
    );
  }
  
@@ -467,10 +454,10 @@ index 04d9d8b..19f56eb 100644
      resolveSecretPath(name).pipe(
        Effect.flatMap((secretPath) => setAt(name, secretPath, value)),
 diff --git a/apps/server/src/cli/connect.test.ts b/apps/server/src/cli/connect.test.ts
-index c45b728..01fc9ee 100644
+index cfeb726..77832e4 100644
 --- a/apps/server/src/cli/connect.test.ts
 +++ b/apps/server/src/cli/connect.test.ts
-@@ -64,6 +64,40 @@ it.effect("does not install the relay client when the user declines the managed
+@@ -65,6 +65,40 @@ it.effect("does not install the relay client when the user declines the managed
    }),
  );
  
@@ -511,7 +498,7 @@ index c45b728..01fc9ee 100644
  it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))(
    "t3 connect unlink and status",
    (it) => {
-@@ -180,14 +214,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
+@@ -182,14 +216,6 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer, NetService.layer))
        }),
      );
  
@@ -528,10 +515,10 @@ index c45b728..01fc9ee 100644
          const { requests, printed, warnings } = yield* runConnect(process.pid);
 diff --git a/apps/server/src/cli/up.connect.test.ts b/apps/server/src/cli/up.connect.test.ts
 deleted file mode 100644
-index 1a9124a..0000000
+index e92bb36..0000000
 --- a/apps/server/src/cli/up.connect.test.ts
 +++ /dev/null
-@@ -1,124 +0,0 @@
+@@ -1,126 +0,0 @@
 -import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 -import * as NodeServices from "@effect/platform-node/NodeServices";
 -import { expect, it } from "@effect/vitest";
@@ -541,6 +528,7 @@ index 1a9124a..0000000
 -import * as Effect from "effect/Effect";
 -import * as FileSystem from "effect/FileSystem";
 -import * as Layer from "effect/Layer";
+-import * as FetchHttpClient from "effect/http/FetchHttpClient";
 -import * as TestConsole from "effect/testing/TestConsole";
 -import { Command } from "effect/cli";
 -import { vi } from "vite-plus/test";
@@ -638,6 +626,7 @@ index 1a9124a..0000000
 -            Layer.mergeAll(
 -              ConfigProvider.layer(ConfigProvider.fromEnv({ env: {} })),
 -              Layer.fresh(TestConsole.layer),
+-              FetchHttpClient.layer,
 -            ),
 -          ),
 -          Effect.exit,
@@ -760,7 +749,7 @@ index f48e4a0..0000000
 -});
 diff --git a/apps/server/src/cloud/CloudLink.lifecycle.test.ts b/apps/server/src/cloud/CloudLink.lifecycle.test.ts
 deleted file mode 100644
-index 9f49594..0000000
+index b30cb7d..0000000
 --- a/apps/server/src/cloud/CloudLink.lifecycle.test.ts
 +++ /dev/null
 @@ -1,935 +0,0 @@
@@ -943,7 +932,7 @@ index 9f49594..0000000
 -          ConnectReachability.ConnectReachability,
 -          ConnectReachability.ConnectReachability.of({
 -            check: Effect.die("unused"),
--            latest: harness.latestReachability ?? Effect.succeedNone,
+-            latest: harness.latestReachability ?? (() => Effect.succeedNone),
 -          }),
 -        ),
 -        Effect.provideService(HttpServer.HttpServer, {
@@ -1701,11 +1690,11 @@ index 9f49594..0000000
 -});
 diff --git a/apps/server/src/cloud/CloudLink.test.ts b/apps/server/src/cloud/CloudLink.test.ts
 deleted file mode 100644
-index 51739e5..0000000
+index 149c3f9..0000000
 --- a/apps/server/src/cloud/CloudLink.test.ts
 +++ /dev/null
 @@ -1,422 +0,0 @@
--// @effect-diagnostics-next-line nodeBuiltinImport:off -- Effect's Crypto has no generateKeyPairSync.
+-// oxlint-disable-next-line effecttsgo/node-builtin-import -- Effect's Crypto has no generateKeyPairSync.
 -import * as NodeCrypto from "node:crypto";
 -import { EnvironmentId } from "@t3tools/contracts";
 -import { RELAY_MINT_REQUEST_TYP, signRelayJwt } from "@t3tools/shared/relayJwt";
@@ -1848,7 +1837,7 @@ index 51739e5..0000000
 -      }),
 -      ManagedPolicy.layerTest(),
 -      Layer.mock(ConnectReachability.ConnectReachability)({
--        latest: Effect.succeedNone,
+-        latest: () => Effect.succeedNone,
 -      }),
 -      Layer.mock(EnvironmentAuth.EnvironmentAuth)({
 -        issueConnectCredential: (input) =>
@@ -1862,16 +1851,16 @@ index 51739e5..0000000
 -        address: NetAddress.inetAddressFromIpStringUnsafe("127.0.0.1", 3773),
 -      }),
 -      Layer.mock(ServerConfig.ServerConfig)({} as ServerConfig.ServerConfig["Service"]),
--      Layer.succeed(
--        HttpClient.HttpClient,
--        HttpClient.make((request) =>
--          options.onHttpRequest
--            ? Effect.succeed(
--                HttpClientResponse.fromWeb(request, options.onHttpRequest(request.url, stored)),
--              )
--            : Effect.die("unused"),
--        ),
--      ),
+-      options.onHttpRequest
+-        ? Layer.succeed(
+-            HttpClient.HttpClient,
+-            HttpClient.make((request) =>
+-              Effect.succeed(
+-                HttpClientResponse.fromWeb(request, options.onHttpRequest!(request.url, stored)),
+-              ),
+-            ),
+-          )
+-        : FetchHttpClient.layer,
 -      NodeServices.layer,
 -      NodePlatformCrypto.layer,
 -    );
@@ -2128,10 +2117,10 @@ index 51739e5..0000000
 -  ),
 -);
 diff --git a/apps/server/src/cloud/CloudLink.ts b/apps/server/src/cloud/CloudLink.ts
-index 6541e89..9f58f04 100644
+index c24ddd3..f244b3e 100644
 --- a/apps/server/src/cloud/CloudLink.ts
 +++ b/apps/server/src/cloud/CloudLink.ts
-@@ -313,7 +313,7 @@ function stringToBytes(value: string): Uint8Array {
+@@ -314,7 +314,7 @@ function stringToBytes(value: string): Uint8Array {
    return new TextEncoder().encode(value);
  }
  
@@ -2142,10 +2131,10 @@ index 6541e89..9f58f04 100644
    readonly value: Uint8Array;
 diff --git a/apps/server/src/cloud/ManagedEndpointRuntime.test.ts b/apps/server/src/cloud/ManagedEndpointRuntime.test.ts
 deleted file mode 100644
-index bdd14da..0000000
+index 6d76d39..0000000
 --- a/apps/server/src/cloud/ManagedEndpointRuntime.test.ts
 +++ /dev/null
-@@ -1,1134 +0,0 @@
+@@ -1,1282 +0,0 @@
 -import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 -import * as NodeServices from "@effect/platform-node/NodeServices";
 -import { describe, expect, it } from "@effect/vitest";
@@ -2162,6 +2151,7 @@ index bdd14da..0000000
 -import * as Logger from "effect/Logger";
 -import * as Option from "effect/Option";
 -import * as Path from "effect/Path";
+-import * as Predicate from "effect/Predicate";
 -import * as PlatformError from "effect/PlatformError";
 -import * as Queue from "effect/Queue";
 -import * as References from "effect/References";
@@ -2462,6 +2452,8 @@ index bdd14da..0000000
 -    '2026-10-16T20:29:43Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: no recent network activity" connIndex=1\n';
 -  const quicDatagramWarning =
 -    '2026-10-16T20:29:41Z ERR Connection terminated error="datagram manager error: timeout: no recent network activity" connIndex=1\n';
+-  const http2Registered =
+-    "2026-10-16T20:30:00Z INF Registered tunnel connection connIndex=0 protocol=http2\n";
 -
 -  const makeTransportSpawner = Effect.fnUntraced(function* (
 -    options: {
@@ -2628,8 +2620,14 @@ index bdd14da..0000000
 -          expect(fixture.spawned[0]!.args).not.toContain("--protocol");
 -          yield* fixture.emit(0, quicDialWarning.repeat(30));
 -          expect(yield* Queue.take(fixture.started)).toBe(1);
--          yield* fixture.observe(runtime, 1);
 -          expect(fixture.spawned[1]!.args.slice(-3)).toEqual(["--protocol", "http2", "run"]);
+-          const hint = context
+-            .pipe(Context.get(ServerSecretStore.ServerSecretStore))
+-            .get("cloud-endpoint-http2-fallback");
+-          // Only a connection registered over HTTP/2 confirms the fallback.
+-          expect(Option.isNone(yield* hint)).toBe(true);
+-          yield* fixture.observe(runtime, 1, http2Registered);
+-          expect(Option.isSome(yield* hint)).toBe(true);
 -        }).pipe(Effect.scoped);
 -
 -        yield* TestClock.adjust(Duration.hours(1));
@@ -2640,6 +2638,7 @@ index bdd14da..0000000
 -            yield* restarted.applyConfig(tunnelConfig);
 -            if (transport === undefined) {
 -              expect(next.spawned[0]!.args.slice(-3)).toEqual(["--protocol", "http2", "run"]);
+-              yield* next.observe(restarted, 0, http2Registered);
 -            } else {
 -              expect(next.spawned[0]!.args).not.toContain("--protocol");
 -              expect(next.spawned[0]!.options.env?.TUNNEL_TRANSPORT_PROTOCOL).toBe(transport);
@@ -2664,6 +2663,41 @@ index bdd14da..0000000
 -      }),
 -  );
 -
+-  it.effect.each([
+-    { name: "fails to start", failure: "spawn" },
+-    { name: "exits unregistered", failure: "exit" },
+-    { name: "stays unregistered", failure: "watchdog" },
+-  ] as const)("returns to automatic transport when the HTTP/2 connector $name", ({ failure }) =>
+-    Effect.gen(function* () {
+-      const fixture = yield* makeTransportSpawner(failure === "spawn" ? { failSpawn: 1 } : {});
+-      const runtime = yield* buildCloudManagedEndpointRuntime(fixture.spawner);
+-      yield* runtime.applyConfig(tunnelConfig);
+-      expect(yield* Queue.take(fixture.started)).toBe(0);
+-      yield* fixture.emit(0, quicDialWarning.repeat(30));
+-      if (failure === "spawn") {
+-        expect(Option.getOrNull(yield* Stream.runHead(runtime.recoveryRequests))).toEqual(
+-          tunnelConfig,
+-        );
+-        yield* runtime.applyConfig(tunnelConfig);
+-      } else {
+-        expect(yield* Queue.take(fixture.started)).toBe(1);
+-        if (failure === "exit") {
+-          yield* Deferred.succeed(fixture.exits[1]!, ChildProcessSpawner.ExitCode(1));
+-        } else {
+-          yield* TestClock.adjust(Duration.minutes(3));
+-        }
+-      }
+-      expect(fixture.spawned[1]!.args.slice(-3)).toEqual(["--protocol", "http2", "run"]);
+-      expect(yield* Queue.take(fixture.started)).toBe(2);
+-      expect(fixture.spawned[2]!.args).not.toContain("--protocol");
+-      // Stalls seen before the rollback do not count toward a new switch.
+-      yield* fixture.observe(runtime, 2, quicDialWarning.repeat(29));
+-      expect(fixture.spawned).toHaveLength(3);
+-      yield* fixture.emit(2, quicDialWarning);
+-      expect(yield* Queue.take(fixture.started)).toBe(3);
+-    }),
+-  );
+-
 -  it.effect("falls back to HTTP/2 when QUIC registration keeps timing out at startup", () =>
 -    Effect.gen(function* () {
 -      // cloudflared exits after its first QUIC registration fails, before its own fallback runs.
@@ -2685,6 +2719,107 @@ index bdd14da..0000000
 -    }),
 -  );
 -
+-  // Collects each output line the observer logged, so the TestClock moves only between lines.
+-  const withObservedOutput = <A, E, R>(
+-    body: (observed: Queue.Queue<unknown>) => Effect.Effect<A, E, R>,
+-  ) =>
+-    Effect.gen(function* () {
+-      const observed = yield* Queue.unbounded<unknown>();
+-      const logger = Logger.make(({ message }) => {
+-        if (Array.isArray(message) && Predicate.hasProperty(message[1], "output")) {
+-          Queue.offerUnsafe(observed, message[1].output);
+-        }
+-      });
+-      return yield* body(observed).pipe(
+-        Effect.provide(
+-          Layer.merge(
+-            Logger.layer([logger], { mergeWithExisting: false }),
+-            Layer.succeed(References.MinimumLogLevel, "Info"),
+-          ),
+-        ),
+-      );
+-    });
+-  const awaitObserved = Effect.fnUntraced(function* (
+-    observed: Queue.Queue<unknown>,
+-    lines: string,
+-  ) {
+-    for (const line of lines.trim().split("\n")) {
+-      while ((yield* Queue.take(observed)) !== line);
+-    }
+-  });
+-  // One UDP stall: each connection logs two idle timeouts, then registers again.
+-  const quicStall = (indexes: ReadonlyArray<number>) =>
+-    indexes
+-      .map(
+-        (index) =>
+-          `2026-12-08T10:00:00Z ERR Connection terminated error="datagram manager error: timeout: no recent network activity" connIndex=${index}\n` +
+-          `2026-12-08T10:00:00Z ERR Serve tunnel error error="timeout: no recent network activity" connIndex=${index} event=0 ip=198.41.192.7\n` +
+-          `2026-12-08T10:00:01Z INF Registered tunnel connection connIndex=${index} connection=c${index} event=0 ip=198.41.200.13 location=sjc06 protocol=quic\n`,
+-      )
+-      .join("");
+-  const quicHandshakeTimeout = (index = 0) =>
+-    `2026-12-08T10:00:00Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: timeout: handshake did not complete in time" connIndex=${index}\n`;
+-
+-  it.effect("switches to HTTP/2 after repeated QUIC stalls across connections", () =>
+-    withObservedOutput((observed) =>
+-      Effect.gen(function* () {
+-        const fixture = yield* makeTransportSpawner();
+-        const runtime = yield* buildCloudManagedEndpointRuntime(fixture.spawner);
+-        yield* runtime.applyConfig(tunnelConfig);
+-        yield* fixture.observe(runtime, 0);
+-        const send = (lines: string) =>
+-          fixture.emit(0, lines).pipe(Effect.andThen(awaitObserved(observed, lines)));
+-        // One connection that keeps dropping while the others stay up is not a QUIC stall.
+-        for (let flap = 0; flap < 5; flap++) {
+-          yield* send(quicStall([2]));
+-          yield* TestClock.adjust(Duration.seconds(20));
+-        }
+-        // Three stalls stay below the 30-line safety net once the flaps leave the window.
+-        yield* TestClock.adjust(Duration.minutes(5));
+-        yield* send(quicStall([0, 1, 2, 3]));
+-        yield* TestClock.adjust(Duration.seconds(20));
+-        yield* send(quicStall([0, 1, 2, 3]));
+-        yield* TestClock.adjust(Duration.seconds(20));
+-        expect(fixture.killed).toEqual([]);
+-        yield* fixture.emit(0, quicStall([0, 1, 2, 3]));
+-        expect(yield* Queue.take(fixture.started)).toBe(0);
+-        expect(yield* Queue.take(fixture.started)).toBe(1);
+-        expect(fixture.spawned[1]!.args.slice(-3)).toEqual(["--protocol", "http2", "run"]);
+-      }),
+-    ),
+-  );
+-
+-  it.effect("switches to HTTP/2 after three QUIC handshake timeouts at startup", () =>
+-    withObservedOutput((observed) =>
+-      Effect.gen(function* () {
+-        const fixture = yield* makeTransportSpawner();
+-        const runtime = yield* buildCloudManagedEndpointRuntime(fixture.spawner);
+-        yield* runtime.applyConfig(tunnelConfig);
+-        expect(yield* Queue.take(fixture.started)).toBe(0);
+-        const send = (lines: string) =>
+-          fixture.emit(0, lines).pipe(Effect.andThen(awaitObserved(observed, lines)));
+-        // An offline host is not a QUIC problem.
+-        yield* send(
+-          '2026-12-08T10:00:00Z ERR Failed to dial a quic connection error="failed to dial to edge with quic: dial udp 198.41.192.7:7844: connect: network is unreachable" connIndex=0\n'.repeat(
+-            3,
+-          ),
+-        );
+-        // cloudflared backs off and tries another edge each time; 5 s and 11 s are one outage.
+-        let elapsed = 0;
+-        for (const at of [5, 11, 18, 27]) {
+-          yield* TestClock.adjust(Duration.seconds(at - elapsed));
+-          elapsed = at;
+-          yield* send(quicHandshakeTimeout());
+-        }
+-        yield* TestClock.adjust(Duration.seconds(13));
+-        expect(fixture.killed).toEqual([]);
+-        yield* fixture.emit(0, quicHandshakeTimeout());
+-        expect(yield* Queue.take(fixture.started)).toBe(1);
+-        expect(fixture.spawned[1]!.args.slice(-3)).toEqual(["--protocol", "http2", "run"]);
+-      }),
+-    ),
+-  );
+-
 -  it.effect("keeps redacted connector logs bounded even when rotation fails", () =>
 -    Effect.gen(function* () {
 -      const fs = yield* FileSystem.FileSystem;
@@ -2694,8 +2829,10 @@ index bdd14da..0000000
 -        const logPath = path.join(baseDir, "userdata", "logs", "relay-client.ndjson");
 -        const existingLog = "x".repeat(1024 * 1024);
 -        if (rotationBlocked) {
--          yield* fs.makeDirectory(`${logPath}.2`, { recursive: true });
--          yield* fs.writeFileString(`${logPath}.2/blocked`, "blocks rotation");
+-          // The oldest backup cannot move into the slot it is parked in during rotation.
+-          yield* fs.makeDirectory(`${logPath}.rotating.oldest`, { recursive: true });
+-          yield* fs.writeFileString(`${logPath}.rotating.oldest/blocked`, "blocks rotation");
+-          yield* fs.writeFileString(`${logPath}.2`, "oldest backup");
 -          yield* fs.writeFileString(logPath, existingLog);
 -        }
 -        const warnings: unknown[] = [];
@@ -3281,10 +3418,10 @@ index bdd14da..0000000
 -  );
 -});
 diff --git a/apps/server/src/cloud/ManagedEndpointRuntime.ts b/apps/server/src/cloud/ManagedEndpointRuntime.ts
-index f398227..939361e 100644
+index 80541b8..4de9313 100644
 --- a/apps/server/src/cloud/ManagedEndpointRuntime.ts
 +++ b/apps/server/src/cloud/ManagedEndpointRuntime.ts
-@@ -188,7 +188,7 @@ function classifyRelayClientOutput(
+@@ -194,7 +194,7 @@ function classifyRelayClientOutput(
  }
  
  /** Edge rejection wording varies; any Unauthorized registration error counts. */
@@ -3392,7 +3529,7 @@ index 9b70539..969f36b 100644
    const existing = yield* readEnvironmentKeyPair(secrets);
 diff --git a/apps/server/src/cloud/http.test.ts b/apps/server/src/cloud/http.test.ts
 deleted file mode 100644
-index e05afce..0000000
+index f40aff2..0000000
 --- a/apps/server/src/cloud/http.test.ts
 +++ /dev/null
 @@ -1,308 +0,0 @@
@@ -3482,7 +3619,7 @@ index e05afce..0000000
 -  Layer.provide(ServerSettings.ServerSettingsService.layerTest()),
 -  Layer.provide(EnvironmentKeys.layer),
 -  Layer.provide(
--    Layer.mock(ConnectReachability.ConnectReachability)({ latest: Effect.succeedNone }),
+-    Layer.mock(ConnectReachability.ConnectReachability)({ latest: () => Effect.succeedNone }),
 -  ),
 -  Layer.provide(EnvironmentAuth.layer),
 -  Layer.provide([
@@ -3720,10 +3857,10 @@ index 9a11407..779878b 100644
 +// Privacy build: T3 accounts and T3 Connect are removed; no env var can turn them back on.
 +export const hasCloudPublicConfig = false;
 diff --git a/apps/server/src/policy/ManagedPolicy.ts b/apps/server/src/policy/ManagedPolicy.ts
-index 3b3984b..abad88e 100644
+index fbfe6f3..1fd2109 100644
 --- a/apps/server/src/policy/ManagedPolicy.ts
 +++ b/apps/server/src/policy/ManagedPolicy.ts
-@@ -140,7 +140,9 @@ function summarizeLimits(
+@@ -156,7 +156,9 @@ function summarizeLimits(
      providers,
      updates,
    } = document.limits ?? {};
@@ -3793,19 +3930,48 @@ index cdad0c0..ec459b2 100644
 +  );
  });
 diff --git a/apps/web/src/cloud/publicConfig.test.ts b/apps/web/src/cloud/publicConfig.test.ts
-index 619fd48..95a83bf 100644
+index ae0c29a..855f6a6 100644
 --- a/apps/web/src/cloud/publicConfig.test.ts
 +++ b/apps/web/src/cloud/publicConfig.test.ts
 @@ -1,4 +1,4 @@
 -import { afterEach, beforeEach, describe, expect, it, vi } from "vite-plus/test";
 +import { afterEach, describe, expect, it, vi } from "vite-plus/test";
  
- import { hasCloudPublicConfig } from "./publicConfig.ts";
+ import { hasCloudPublicConfig, resolveCloudPublicConfig } from "./publicConfig.ts";
  
-@@ -8,43 +8,15 @@ afterEach(() => {
+@@ -8,72 +8,15 @@ afterEach(() => {
  });
  
  describe("hasCloudPublicConfig", () => {
+-  it("uses desktop defaults only when the frontend has no Connect deployment", () => {
+-    const connectConfig = {
+-      clerkPublishableKey: `pk_live_${btoa("clerk.example.com$")}`,
+-      clerkJwtTemplate: "desktop",
+-      relayUrl: "https://relay.example.com",
+-    };
+-    vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "");
+-    vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "");
+-    vi.stubEnv("VITE_T3CODE_RELAY_URL", "");
+-    vi.stubGlobal("window", { desktopBridge: {} });
+-    expect(hasCloudPublicConfig()).toBe(false);
+-
+-    vi.stubGlobal("window", { desktopBridge: { connectConfig } });
+-    expect(resolveCloudPublicConfig()).toMatchObject(connectConfig);
+-    expect(hasCloudPublicConfig()).toBe(true);
+-
+-    vi.stubEnv("VITE_T3CODE_RELAY_URL", "https://self-hosted.example.test");
+-    expect(hasCloudPublicConfig()).toBe(false);
+-    expect(resolveCloudPublicConfig().clerkPublishableKey).toBeNull();
+-
+-    vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "pk_test_self_hosted");
+-    vi.stubEnv("VITE_CLERK_JWT_TEMPLATE", "self-hosted");
+-    expect(resolveCloudPublicConfig()).toMatchObject({
+-      clerkPublishableKey: "pk_test_self_hosted",
+-      clerkJwtTemplate: "self-hosted",
+-      relayUrl: "https://self-hosted.example.test",
+-    });
+-  });
+-
 -  it("rejects an insecure relay URL", () => {
 -    vi.stubEnv("VITE_CLERK_PUBLISHABLE_KEY", "pk_test_example");
 +  it.each([
@@ -3854,7 +4020,7 @@ index 619fd48..95a83bf 100644
 -  });
  });
 diff --git a/apps/web/src/cloud/publicConfig.ts b/apps/web/src/cloud/publicConfig.ts
-index 60f5d1f..a0e5bd0 100644
+index 06506ff..aa0dca2 100644
 --- a/apps/web/src/cloud/publicConfig.ts
 +++ b/apps/web/src/cloud/publicConfig.ts
 @@ -1,7 +1,4 @@
@@ -3866,13 +4032,11 @@ index 60f5d1f..a0e5bd0 100644
  import { normalizeSecureRelayUrl } from "@t3tools/shared/relayUrl";
  import * as Schema from "effect/Schema";
  
-@@ -94,36 +91,9 @@ export function resolveRelayTracingConfig() {
+@@ -104,35 +101,9 @@ export function resolveRelayTracingConfig() {
      : null;
  }
  
-+// Privacy build: T3 accounts and T3 Connect are removed from every client.
- export function hasCloudPublicConfig(): boolean {
--  const config = resolveCloudPublicConfig();
+-export function hasCloudPublicConfig(config = resolveCloudPublicConfig()): boolean {
 -  if (!config.clerkPublishableKey || !config.clerkJwtTemplate || !config.relayUrl) {
 -    return false;
 -  }
@@ -3901,6 +4065,8 @@ index 60f5d1f..a0e5bd0 100644
 -  } catch {
 -    return false;
 -  }
++// Privacy build: T3 accounts and T3 Connect are removed from every client.
++export function hasCloudPublicConfig(): boolean {
 +  return false;
  }
  
@@ -3956,7 +4122,7 @@ index 97e5535..6b9323f 100644
 +  return null;
  }
 diff --git a/scripts/build-desktop-artifact.ts b/scripts/build-desktop-artifact.ts
-index e96a33f..8fe2c58 100644
+index bac1fc3..c7f6e93 100644
 --- a/scripts/build-desktop-artifact.ts
 +++ b/scripts/build-desktop-artifact.ts
 @@ -1558,37 +1558,6 @@ const stageKeyringNativeBinaries = Effect.fn("stageKeyringNativeBinaries")(funct
@@ -3994,19 +4160,19 @@ index e96a33f..8fe2c58 100644
 -  }
 -});
 -
- export function createStageWorkspaceConfig(input: {
-   readonly platform: typeof BuildPlatform.Type;
-   readonly arch: typeof BuildArch.Type;
-@@ -4154,7 +4123,6 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
+ // ONNX ships every native binding in one package. Smart unpack would put foreign ELF files
+ // next to the Linux app, and signing would pick up other architectures on macOS and Windows.
+ export const pruneOnnxBindings = Effect.fn("pruneOnnxBindings")(function* (
+@@ -4178,7 +4147,6 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
      }),
      { label: "vp install --prod", verbose: options.verbose },
    );
 -  yield* stageClerkPasskeyNativeBinaries(stageAppDir, options.platform, options.arch);
    yield* stageKeyringNativeBinaries(stageAppDir, options.platform, options.arch);
- 
-   if (options.platform === "win" && windowsServerAsarPath) {
+   if (options.platform !== "win")
+     yield* pruneOnnxBindings(stageAppDir, options.platform, options.arch);
 diff --git a/scripts/lib/public-config.test.ts b/scripts/lib/public-config.test.ts
-index 2770e34..4368847 100644
+index 0fc2f51..f13b64f 100644
 --- a/scripts/lib/public-config.test.ts
 +++ b/scripts/lib/public-config.test.ts
 @@ -16,40 +16,36 @@ afterEach(() => {
@@ -4075,7 +4241,7 @@ index 2770e34..4368847 100644
  });
  
 diff --git a/scripts/lib/public-config.ts b/scripts/lib/public-config.ts
-index 7fe8d05..24e67a1 100644
+index 318d5b4..f02e08b 100644
 --- a/scripts/lib/public-config.ts
 +++ b/scripts/lib/public-config.ts
 @@ -4,23 +4,18 @@ import * as NodePath from "node:path";
@@ -4253,5 +4419,5 @@ index 7fe8d05..24e67a1 100644
  
  function readEnvFile(path: string): Record<string, string | undefined> {
 -- 
-2.56.0
+2.56.1
 
