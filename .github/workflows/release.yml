@@ -151,10 +151,16 @@ jobs:
           set -o pipefail
           ../../scripts/ci/build-desktop.sh win nsis 2>&1 | tee "$RUNNER_TEMP/build.log" || {
             status=$?
-            # Job logs need a signed-in admin, annotations are public: surface the tail there.
-            tail -n 150 "$RUNNER_TEMP/build.log" | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' | split -l 50 - "$RUNNER_TEMP/tail."
-            for f in "$RUNNER_TEMP"/tail.*; do
-              echo "::error title=build log tail ${f##*.}::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
+            # Job logs need a signed-in admin; annotations and the job summary are public.
+            # Annotations are cut at ~4 KB, so drop install noise and send small chunks.
+            log="$RUNNER_TEMP/build.log"
+            start=$(grep -n 'Building desktop/server/web artifacts' "$log" | tail -1 | cut -d: -f1)
+            tail -n +"${start:-1}" "$log" | sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' \
+              | grep -vE '^(Progress: |Downloading )' | tail -n 120 > "$RUNNER_TEMP/tail.txt"
+            { echo '### Windows build failed'; echo '```'; cat "$RUNNER_TEMP/tail.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            fold -w 3000 "$RUNNER_TEMP/tail.txt" | split -C 3200 - "$RUNNER_TEMP/chunk."
+            for f in $(ls "$RUNNER_TEMP"/chunk.* | tail -n 9); do
+              echo "::error title=build log ${f##*.}::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
             done
             exit $status
           }
