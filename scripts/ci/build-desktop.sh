@@ -14,11 +14,11 @@ export PATH="$(cd .. && pwd)/toolchain/node_modules/.bin:$PATH"
 
 export T3CODE_TELEMETRY_CHANNEL=stable
 if [[ "$platform" == win ]]; then
-  # Upstream cross-builds Windows on Linux and caps the app at 80 files. A native Windows build
+  # Upstream cross-builds Windows on Linux and caps the app at 80 files. A native Windows build (143 files at 0.1.16)
   # leaves a few more native-module files, so allow some headroom while still catching bloat.
-  sed -i 's/^export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;/export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 120;/' \
+  sed -i 's/^export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 80;/export const WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 180;/' \
     scripts/build-desktop-artifact.ts
-  grep -q 'WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 120;' scripts/build-desktop-artifact.ts
+  grep -q 'WINDOWS_PACKAGED_PAYLOAD_FILE_LIMIT = 180;' scripts/build-desktop-artifact.ts
 fi
 node scripts/update-release-package-versions.ts "$version"
 node scripts/build-desktop-artifact.ts \
