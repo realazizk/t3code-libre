@@ -207,7 +207,7 @@ jobs:
   android:
     name: Android APK (unsigned)
     needs: source
-    if: vars.BUILD_ANDROID == 'true'
+    if: vars.BUILD_ANDROID == 'true' || github.ref_name == 'ci-debug'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -247,7 +247,20 @@ jobs:
           # arm64 only: every current phone, and a quarter of the native C++ compile work, which
           # otherwise starves the runner until it drops offline.
           ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
-        run: apps/mobile/scripts/build-android-private.sh
+        run: |
+          set -o pipefail
+          apps/mobile/scripts/build-android-private.sh 2>&1 | tee "$RUNNER_TEMP/build.log" || {
+            status=$?
+            # Job logs need a signed-in admin; annotations and the job summary are public.
+            sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' "$RUNNER_TEMP/build.log" | grep -vE '^(Progress: |Downloading )' \
+              | tail -n 120 > "$RUNNER_TEMP/tail.txt"
+            { echo '### Android build failed'; echo '```'; cat "$RUNNER_TEMP/tail.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            fold -w 3000 "$RUNNER_TEMP/tail.txt" | split -C 3200 - "$RUNNER_TEMP/chunk."
+            for f in $(ls "$RUNNER_TEMP"/chunk.* | tail -n 9); do
+              echo "::error title=android log ${f##*.}::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
+            done
+            exit $status
+          }
       - name: Collect
         run: |
           mkdir -p dist
