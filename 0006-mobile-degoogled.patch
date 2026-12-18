@@ -1,4 +1,4 @@
-From c143b5bff19f0c0c5efbec55c4816165e8c5e215 Mon Sep 17 00:00:00 2001
+From 868f95bb4113dc5fac1c3fd7ebaae1a182a68aa7 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
 Date: Thu, 17 Dec 2026 09:01:12 +0100
 Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
@@ -76,6 +76,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../settings/SettingsRouteScreen.logic.ts     |   15 -
  .../features/settings/SettingsRouteScreen.tsx |   41 +-
  .../components/settings-page-targets.ts       |    1 -
+ .../threads/ComposerCamera.android.tsx        |   47 +
  .../src/features/threads/ThreadComposer.tsx   |    7 -
  .../src/features/updates/app-updates.test.ts  |  177 ---
  .../src/features/updates/app-updates.ts       |  521 -------
@@ -97,7 +98,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../state/use-remote-environment-registry.ts  |   11 +-
  ...@clerk__expo-native-components@1.0.0.patch |  132 --
  pnpm-workspace.yaml                           |    6 -
- 93 files changed, 515 insertions(+), 9258 deletions(-)
+ 94 files changed, 562 insertions(+), 9258 deletions(-)
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/build.gradle
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
@@ -151,6 +152,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  delete mode 100644 apps/mobile/src/features/observability/tracing.ts
  delete mode 100644 apps/mobile/src/features/settings/SettingsAuthRouteScreen.tsx
  delete mode 100644 apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
+ create mode 100644 apps/mobile/src/features/threads/ComposerCamera.android.tsx
  delete mode 100644 apps/mobile/src/features/updates/app-updates.test.ts
  delete mode 100644 apps/mobile/src/features/updates/app-updates.ts
  delete mode 100644 apps/mobile/src/native/voiceRecorder.android.ts
@@ -9814,6 +9816,59 @@ index 26cc7cf..9a4f1fc 100644
    "SettingsOpenSourceLicenses",
    "SettingsUsage",
  ] as const;
+diff --git a/apps/mobile/src/features/threads/ComposerCamera.android.tsx b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
+new file mode 100644
+index 0000000..27f73df
+--- /dev/null
++++ b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
+@@ -0,0 +1,47 @@
++import * as Dialog from "../../components/ui/Dialog";
++import type { ImagePickerResult } from "expo-image-picker";
++import { useGT } from "gt-react-native";
++import { useRef } from "react";
++import { Linking } from "react-native";
++
++/**
++ * Android build: expo-camera is not linked here (package.json excludes it, it pulls in ML Kit),
++ * so "Take Photo" hands off to the system camera app through expo-image-picker instead of the
++ * in-app CameraView. Same contract as ComposerCamera.tsx: `camera` is the inline UI to render
++ * (none here) and `takePhoto` resolves the picker result, or null when the user backs out.
++ */
++export function useComposerCamera() {
++  const gt = useGT();
++  const pending = useRef(false);
++
++  const takePhoto = async (): Promise<ImagePickerResult | null> => {
++    if (pending.current) return null;
++    pending.current = true;
++    try {
++      const picker = await import("expo-image-picker");
++      let permission = await picker.getCameraPermissionsAsync();
++      if (!permission.granted && permission.canAskAgain) {
++        permission = await picker.requestCameraPermissionsAsync();
++      }
++      if (!permission.granted) {
++        if (!permission.canAskAgain) {
++          Dialog.alert(
++            gt`Camera access needed`,
++            gt`Camera access was denied for this app. Open Settings to enable it.`,
++            [
++              { text: gt`Cancel`, style: "cancel" },
++              { text: gt`Open Settings`, onPress: () => void Linking.openSettings() },
++            ],
++          );
++        }
++        return null;
++      }
++      const result = await picker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.9 });
++      return result.canceled ? null : result;
++    } finally {
++      pending.current = false;
++    }
++  };
++
++  return { camera: null, takePhoto };
++}
 diff --git a/apps/mobile/src/features/threads/ThreadComposer.tsx b/apps/mobile/src/features/threads/ThreadComposer.tsx
 index 13961c6..9c2207c 100644
 --- a/apps/mobile/src/features/threads/ThreadComposer.tsx

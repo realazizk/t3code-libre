@@ -1,4 +1,4 @@
-From c74b8330a26484759b695aa3087cfc541db08251 Mon Sep 17 00:00:00 2001
+From fd5691a7701dd85a44d3fa59d2412ecbcc25dff6 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
 Date: Thu, 17 Dec 2026 09:01:12 +0100
 Subject: [PATCH 7/7] lockfile: drop removed mobile deps

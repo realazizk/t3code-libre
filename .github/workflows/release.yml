@@ -205,10 +205,16 @@ jobs:
           compression-level: 0
 
   android:
-    name: Android APK (unsigned)
+    name: Android APK ${{ matrix.abi }} (unsigned)
     needs: source
     if: vars.BUILD_ANDROID != 'false'
     runs-on: ubuntu-24.04
+    # One runner per ABI: a fat APK triples the native compile on a single runner. Each APK holds
+    # one ABI, so a phone installs the file matching its CPU (Obtainium picks it automatically).
+    strategy:
+      fail-fast: false
+      matrix:
+        abi: [arm64-v8a, armeabi-v7a, x86_64]
     timeout-minutes: 120
     env:
       PKGVER: ${{ needs.source.outputs.pkgver }}
@@ -250,7 +256,7 @@ jobs:
           GRADLE_OPTS: -Dorg.gradle.workers.max=2
           # arm64 only: every current phone, and a quarter of the native C++ compile work, which
           # otherwise starves the runner until it drops offline.
-          ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
+          ORG_GRADLE_PROJECT_reactNativeArchitectures: ${{ matrix.abi }}
         run: |
           set -o pipefail
           # Smaller JVMs and no parallel Gradle projects: the stock setup can starve the runner.
@@ -293,17 +299,18 @@ jobs:
         run: |
           mkdir -p dist
           apk="$(find "/tmp/build/t3code-$PKGVER/apps/mobile/android/app/build/outputs/apk/release" -name '*.apk' | head -n 1)"
-          cp "$apk" dist/unsigned.apk
+          cp "$apk" "dist/unsigned-${{ matrix.abi }}.apk"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: android-unsigned
-          path: dist/unsigned.apk
+          name: android-unsigned-${{ matrix.abi }}
+          path: dist/unsigned-${{ matrix.abi }}.apk
           if-no-files-found: error
 
   sign-apk:
     name: Sign APK
     needs: [source, android]
-    if: github.ref_type == 'tag' && needs.android.result == 'success'
+    # Signs whichever ABIs built; a failed ABI just leaves its APK out of the release.
+    if: github.ref_type == 'tag' && !cancelled() && needs.android.result != 'skipped'
     runs-on: ubuntu-24.04
     environment: android-signing
     env:
@@ -311,7 +318,8 @@ jobs:
     steps:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: android-unsigned
+          pattern: android-unsigned-*
+          merge-multiple: true
       - name: Sign
         env:
           KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
@@ -323,11 +331,15 @@ jobs:
           (umask 077 && printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$keystore")
           tools="$(find "$ANDROID_HOME/build-tools" -mindepth 1 -maxdepth 1 -type d | sort -V | tail -n 1)"
           mkdir -p dist
-          "$tools/zipalign" -f -p 4 unsigned.apk aligned.apk
-          "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
-            --ks-pass env:KS_PASS --key-pass env:KS_PASS \
-            --out "dist/t3code-libre-$VERSION-android.apk" aligned.apk
-          "$tools/apksigner" verify --print-certs "dist/t3code-libre-$VERSION-android.apk"
+          for unsigned in unsigned-*.apk; do
+            abi="${unsigned#unsigned-}"; abi="${abi%.apk}"
+            out="dist/t3code-libre-$VERSION-android-$abi.apk"
+            "$tools/zipalign" -f -p 4 "$unsigned" aligned.apk
+            "$tools/apksigner" sign --ks "$keystore" --ks-key-alias "$KEY_ALIAS" \
+              --ks-pass env:KS_PASS --key-pass env:KS_PASS --out "$out" aligned.apk
+            "$tools/apksigner" verify --print-certs "$out"
+            rm -f aligned.apk
+          done
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: release-android
