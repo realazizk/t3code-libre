@@ -19,7 +19,7 @@ on:
   push:
     tags: ["v*"]
     # Test run without a token (builds, never publishes): git push -f origin HEAD:ci-debug
-    branches: [ci-debug]
+    branches: [ci-debug, "ci-debug-*"]
   workflow_dispatch:
 
 permissions:
@@ -207,7 +207,7 @@ jobs:
   android:
     name: Android APK (unsigned)
     needs: source
-    if: vars.BUILD_ANDROID == 'true' || github.ref_name == 'ci-debug'
+    if: vars.BUILD_ANDROID == 'true' || startsWith(github.ref_name, 'ci-debug')
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
