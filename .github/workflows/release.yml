@@ -249,18 +249,33 @@ jobs:
           ORG_GRADLE_PROJECT_reactNativeArchitectures: arm64-v8a
         run: |
           set -o pipefail
-          apps/mobile/scripts/build-android-private.sh 2>&1 | tee "$RUNNER_TEMP/build.log" || {
-            status=$?
+          # Smaller JVMs and no parallel Gradle projects: the stock setup can starve the runner.
+          # User-level gradle.properties wins over the one expo prebuild regenerates.
+          mkdir -p ~/.gradle
+          printf '%s\n' 'org.gradle.jvmargs=-Xmx3g -XX:MaxMetaspaceSize=768m -XX:+UseParallelGC' \
+            'org.gradle.parallel=false' 'org.gradle.workers.max=2' 'kotlin.daemon.jvmargs=-Xmx2g' \
+            >> ~/.gradle/gradle.properties
+          export NODE_OPTIONS=--max-old-space-size=4096
+          log="$RUNNER_TEMP/build.log"; mem="$RUNNER_TEMP/mem.log"
+          # Memory trace, so a runner that kills the step still leaves evidence.
+          (while sleep 20; do
+             echo "$(date +%T) $(free -m | awk '/Mem:/{print "used="$3"M avail="$7"M"} /Swap:/{print "swap="$3"M"}' | tr '\n' ' ') top: $(ps -eo rss=,comm= --sort=-rss | head -3 | awk '{printf "%s=%dM ", $2, $1/1024}')"
+           done) > "$mem" 2>&1 &
+          report() {
+            status=$1
             # Job logs need a signed-in admin; annotations and the job summary are public.
-            sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' "$RUNNER_TEMP/build.log" | grep -vE '^(Progress: |Downloading )' \
-              | tail -n 120 > "$RUNNER_TEMP/tail.txt"
-            { echo '### Android build failed'; echo '```'; cat "$RUNNER_TEMP/tail.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
+            { sed 's/\x1b\[[0-9;]*[a-zA-Z]//g; s/\r//g' "$log" | grep -vE '^(Progress: |Downloading )' | tail -n 90
+              echo '--- memory trace (last 30 samples) ---'; tail -n 30 "$mem"; } > "$RUNNER_TEMP/tail.txt"
+            { echo "### Android build failed ($status)"; echo '```'; cat "$RUNNER_TEMP/tail.txt"; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
             fold -w 3000 "$RUNNER_TEMP/tail.txt" | split -C 3200 - "$RUNNER_TEMP/chunk."
             for f in $(ls "$RUNNER_TEMP"/chunk.* | tail -n 9); do
               echo "::error title=android log ${f##*.}::$(sed ':a;N;$!ba;s/%/%25/g;s/\n/%0A/g' "$f")"
             done
-            exit $status
           }
+          trap 'report SIGTERM; exit 143' TERM
+          apps/mobile/scripts/build-android-private.sh > "$log" 2>&1 &
+          wait $! || { status=$?; report "exit $status"; exit $status; }
+          tail -n 40 "$log"; echo '--- peak memory samples ---'; sort -t= -k2 -n "$mem" | tail -n 3
       - name: Collect
         run: |
           mkdir -p dist
