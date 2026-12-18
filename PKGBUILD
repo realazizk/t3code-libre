@@ -15,7 +15,7 @@
 
 pkgname=t3code
 pkgver=0.1.16
-pkgrel=2
+pkgrel=3
 pkgdesc='Desktop control surface for local coding agents (private build: no telemetry, accounts, or cloud relay)'
 arch=('x86_64')
 url='https://github.com/pingdotgg/t3code'

@@ -4,8 +4,8 @@
 #   Release:   git tag v0.1.12-1 && git push origin v0.1.12-1   (tag = v<pkgver>-<pkgrel>)
 #   Test run:  Actions > Release > Run workflow (builds and uploads artifacts, no release)
 #
-# Android is off until its build fits a standard runner; set the repository variable
-# BUILD_ANDROID=true to build it (and put the signed APK in releases).
+# Android builds by default (set the repository variable BUILD_ANDROID=false to skip it). It never
+# blocks a release: if the APK build or signing fails, the desktop packages still ship without it.
 #
 # The APK is built unsigned. A separate job signs it, running only zipalign and apksigner, so no
 # dependency code from the build ever sees the key. Its secrets live in the `android-signing`
@@ -207,7 +207,7 @@ jobs:
   android:
     name: Android APK (unsigned)
     needs: source
-    if: vars.BUILD_ANDROID == 'true' || startsWith(github.ref_name, 'ci-debug')
+    if: vars.BUILD_ANDROID != 'false'
     runs-on: ubuntu-24.04
     timeout-minutes: 120
     env:
@@ -303,7 +303,7 @@ jobs:
   sign-apk:
     name: Sign APK
     needs: [source, android]
-    if: github.ref_type == 'tag' && vars.BUILD_ANDROID == 'true'
+    if: github.ref_type == 'tag' && needs.android.result == 'success'
     runs-on: ubuntu-24.04
     environment: android-signing
     env:
@@ -338,8 +338,11 @@ jobs:
   release:
     name: Publish release
     needs: [source, appimage, windows, arch, android, sign-apk]
-    # sign-apk is skipped while Android is off; any failed build still blocks the release.
-    if: github.ref_type == 'tag' && !cancelled() && !contains(needs.*.result, 'failure')
+    # Every desktop package must build; Android (and its signing) is best-effort.
+    if: >-
+      github.ref_type == 'tag' && !cancelled() &&
+      needs.source.result == 'success' && needs.appimage.result == 'success' &&
+      needs.windows.result == 'success' && needs.arch.result == 'success'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
