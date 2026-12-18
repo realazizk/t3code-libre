@@ -237,11 +237,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "21"
+      # Build outside the checkout: inside it (where .gitignore lists /build/) Metro balloons
+      # past 8 GB within a minute and takes the runner down; outside any git repo it stays small.
+      - name: Move source out of the checkout
+        run: mv build /tmp/build
       - name: Install toolchain and dependencies
-        working-directory: build/t3code-${{ env.PKGVER }}
-        run: ../../scripts/ci/install-toolchain.sh
+        working-directory: /tmp/build/t3code-${{ env.PKGVER }}
+        run: "$GITHUB_WORKSPACE/scripts/ci/install-toolchain.sh"
       - name: Build
-        working-directory: build/t3code-${{ env.PKGVER }}
+        working-directory: /tmp/build/t3code-${{ env.PKGVER }}
         env:
           GRADLE_OPTS: -Dorg.gradle.workers.max=2
           # arm64 only: every current phone, and a quarter of the native C++ compile work, which
@@ -288,7 +292,7 @@ jobs:
       - name: Collect
         run: |
           mkdir -p dist
-          apk="$(find "build/t3code-$PKGVER/apps/mobile/android/app/build/outputs/apk/release" -name '*.apk' | head -n 1)"
+          apk="$(find "/tmp/build/t3code-$PKGVER/apps/mobile/android/app/build/outputs/apk/release" -name '*.apk' | head -n 1)"
           cp "$apk" dist/unsigned.apk
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
