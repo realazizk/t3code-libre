@@ -273,8 +273,17 @@ jobs:
             done
           }
           trap 'report SIGTERM; exit 143' TERM
-          apps/mobile/scripts/build-android-private.sh > "$log" 2>&1 &
-          wait $! || { status=$?; report "exit $status"; exit $status; }
+          # Fence the build into a cgroup so it can never starve the runner agent: past the cap
+          # the kernel kills the build (reported below) instead of freezing the whole VM.
+          cg=/sys/fs/cgroup/android-build
+          sudo mkdir -p "$cg"
+          echo 12G | sudo tee "$cg/memory.max" >/dev/null
+          echo 6G | sudo tee "$cg/memory.swap.max" >/dev/null
+          echo 1 | sudo tee "$cg/memory.oom.group" >/dev/null
+          (echo "$BASHPID" | sudo tee "$cg/cgroup.procs" >/dev/null
+           exec nice -n 5 apps/mobile/scripts/build-android-private.sh) > "$log" 2>&1 &
+          wait $! || { status=$?; report "exit $status, cgroup $(tr '\n' ' ' < "$cg/memory.events"), peak $(( $(cat "$cg/memory.peak") / 1048576 ))M"; exit $status; }
+          echo "cgroup peak: $(( $(cat "$cg/memory.peak") / 1048576 ))M, events: $(tr '\n' ' ' < "$cg/memory.events")"
           tail -n 40 "$log"; echo '--- peak memory samples ---'; sort -t= -k2 -n "$mem" | tail -n 3
       - name: Collect
         run: |
