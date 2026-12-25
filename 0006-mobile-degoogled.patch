@@ -1,12 +1,12 @@
-From 868f95bb4113dc5fac1c3fd7ebaae1a182a68aa7 Mon Sep 17 00:00:00 2001
+From cbec3afe6dc6291c374faf1a3a44ae60ec98a369 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Thu, 17 Dec 2026 09:01:12 +0100
+Date: Fri, 25 Dec 2026 09:00:46 +0100
 Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
 
 ---
  apps/mobile/app.config.test.ts                |   41 +-
  apps/mobile/app.config.ts                     |   91 +-
- apps/mobile/index.ts                          |    5 +-
+ apps/mobile/index.ts                          |    4 +-
  .../android/build.gradle                      |    2 -
  .../android/src/main/AndroidManifest.xml      |    6 +-
  .../AgentNotifications.kt                     |   14 +-
@@ -25,7 +25,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../RecordingPcmConverter.kt                  |   68 -
  .../T3VoiceTranscriptionModule.kt             |  176 ---
  .../VoiceTranscriptionFailure.kt              |   24 -
- .../GoogleVoiceTranscriberTest.kt             |  227 ----
+ .../GoogleVoiceTranscriberTest.kt             |  227 ---
  .../LivePcmCaptureTest.kt                     |  192 ---
  .../LiveVoiceRecorderTest.kt                  |  127 --
  .../t3voicetranscription/PcmReplayTest.kt     |  129 --
@@ -34,52 +34,58 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  apps/mobile/package.json                      |   13 +-
  .../plugins/withNoGooglePlayServices.cjs      |  100 ++
  apps/mobile/scripts/build-android-private.sh  |   93 ++
- apps/mobile/src/App.tsx                       |   56 +-
- apps/mobile/src/Stack.tsx                     |   38 -
+ apps/mobile/src/App.tsx                       |   75 +-
+ apps/mobile/src/Stack.tsx                     |   46 -
  .../src/components/RenderErrorBoundary.tsx    |    6 +-
  .../features/agent-awareness/capabilities.ts  |    9 -
  .../liveActivityPreferences.test.ts           |  158 ---
  .../liveActivityPreferences.ts                |  109 --
- .../notificationPermissions.ts                |   81 --
+ .../notificationPermissions.ts                |   90 --
  .../agent-awareness/registrationPayload.ts    |   58 -
- .../remoteRegistration.test.ts                |  854 ------------
- .../agent-awareness/remoteRegistration.ts     | 1203 -----------------
+ .../remoteRegistration.test.ts                |  857 ------------
+ .../agent-awareness/remoteRegistration.ts     | 1225 -----------------
+ .../mobile/src/features/cloud/AccountView.tsx |   50 -
  .../features/cloud/CloudAuthProvider.test.ts  |  111 --
  .../src/features/cloud/CloudAuthProvider.tsx  |   41 -
  .../cloud/ConnectOnboardingRouteScreen.tsx    |  123 --
- .../features/cloud/T3ConnectProfilePage.tsx   |  297 ----
- .../mobile/src/features/cloud/cloud-drafts.ts |   58 -
+ .../features/cloud/HostRequestsSection.tsx    |  146 --
+ .../features/cloud/T3ConnectProfilePage.tsx   |  301 ----
+ .../mobile/src/features/cloud/cloud-drafts.ts |   62 -
  .../src/features/cloud/cloudAccountService.ts |  108 --
  .../features/cloud/connectOnboarding.test.ts  |   48 -
  .../src/features/cloud/connectOnboarding.ts   |   46 -
  .../features/cloud/connectOnboardingOptOut.ts |   19 -
  .../features/cloud/linkEnvironment.test.ts    |  313 -----
- .../src/features/cloud/linkEnvironment.ts     |  341 -----
+ .../src/features/cloud/linkEnvironment.ts     |  349 -----
  .../src/features/cloud/managedRelayState.ts   |   99 --
  .../mobile/src/features/cloud/publicConfig.ts |  102 +-
  .../connection/CloudEnvironmentRows.tsx       |   16 +-
- .../ConnectionsNewRouteScreen.test.tsx        |    7 -
- .../connection/ConnectionsNewRouteScreen.tsx  |  150 +-
- .../connection/WelcomeRouteScreen.tsx         |  109 --
+ .../ConnectionsNewRouteScreen.test.tsx        |    8 -
+ .../connection/ConnectionsNewRouteScreen.tsx  |  151 +-
+ .../connection/WelcomeRouteScreen.tsx         |  240 ----
  .../usePairingQrScanner.android.tsx           |   44 +
  .../connection/usePairingQrScanner.tsx        |   60 +
  .../SettingsDiagnosticsRouteScreen.tsx        |  264 ----
  .../features/diagnostics/crash-log-model.ts   |   63 -
+ .../layout/account-presentation.android.tsx   |   22 -
+ .../features/layout/account-presentation.tsx  |   77 --
  .../observability/ConnectionTracesSwitch.tsx  |   63 -
  .../observability/diagnosticsSetting.ts       |   19 -
  .../src/features/observability/observe.ts     |   63 -
  .../features/observability/tracing.test.ts    |   68 -
  .../src/features/observability/tracing.ts     |   61 -
  .../settings/SettingsAboutRouteScreen.tsx     |  120 +-
- .../settings/SettingsAuthRouteScreen.tsx      |   61 -
- .../SettingsNotificationsRouteScreen.tsx      |  621 +--------
+ .../SettingsNotificationsRouteScreen.tsx      |  659 +--------
  .../settings/SettingsRouteScreen.logic.ts     |   15 -
- .../features/settings/SettingsRouteScreen.tsx |   41 +-
+ .../features/settings/SettingsRouteScreen.tsx |   39 +-
  .../components/settings-page-targets.ts       |    1 -
- .../threads/ComposerCamera.android.tsx        |   47 +
+ .../threads/ComposerCamera.android.tsx        |   56 +
  .../src/features/threads/ThreadComposer.tsx   |    7 -
+ .../features/threads/ThreadQueueControl.tsx   |   10 +-
+ .../features/threads/ThreadRouteScreen.tsx    |   11 -
+ .../src/features/threads/useStartSideChat.ts  |    9 -
  .../src/features/updates/app-updates.test.ts  |  177 ---
- .../src/features/updates/app-updates.ts       |  521 -------
+ .../src/features/updates/app-updates.ts       |  531 -------
  apps/mobile/src/i18n/translations/de.json     |    6 -
  apps/mobile/src/i18n/translations/en.json     |    6 -
  apps/mobile/src/i18n/translations/es.json     |    6 -
@@ -94,11 +100,11 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  apps/mobile/src/lib/runtime.ts                |    6 +-
  .../src/native/voiceRecorder.android.ts       |    8 -
  .../native/voiceTranscription.android.test.ts |   95 --
- .../src/native/voiceTranscription.android.ts  |  115 --
+ .../src/native/voiceTranscription.android.ts  |  114 --
  .../state/use-remote-environment-registry.ts  |   11 +-
- ...@clerk__expo-native-components@1.0.0.patch |  132 --
+ ...@clerk__expo-native-components@1.1.3.patch |  129 --
  pnpm-workspace.yaml                           |    6 -
- 94 files changed, 562 insertions(+), 9258 deletions(-)
+ 100 files changed, 571 insertions(+), 9773 deletions(-)
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/build.gradle
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
@@ -128,9 +134,11 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  delete mode 100644 apps/mobile/src/features/agent-awareness/registrationPayload.ts
  delete mode 100644 apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
  delete mode 100644 apps/mobile/src/features/agent-awareness/remoteRegistration.ts
+ delete mode 100644 apps/mobile/src/features/cloud/AccountView.tsx
  delete mode 100644 apps/mobile/src/features/cloud/CloudAuthProvider.test.ts
  delete mode 100644 apps/mobile/src/features/cloud/CloudAuthProvider.tsx
  delete mode 100644 apps/mobile/src/features/cloud/ConnectOnboardingRouteScreen.tsx
+ delete mode 100644 apps/mobile/src/features/cloud/HostRequestsSection.tsx
  delete mode 100644 apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
  delete mode 100644 apps/mobile/src/features/cloud/cloud-drafts.ts
  delete mode 100644 apps/mobile/src/features/cloud/cloudAccountService.ts
@@ -145,12 +153,13 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  create mode 100644 apps/mobile/src/features/connection/usePairingQrScanner.tsx
  delete mode 100644 apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx
  delete mode 100644 apps/mobile/src/features/diagnostics/crash-log-model.ts
+ delete mode 100644 apps/mobile/src/features/layout/account-presentation.android.tsx
+ delete mode 100644 apps/mobile/src/features/layout/account-presentation.tsx
  delete mode 100644 apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx
  delete mode 100644 apps/mobile/src/features/observability/diagnosticsSetting.ts
  delete mode 100644 apps/mobile/src/features/observability/observe.ts
  delete mode 100644 apps/mobile/src/features/observability/tracing.test.ts
  delete mode 100644 apps/mobile/src/features/observability/tracing.ts
- delete mode 100644 apps/mobile/src/features/settings/SettingsAuthRouteScreen.tsx
  delete mode 100644 apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
  create mode 100644 apps/mobile/src/features/threads/ComposerCamera.android.tsx
  delete mode 100644 apps/mobile/src/features/updates/app-updates.test.ts
@@ -158,7 +167,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  delete mode 100644 apps/mobile/src/native/voiceRecorder.android.ts
  delete mode 100644 apps/mobile/src/native/voiceTranscription.android.test.ts
  delete mode 100644 apps/mobile/src/native/voiceTranscription.android.ts
- delete mode 100644 patches/@clerk__expo-native-components@1.0.0.patch
+ delete mode 100644 patches/@clerk__expo-native-components@1.1.3.patch
 
 diff --git a/apps/mobile/app.config.test.ts b/apps/mobile/app.config.test.ts
 index 518875b..65c65dd 100644
@@ -229,7 +238,7 @@ index 518875b..65c65dd 100644
 +  expect(config.plugins).toContain("./plugins/withNoGooglePlayServices.cjs");
  });
 diff --git a/apps/mobile/app.config.ts b/apps/mobile/app.config.ts
-index 21768cc..41c3dc8 100644
+index 23ff317..919387e 100644
 --- a/apps/mobile/app.config.ts
 +++ b/apps/mobile/app.config.ts
 @@ -12,19 +12,10 @@ process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
@@ -290,10 +299,10 @@ index 21768cc..41c3dc8 100644
  const iosBundleIdentifier = isIosPersonalTeamBuild
    ? personalTeamBundleIdentifier!
    : variant.iosBundleIdentifier;
-@@ -239,19 +230,9 @@ const config: ExpoConfig = {
+@@ -242,19 +233,9 @@ const config: ExpoConfig = {
    platforms: ["ios", "android"],
    scheme: variant.scheme,
-   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.5.0",
+   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.2",
 -  runtimeVersion: {
 -    // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
 -    policy: runtimeVersionPolicy,
@@ -310,7 +319,7 @@ index 21768cc..41c3dc8 100644
    ios: {
      icon: variant.assets.iosIcon,
      supportsTablet: true,
-@@ -259,11 +240,6 @@ const config: ExpoConfig = {
+@@ -262,11 +243,6 @@ const config: ExpoConfig = {
      bundleIdentifier: iosBundleIdentifier,
      // Avoid Personal Team fallback: it cannot sign App Groups, Apple sign-in or push entitlements.
      appleTeamId: "ARK85ZXQ4Z",
@@ -322,7 +331,7 @@ index 21768cc..41c3dc8 100644
      entitlements: {
        "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
      },
-@@ -300,10 +276,7 @@ const config: ExpoConfig = {
+@@ -303,10 +279,7 @@ const config: ExpoConfig = {
    },
    android: {
      icon: variant.assets.appIcon,
@@ -334,7 +343,7 @@ index 21768cc..41c3dc8 100644
      adaptiveIcon: {
        backgroundColor: variant.assets.androidAdaptiveBackgroundColor,
        ...(variant.assets.androidAdaptiveBackgroundImage
-@@ -314,21 +287,21 @@ const config: ExpoConfig = {
+@@ -317,21 +290,21 @@ const config: ExpoConfig = {
      },
      // JS back dispatch needs RN's Android 16 shim and withAndroidPredictiveBackCompat on Android 13-15.
      predictiveBackGestureEnabled: true,
@@ -365,7 +374,7 @@ index 21768cc..41c3dc8 100644
      "expo-asset",
      [
        "expo-font",
-@@ -386,9 +359,6 @@ const config: ExpoConfig = {
+@@ -389,9 +362,6 @@ const config: ExpoConfig = {
          mode: APP_VARIANT === "development" ? "development" : "production",
        },
      ],
@@ -375,16 +384,16 @@ index 21768cc..41c3dc8 100644
      [
        "expo-quick-actions",
        {
-@@ -418,6 +388,8 @@ const config: ExpoConfig = {
+@@ -421,6 +391,8 @@ const config: ExpoConfig = {
          cameraPermission:
-           "Allow T3 Code to use your camera to scan pairing QR codes and take photos to attach.",
-         microphonePermission: false,
+           "Allow T3 Code to use your camera to scan pairing QR codes and capture photos and videos to attach.",
+         microphonePermission,
 +        // iOS scans with AVFoundation. Android does not link expo-camera (package.json) and
 +        // scans with ZXing in modules/t3-qr-scanner, so ML Kit never ships.
          barcodeScannerEnabled: true,
-         recordAudioAndroid: false,
+         recordAudioAndroid: true,
        },
-@@ -445,18 +417,19 @@ const config: ExpoConfig = {
+@@ -459,18 +431,19 @@ const config: ExpoConfig = {
          android: {
            minSdkVersion: 24,
            // SDK 58 lacks Kotlin 2.3's runtime-inert annotation. R8 needs explicit InputMerger constructors for widgets.
@@ -409,7 +418,7 @@ index 21768cc..41c3dc8 100644
          },
        },
      ],
-@@ -480,26 +453,8 @@ const config: ExpoConfig = {
+@@ -494,26 +467,8 @@ const config: ExpoConfig = {
    extra: {
      appVariant: APP_VARIANT,
      iosPersonalTeamBuild: isIosPersonalTeamBuild,
@@ -437,10 +446,10 @@ index 21768cc..41c3dc8 100644
    },
    owner: "pingdotgg",
 diff --git a/apps/mobile/index.ts b/apps/mobile/index.ts
-index e71caba..9540b66 100644
+index cbd58da..2e0b52d 100644
 --- a/apps/mobile/index.ts
 +++ b/apps/mobile/index.ts
-@@ -1,12 +1,9 @@
+@@ -1,12 +1,10 @@
  // Must stay first: the render counter and behavior probe wrap the DevTools hook before any React commit.
  import "./src/features/development/render-counter-entry";
  import "./src/features/development/behavior-probe-entry";
@@ -448,12 +457,12 @@ index e71caba..9540b66 100644
 +// Hermes needs these before GT loads.
  import "./src/i18n/intl-polyfills";
  import "./src/features/files/text-decoder-polyfill";
+ import "./src/i18n/initializeI18n";
 -// Record errors thrown while the rest of the app loads.
 -import "./src/features/observability/observe";
--// Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
+ // Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
  import { waitForEarlyStartup } from "./src/startup";
  import { registerRootComponent } from "expo";
- import { createElement, useEffect, useState, type ComponentType } from "react";
 diff --git a/apps/mobile/modules/t3-agent-notifications/android/build.gradle b/apps/mobile/modules/t3-agent-notifications/android/build.gradle
 index 34b1d92..2415c3b 100644
 --- a/apps/mobile/modules/t3-agent-notifications/android/build.gradle
@@ -2794,7 +2803,7 @@ index 9626dea..7f4942a 100644
    }
  }
 diff --git a/apps/mobile/package.json b/apps/mobile/package.json
-index 72b30f3..ffa2a29 100644
+index 84795c9..46f8105 100644
 --- a/apps/mobile/package.json
 +++ b/apps/mobile/package.json
 @@ -21,6 +21,7 @@
@@ -2810,7 +2819,7 @@ index 72b30f3..ffa2a29 100644
    },
    "dependencies": {
 -    "@clerk/expo": "catalog:",
--    "@clerk/expo-native-components": "1.0.0",
+-    "@clerk/expo-native-components": "1.1.3",
      "@effect/atom-react": "catalog:",
      "@exodus/bytes": "1.15.1",
      "@expo-google-fonts/dm-sans": "^0.4.2",
@@ -2841,9 +2850,9 @@ index 72b30f3..ffa2a29 100644
      "expo-video": "58.0.14",
 -    "expo-web-browser": "~58.1.0",
      "expo-widgets": "58.0.29",
-     "gt-react-native": "12.0.0-samsara.15",
+     "gt-react-native": "12.0.0-samsara.21",
      "pele": "catalog:",
-@@ -191,6 +185,11 @@
+@@ -192,6 +186,11 @@
          "exclude": [
            "react-native-pdf-jsi"
          ]
@@ -3061,7 +3070,7 @@ index 0000000..eeb0d6f
 +  echo "    T3CODE_ANDROID_KEYSTORE_ALIAS and T3CODE_ANDROID_KEYSTORE_PASSWORD and rerun, or use apksigner."
 +fi
 diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index 1826464..a72b172 100644
+index b5aeae6..1bde117 100644
 --- a/apps/mobile/src/App.tsx
 +++ b/apps/mobile/src/App.tsx
 @@ -5,7 +5,7 @@ import * as Linking from "expo-linking";
@@ -3073,7 +3082,7 @@ index 1826464..a72b172 100644
  import { AppState, Platform, StatusBar } from "react-native";
  import { GestureHandlerRootView } from "react-native-gesture-handler";
  import { KeyboardProvider } from "react-native-keyboard-controller";
-@@ -20,15 +20,11 @@ import {
+@@ -20,16 +20,11 @@ import {
    type NavigationState,
  } from "@react-navigation/native";
  import { pipe } from "effect/Function";
@@ -3085,11 +3094,33 @@ index 1826464..a72b172 100644
  import * as Dialog from "./components/ui/Dialog";
 -import { useAuth } from "@clerk/expo";
 -import { environmentCatalog } from "./connection/catalog";
+-import { AccountSheetHost } from "./features/layout/account-presentation";
 -import { CloudAuthProvider } from "./features/cloud/CloudAuthProvider";
  import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
  import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
  import {
-@@ -109,11 +105,9 @@ import {
+@@ -59,12 +54,9 @@ import { subscribeComposerDraftModelReconciliation } from "./state/use-composer-
+ import { environmentThreadShells, foregroundReturnsAtom, threadEnvironment } from "./state/threads";
+ import { environmentShell, shellCachesReadAtom } from "./state/shell";
+ import { OverlayPortalHost } from "./components/ui/OverlayPortal";
+-import { useControlTheme } from "./components/ui/useControlTheme";
+-import { preloadWelcomeArt } from "./components/ui/WelcomeIntro";
+ import { consumeInitialAppURL, restoreDraftLinkState, shouldHandleAppLink } from "./lib/appLinking";
+ import { consumeAndroidLaunchIntent } from "./native/androidLaunchIntent";
+ import { hasCloudPublicConfig } from "./features/cloud/publicConfig";
+-import { WelcomeAfterSignOut } from "./features/connection/WelcomeRouteScreen";
+ import { takeScheduledTaskNewLink } from "./features/settings/scheduled-task-editor-state";
+ import {
+   pairingFormLinkAction,
+@@ -84,7 +76,6 @@ import {
+   type FoundationHotModule,
+ } from "./lib/foundation-fast-refresh";
+ import {
+-  holdLaunchSplashForWelcome,
+   launchSplashWelcomeHeld,
+   markLaunchSplashHidden,
+   useLaunchSplashWelcomeHeld,
+@@ -119,11 +110,9 @@ import {
    flushRootNavigationQueue,
    linkToRootPath,
    rootNavigationRef,
@@ -3098,10 +3129,10 @@ index 1826464..a72b172 100644
  import { pruneNewTaskFlowStates } from "./features/threads/new-task-flow-state";
  import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRouteScreen";
 -import { installAppUpdateChecks } from "./features/updates/app-updates";
+ import { markLaunchSettled } from "./lib/launchSettled";
  import { perfProbe } from "./features/development/perf-probe-hooks";
  
- import "../global.css";
-@@ -143,13 +137,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
+@@ -154,13 +143,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
  }
  
  const appLinking = {
@@ -3116,7 +3147,7 @@ index 1826464..a72b172 100644
    config: { initialRouteName: "Home" },
    filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
    getInitialURL: async () =>
-@@ -243,7 +231,6 @@ const appServiceDisposers = [
+@@ -255,7 +238,6 @@ const appServiceDisposers = [
    startIncomingShareInbox(),
    installAgentNotificationNavigation(linkToAppPath),
    installAppShortcuts(linkToAppPath),
@@ -3124,10 +3155,13 @@ index 1826464..a72b172 100644
    installShowcaseCapture(rootPathnameFromState),
  ];
  disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
-@@ -254,31 +241,6 @@ disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.ho
+@@ -265,43 +247,6 @@ disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.ho
+ // Cached shells are local reads that end in a fraction of this time; the limit keeps a failed
  // read, or a list that does not lay out, from holding the splash screen.
  const SPLASH_WAIT_MS = 1_500;
- 
+-// Bundled images decode in a few frames; Welcome must open before the splash hold ends.
+-const WELCOME_PRELOAD_MS = 1_500;
+-
 -function ConnectLaunch() {
 -  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
 -  const empty = useAtomValue(environmentCatalog.catalogValueAtom, (catalog) =>
@@ -3135,6 +3169,7 @@ index 1826464..a72b172 100644
 -  );
 -  const pending = !isSignedIn && (empty === undefined || (empty && !isLoaded));
 -  const decided = useRef(false);
+-  const { colorScheme } = useControlTheme();
 -
 -  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Choose the first route once, even when account restoration outlasts the native splash.
 -  useLayoutEffect(() => {
@@ -3144,19 +3179,27 @@ index 1826464..a72b172 100644
 -    whenRootNavigationReady(() => {
 -      // A notification or link already chose its own destination.
 -      const routes = rootNavigationRef.getRootState()?.routes;
--      if (routes?.length === 1 && routes[0]?.name === "Home") {
--        rootNavigationRef.navigate("Welcome");
--      }
+-      if (routes?.length !== 1 || routes[0]?.name !== "Home") return;
+-      holdLaunchSplashForWelcome();
+-      // Welcome opens over the splash, so its first frame must already hold the decoded artwork.
+-      void Promise.race([
+-        preloadWelcomeArt(colorScheme).catch(() => {}),
+-        new Promise((resolve) => setTimeout(resolve, WELCOME_PRELOAD_MS)),
+-      ]).then(() => {
+-        const current = rootNavigationRef.getRootState()?.routes;
+-        if (current?.length === 1 && current[0]?.name === "Home") {
+-          rootNavigationRef.navigate("Welcome");
+-        }
+-      });
 -    });
--  }, [pending, empty, isSignedIn]);
+-  }, [colorScheme, pending, empty, isSignedIn]);
 -
 -  return <SplashScreenCoordinator welcomePending={pending} />;
 -}
--
+ 
  function SplashScreenCoordinator({
    welcomePending = false,
- }: {
-@@ -331,13 +293,11 @@ function QuickActionsLanguage() {
+@@ -362,13 +307,11 @@ function QuickActionsLanguage() {
  export default function App() {
    return (
      <RegistryContext.Provider value={appAtomRegistry}>
@@ -3175,7 +3218,7 @@ index 1826464..a72b172 100644
      </RegistryContext.Provider>
    );
  }
-@@ -356,7 +316,7 @@ function AppContent() {
+@@ -387,7 +330,7 @@ function AppContent() {
  
    return (
      <>
@@ -3184,11 +3227,24 @@ index 1826464..a72b172 100644
        <QuickActionsLanguage />
        <SubscriptionUsageCoordinator />
        <ConnectDeviceApprovalCoordinator />
+@@ -412,12 +355,10 @@ function AppContent() {
+                 />
+                 <Dialog.Host />
+                 <ThreadArrangementHost />
+-                <AccountSheetHost />
+                 <ProjectChipIconRasterizer />
+               </NativeLayoutMetricsProvider>
+             </GlobalVoiceInputControl>
+             <OverlayPortalHost />
+-            {hasCloudPublicConfig() ? <WelcomeAfterSignOut /> : null}
+           </SafeAreaProvider>
+         </KeyboardProvider>
+       </GestureHandlerRootView>
 diff --git a/apps/mobile/src/Stack.tsx b/apps/mobile/src/Stack.tsx
-index 476dbf2..e78f3c9 100644
+index fe16885..7c072e6 100644
 --- a/apps/mobile/src/Stack.tsx
 +++ b/apps/mobile/src/Stack.tsx
-@@ -50,7 +50,6 @@ import {
+@@ -51,7 +51,6 @@ import {
    type RenderFailureProps,
  } from "./components/RenderErrorBoundary";
  import { ArchivedThreadsRouteScreen } from "./features/archive/ArchivedThreadsRouteScreen";
@@ -3196,7 +3252,7 @@ index 476dbf2..e78f3c9 100644
  import { AttachmentFileScreen } from "./features/files/AttachmentFileScreen";
  import { ThreadFilesTreeScreen, ThreadFileScreen } from "./features/files/ThreadFilesRouteScreen";
  import { AdaptiveWorkspaceLayout } from "./features/layout/AdaptiveWorkspaceLayout";
-@@ -82,7 +81,6 @@ import {
+@@ -84,7 +83,6 @@ import {
  } from "./features/threads/ThreadRouteScreen";
  import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
  import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
@@ -3204,17 +3260,17 @@ index 476dbf2..e78f3c9 100644
  import { ConnectionsNewRouteScreen } from "./features/connection/ConnectionsNewRouteScreen";
  import { AddProjectDestinationRoute } from "./features/projects/AddProjectDestinationRoute";
  import {
-@@ -108,9 +106,7 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
+@@ -110,9 +108,7 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
  import { SettingsThreadRowsRouteScreen } from "./features/settings/SettingsThreadRowsRouteScreen";
  import { SettingsAppearanceRouteScreen } from "./features/settings/SettingsAppearanceRouteScreen";
  import { SettingsClientStorageRouteScreen } from "./features/settings/SettingsClientStorageRouteScreen";
 -import { SettingsDiagnosticsRouteScreen } from "./features/diagnostics/SettingsDiagnosticsRouteScreen";
  import { SettingsProviderAccountsRouteScreen } from "./features/settings/SettingsProviderAccountsRouteScreen";
--import { SettingsAuthRouteScreen } from "./features/settings/SettingsAuthRouteScreen";
+-import { AccountRouteScreen, AccountSheetHost } from "./features/layout/account-presentation";
  import { SettingsEnvironmentDetailRouteScreen } from "./features/settings/SettingsEnvironmentDetailRouteScreen";
  import {
    SettingsIssueTrackerRouteScreen,
-@@ -213,7 +209,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+@@ -215,7 +211,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    SettingsScheduledTaskBranch: msg("Base branch"),
    SettingsScheduledTaskThread: msg("Destination"),
    SettingsClientStorage: msg("Client Storage"),
@@ -3222,7 +3278,7 @@ index 476dbf2..e78f3c9 100644
    SettingsUsageAccount: msg("Account"),
    SettingsOpenSourceLicenses: msg("Open source licenses"),
    SettingsOpenSourceLicense: msg("License notice"),
-@@ -227,7 +222,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+@@ -229,7 +224,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    ThreadFiles: msg("Files"),
    WorkflowRun: msg({ context: "noun, page title for one workflow run" })`Run`,
    SettingsLegal: msg("Legal"),
@@ -3230,7 +3286,7 @@ index 476dbf2..e78f3c9 100644
    Connections: msg("Environments"),
    ConnectionsNew: msg("Add Environment"),
  };
-@@ -426,11 +420,6 @@ const SETTINGS_SCREENS = {
+@@ -432,11 +426,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/client-storage",
      options: settingsPage(),
    }),
@@ -3242,33 +3298,32 @@ index 476dbf2..e78f3c9 100644
    // These params snapshot the tap time, local filters, and freshly aggregated pools.
    // A linking path would round-trip them as URL query strings and preserve stale values.
    SettingsUsageAccount: createNativeStackScreen({
-@@ -452,16 +441,6 @@ const SETTINGS_SCREENS = {
+@@ -458,16 +447,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/usage",
      options: settingsPage(),
    }),
 -  SettingsAuth: createNativeStackScreen({
--    screen: SettingsAuthRouteScreen,
+-    screen: AccountRouteScreen,
 -    linking: "settings/auth",
 -    options: { headerShown: false, presentation: "modal" },
 -  }),
 -  SettingsWaitlist: createNativeStackScreen({
--    screen: SettingsAuthRouteScreen,
+-    screen: AccountRouteScreen,
 -    linking: "settings/waitlist",
 -    options: { headerShown: false, presentation: "modal" },
 -  }),
  };
  
  // iOS 26 header morphing requires one UINavigationBar; nested stacks make the whole screen slide.
-@@ -883,23 +862,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
+@@ -893,22 +872,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
        linking: "settings/legal",
        options: modalRoute({ header: "solid" }),
      }),
 -    Welcome: createNativeStackScreen({
 -      screen: WelcomeRouteScreen,
 -      options: {
--        ...immersiveRoute({ fullWidth: true }),
+-        ...immersiveRoute({ spansRail: true }),
 -        animation: "none",
--        statusBarStyle: "light",
 -      },
 -    }),
 -    ConnectOnboarding: createNativeStackScreen({
@@ -3283,6 +3338,29 @@ index 476dbf2..e78f3c9 100644
      Connections: createNativeStackScreen({
        screen: ConnectionsRouteScreen,
        linking: "connections",
+@@ -941,7 +904,6 @@ function GuardedScreenLayout(props: {
+       )}
+     >
+       {props.children}
+-      {FULL_SCREEN_MODAL_ROUTES.has(props.route.name) ? <AccountSheetHost /> : null}
+     </RenderErrorBoundary>
+   );
+ }
+@@ -972,14 +934,6 @@ registerPresentedRoutes(
+   }),
+ );
+ 
+-// A full-screen modal takes the root's views out of the window, so it hosts the account sheet.
+-const FULL_SCREEN_MODAL_ROUTES = new Set(
+-  Object.entries(RootStackConfig.config.screens ?? {}).flatMap(([name, screen]) => {
+-    const options = (screen as { readonly options?: { readonly presentation?: string } }).options;
+-    return options?.presentation === "fullScreenModal" ? [name] : [];
+-  }),
+-);
+-
+ export const RootStack = RootStackConfig.with(function AdaptiveRootStack({ Navigator }) {
+   const { width, height } = useWindowDimensions();
+   const nativeMetrics = useNativeLayoutMetrics();
 diff --git a/apps/mobile/src/components/RenderErrorBoundary.tsx b/apps/mobile/src/components/RenderErrorBoundary.tsx
 index e052e33..270cf31 100644
 --- a/apps/mobile/src/components/RenderErrorBoundary.tsx
@@ -3600,17 +3678,17 @@ index a8cbe09..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/notificationPermissions.ts b/apps/mobile/src/features/agent-awareness/notificationPermissions.ts
 deleted file mode 100644
-index 5f6a16e..0000000
+index 5e86d1d..0000000
 --- a/apps/mobile/src/features/agent-awareness/notificationPermissions.ts
 +++ /dev/null
-@@ -1,81 +0,0 @@
+@@ -1,90 +0,0 @@
 -import * as Notifications from "expo-notifications";
 -import * as Effect from "effect/Effect";
 -import * as Schema from "effect/Schema";
 -import { Platform } from "react-native";
--import { msg } from "gt-react-native";
+-import { getMessages, msg } from "gt-react-native";
 -
--import { m } from "../../i18n/messages";
+-import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 -
 -export type NotificationPermissionResult =
 -  | { readonly type: "unsupported" }
@@ -3624,7 +3702,11 @@ index 5f6a16e..0000000
 -  },
 -) {
 -  override get message(): string {
--    return m(msg("Failed to read notification permissions."));
+-    return markedTextEnglish(this.i18nMessage);
+-  }
+-
+-  get i18nMessage(): MarkedText {
+-    return [msg("Failed to read notification permissions.")];
 -  }
 -}
 -
@@ -3635,7 +3717,11 @@ index 5f6a16e..0000000
 -  },
 -) {
 -  override get message(): string {
--    return m(msg("Failed to request notification permissions."));
+-    return markedTextEnglish(this.i18nMessage);
+-  }
+-
+-  get i18nMessage(): MarkedText {
+-    return [msg("Failed to request notification permissions.")];
 -  }
 -}
 -
@@ -3643,6 +3729,7 @@ index 5f6a16e..0000000
 -  NotificationPermissionResult,
 -  NotificationPermissionReadError | NotificationPermissionRequestError
 -> = Effect.gen(function* () {
+-  const m = yield* Effect.promise(() => getMessages());
 -  if (Platform.OS !== "ios" && Platform.OS !== "android") {
 -    return { type: "unsupported" };
 -  }
@@ -3687,7 +3774,7 @@ index 5f6a16e..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/registrationPayload.ts b/apps/mobile/src/features/agent-awareness/registrationPayload.ts
 deleted file mode 100644
-index c66ed4c..0000000
+index 0ce8659..0000000
 --- a/apps/mobile/src/features/agent-awareness/registrationPayload.ts
 +++ /dev/null
 @@ -1,58 +0,0 @@
@@ -3744,17 +3831,17 @@ index c66ed4c..0000000
 -      notificationsEnabled: pushAvailable && input.notificationsEnabled,
 -      notifyOnApproval: true,
 -      notifyOnInput: true,
--      notifyOnCompletion: true,
+-      notifyOnCompletion: input.preferences.notificationsOnlyWhenNeeded !== true,
 -      notifyOnFailure: true,
 -    },
 -  };
 -}
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 deleted file mode 100644
-index 38e04bc..0000000
+index 73298f8..0000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 +++ /dev/null
-@@ -1,854 +0,0 @@
+@@ -1,857 +0,0 @@
 -/// <reference types="node" />
 -
 -import * as NodeCrypto from "node:crypto";
@@ -4004,7 +4091,10 @@ index 38e04bc..0000000
 -          try: () => saveAgentAwarenessRegistrationRecord(record),
 -          catch: storageFailure,
 -        }),
--      clearAgentAwarenessRegistrationRecord: unexpectedStorage(),
+-      clearAgentAwarenessRegistrationRecord: Effect.tryPromise({
+-        try: () => clearAgentAwarenessRegistrationRecord(),
+-        catch: storageFailure,
+-      }),
 -      loadRecentThreadShortcuts: unexpectedStorage(),
 -      saveRecentThreadShortcuts: unexpectedStorage,
 -    }),
@@ -4611,10 +4701,10 @@ index 38e04bc..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 deleted file mode 100644
-index 4e7240c..0000000
+index 71f4b8a..0000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 +++ /dev/null
-@@ -1,1203 +0,0 @@
+@@ -1,1225 +0,0 @@
 -import { type LiveActivity } from "expo-widgets";
 -import {
 -  configureAndroidAgentNotifications,
@@ -4627,7 +4717,7 @@ index 4e7240c..0000000
 -import * as Schema from "effect/Schema";
 -import * as Semaphore from "effect/Semaphore";
 -import { AppState, Platform } from "react-native";
--import { msg } from "gt-react-native";
+-import { getMessages, msg } from "gt-react-native";
 -import type { EnvironmentId } from "@t3tools/contracts";
 -import {
 -  type RelayDeviceRegistrationRequest,
@@ -4642,7 +4732,6 @@ index 4e7240c..0000000
 -  squashAtomCommandFailure,
 -} from "@t3tools/client-runtime/state/runtime";
 -
--import { m } from "../../i18n/messages";
 -import { runtime } from "../../lib/runtime";
 -import { appAtomRegistry } from "../../state/atom-registry";
 -import { environmentServerConfigsAtom } from "../../state/server";
@@ -4683,7 +4772,7 @@ index 4e7240c..0000000
 -  "list-active-live-activities",
 -  "load-live-activity-prime-preferences",
 -  "prime-live-activity",
--  "load-registration-record",
+-  "clear-registration-record",
 -]);
 -
 -export class AgentAwarenessOperationError extends Schema.TaggedError<AgentAwarenessOperationError>()(
@@ -4763,6 +4852,9 @@ index 4e7240c..0000000
 -let relayTokenProvider: (() => Promise<string | null>) | null = null;
 -let relayTokenProviderIdentity: string | null = null;
 -let deviceRegistrationGeneration = 0;
+-// Queued, settings and Live Activity registrations each read preferences, then send. Holding one
+-// permit from read to send keeps an older read from reaching the relay after a newer one.
+-let deviceRegistrationSendLock = Semaphore.makeUnsafe(1);
 -let activeDeviceRegistration: {
 -  readonly input: DeviceRegistrationInput;
 -  operation: Promise<void>;
@@ -5029,11 +5121,9 @@ index 4e7240c..0000000
 -
 -  const identity = relayTokenProviderIdentity ?? "";
 -  const storage = yield* MobileStorage.MobileStorage;
+-  // undefined: the record could not be read, so it may still hold an older signature.
 -  const persisted = yield* storage.loadAgentAwarenessRegistrationRecord.pipe(
--    Effect.mapError(
--      (cause) => new AgentAwarenessOperationError({ operation: "load-registration-record", cause }),
--    ),
--    Effect.orElseSucceed(() => null),
+-    Effect.orElseSucceed(() => undefined),
 -  );
 -  if (expectedGeneration !== deviceRegistrationGeneration) {
 -    // Signed out while the record loaded — do not resurrect the cleared
@@ -5061,6 +5151,20 @@ index 4e7240c..0000000
 -    return;
 -  }
 -
+-  if (persisted === undefined || (persisted && persisted.signature !== signature)) {
+-    // The relay can commit a send whose response is lost, so the saved record may no longer be
+-    // what it holds. Sending without clearing it could later skip a needed send.
+-    yield* storage.clearAgentAwarenessRegistrationRecord.pipe(
+-      Effect.catch((cause) =>
+-        expectedGeneration === deviceRegistrationGeneration
+-          ? Effect.fail(
+-              new AgentAwarenessOperationError({ operation: "clear-registration-record", cause }),
+-            )
+-          : Effect.void,
+-      ),
+-    );
+-    if (expectedGeneration !== deviceRegistrationGeneration) return;
+-  }
 -  const client = yield* ManagedRelay.ManagedRelayClient;
 -  yield* client.registerDevice({
 -    clerkToken: token,
@@ -5133,15 +5237,16 @@ index 4e7240c..0000000
 -      if (preferences?.liveActivitiesEnabled === false) {
 -        return;
 -      }
--      armAgentAwarenessLiveActivityForLocalWorkNow(input);
+-      void armAgentAwarenessLiveActivityForLocalWorkNow(input);
 -    });
 -}
 -
--function armAgentAwarenessLiveActivityForLocalWorkNow(input: {
+-async function armAgentAwarenessLiveActivityForLocalWorkNow(input: {
 -  readonly threadTitle: string;
 -  readonly projectTitle: string;
--}): void {
+-}): Promise<void> {
 -  try {
+-    const m = await getMessages();
 -    if (getAgentLiveActivities().length > 0) {
 -      return;
 -    }
@@ -5324,68 +5429,73 @@ index 4e7240c..0000000
 -
 -  const storage = yield* MobileStorage.MobileStorage;
 -  const preferencesStore = yield* MobilePreferencesStore;
--  const [deviceId, storedPreferences] = yield* Effect.all([
--    storage.loadOrCreateAgentAwarenessDeviceId.pipe(
--      Effect.mapError(
--        (cause) =>
--          new AgentAwarenessOperationError({
--            operation: "load-device-registration-identifier",
--            cause,
--          }),
--      ),
+-  const deviceId = yield* storage.loadOrCreateAgentAwarenessDeviceId.pipe(
+-    Effect.mapError(
+-      (cause) =>
+-        new AgentAwarenessOperationError({
+-          operation: "load-device-registration-identifier",
+-          cause,
+-        }),
 -    ),
--    preferencesStore.load.pipe(
--      Effect.mapError(
--        (cause) =>
--          new AgentAwarenessOperationError({
--            operation: "load-device-registration-preferences",
--            cause,
--          }),
--      ),
--    ),
--  ]);
--  const preferences = mergeAgentAwarenessRegistrationPreferences(
--    storedPreferences,
--    input.preferencesOverride,
 -  );
 -  if (expectedGeneration !== deviceRegistrationGeneration) return;
--  if (relayTokenProvider && relayTokenProviderIdentity) {
--    configureAndroidAgentNotifications(
--      deviceId,
--      relayTokenProviderIdentity,
--      preferences.liveActivitiesEnabled !== false,
--    );
--  }
 -  const pushTokenRegistration = yield* nativePushTokenRegistration(input?.observedPushToken);
 -  const bundleId =
 -    Platform.OS === "android"
 -      ? Constants.expoConfig?.android?.package?.trim()
 -      : Constants.expoConfig?.ios?.bundleIdentifier?.trim();
--  yield* registerDeviceWithRelay(
--    makeRelayDeviceRegistrationRequest({
--      deviceId,
--      label:
--        Constants.deviceName?.trim() ||
--        // oxlint-disable-next-line t3code/no-untranslated-copy -- device label stored on the relay and shown to every client
--        (Platform.OS === "android" ? "Android device" : "iOS device"),
--      ...(Platform.OS === "android"
--        ? {
--            platform: "android" as const,
--            androidApiLevel: Number(Platform.Version),
--            notificationPermissionGranted: pushTokenRegistration.notificationPermissionGranted,
--          }
--        : { platform: "ios" as const, iosMajorVersion: iosMajorVersion() }),
--      appVersion: Constants.expoConfig?.version,
--      ...(bundleId ? { bundleId } : {}),
--      ...(Platform.OS === "ios"
--        ? { apsEnvironment: resolveApsEnvironment(Constants.expoConfig?.extra?.appVariant) }
--        : {}),
--      ...(pushTokenRegistration.pushToken ? { pushToken: pushTokenRegistration.pushToken } : {}),
--      notificationsEnabled: pushTokenRegistration.notificationsEnabled,
--      preferences,
+-  yield* deviceRegistrationSendLock.withPermit(
+-    Effect.gen(function* () {
+-      const storedPreferences = yield* preferencesStore.load.pipe(
+-        Effect.mapError(
+-          (cause) =>
+-            new AgentAwarenessOperationError({
+-              operation: "load-device-registration-preferences",
+-              cause,
+-            }),
+-        ),
+-      );
+-      const preferences = mergeAgentAwarenessRegistrationPreferences(
+-        storedPreferences,
+-        input.preferencesOverride,
+-      );
+-      if (expectedGeneration !== deviceRegistrationGeneration) return;
+-      if (relayTokenProvider && relayTokenProviderIdentity) {
+-        configureAndroidAgentNotifications(
+-          deviceId,
+-          relayTokenProviderIdentity,
+-          preferences.liveActivitiesEnabled !== false,
+-        );
+-      }
+-      yield* registerDeviceWithRelay(
+-        makeRelayDeviceRegistrationRequest({
+-          deviceId,
+-          label:
+-            Constants.deviceName?.trim() ||
+-            // oxlint-disable-next-line t3code/no-untranslated-copy -- device label stored on the relay and shown to every client
+-            (Platform.OS === "android" ? "Android device" : "iOS device"),
+-          ...(Platform.OS === "android"
+-            ? {
+-                platform: "android" as const,
+-                androidApiLevel: Number(Platform.Version),
+-                notificationPermissionGranted: pushTokenRegistration.notificationPermissionGranted,
+-              }
+-            : { platform: "ios" as const, iosMajorVersion: iosMajorVersion() }),
+-          appVersion: Constants.expoConfig?.version,
+-          ...(bundleId ? { bundleId } : {}),
+-          ...(Platform.OS === "ios"
+-            ? { apsEnvironment: resolveApsEnvironment(Constants.expoConfig?.extra?.appVariant) }
+-            : {}),
+-          ...(pushTokenRegistration.pushToken
+-            ? { pushToken: pushTokenRegistration.pushToken }
+-            : {}),
+-          notificationsEnabled: pushTokenRegistration.notificationsEnabled,
+-          preferences,
+-        }),
+-        expectedGeneration,
+-        input.force,
+-      );
 -    }),
--    expectedGeneration,
--    input.force,
 -  );
 -});
 -
@@ -5509,6 +5619,7 @@ index 4e7240c..0000000
 -  relayTokenProvider = null;
 -  relayTokenProviderIdentity = null;
 -  deviceRegistrationGeneration++;
+-  deviceRegistrationSendLock = Semaphore.makeUnsafe(1);
 -  activeDeviceRegistration = null;
 -  pendingDeviceRegistration = null;
 -  registrationStatus = "unknown";
@@ -5744,6 +5855,7 @@ index 4e7240c..0000000
 -      ),
 -      Effect.orElseSucceed(() => null),
 -    );
+-    const m = yield* Effect.promise(() => getMessages());
 -    // A sign-out, account switch, or newer read during the preference read
 -    // makes this snapshot stale; priming now could bring old rows back.
 -    if (!isNewestRead()) {
@@ -5818,6 +5930,62 @@ index 4e7240c..0000000
 -    yield* refreshWidget;
 -  }
 -});
+diff --git a/apps/mobile/src/features/cloud/AccountView.tsx b/apps/mobile/src/features/cloud/AccountView.tsx
+deleted file mode 100644
+index 5de9bba..0000000
+--- a/apps/mobile/src/features/cloud/AccountView.tsx
++++ /dev/null
+@@ -1,50 +0,0 @@
+-import { useAuth } from "@clerk/expo";
+-import {
+-  AuthView,
+-  type UserProfileCustomPage,
+-  UserProfileView,
+-} from "@clerk/expo/native-components";
+-import { useEffect, useState } from "react";
+-import { View } from "react-native";
+-
+-import { T3ConnectProfilePage } from "./T3ConnectProfilePage";
+-
+-const USER_PROFILE_CUSTOM_PAGES = [
+-  {
+-    path: "t3-connect",
+-    label: "T3 Connect",
+-    icon: "globe",
+-    content: <T3ConnectProfilePage />,
+-  },
+-] satisfies UserProfileCustomPage[];
+-
+-/** Sign-in or the profile. Signing in or out finishes its job, so it closes. */
+-export function AccountView(props: { readonly onClose: () => void }) {
+-  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+-  // Fixed once Clerk loads, so signing out closes the profile instead of flashing the
+-  // sign-in form, and signing in closes before onboarding presents its own sheet.
+-  const [shownSignedIn, setShownSignedIn] = useState<boolean | null>(null);
+-  if (isLoaded && shownSignedIn === null) setShownSignedIn(isSignedIn === true);
+-  const { onClose } = props;
+-
+-  // Clerk reports sign-in and sign-out only through its auth store (the native views and the
+-  // T3 Connect page can each change it), so this follows that store.
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- closes the sheet when Clerk's auth store reports a sign-in or sign-out
+-  useEffect(() => {
+-    if (shownSignedIn !== null && isLoaded && (isSignedIn === true) !== shownSignedIn) onClose();
+-  }, [isLoaded, isSignedIn, onClose, shownSignedIn]);
+-
+-  return (
+-    <View collapsable={false} className="flex-1 overflow-hidden bg-sheet">
+-      {shownSignedIn === null ? null : shownSignedIn ? (
+-        <UserProfileView
+-          customPages={USER_PROFILE_CUSTOM_PAGES}
+-          isDismissible={false}
+-          onHostBack={onClose}
+-        />
+-      ) : (
+-        <AuthView isDismissible={false} onHostBack={onClose} />
+-      )}
+-    </View>
+-  );
+-}
 diff --git a/apps/mobile/src/features/cloud/CloudAuthProvider.test.ts b/apps/mobile/src/features/cloud/CloudAuthProvider.test.ts
 deleted file mode 100644
 index 5932518..0000000
@@ -6111,12 +6279,164 @@ index 49bcc00..0000000
 -    </View>
 -  );
 -}
+diff --git a/apps/mobile/src/features/cloud/HostRequestsSection.tsx b/apps/mobile/src/features/cloud/HostRequestsSection.tsx
+deleted file mode 100644
+index cc2d1b6..0000000
+--- a/apps/mobile/src/features/cloud/HostRequestsSection.tsx
++++ /dev/null
+@@ -1,146 +0,0 @@
+-import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
+-import {
+-  hostRequestObservedLabel,
+-  verifiedHostRequestCode,
+-  type HostRequestDecision,
+-} from "@t3tools/client-runtime/relay";
+-import {
+-  isAtomCommandInterrupted,
+-  squashAtomCommandFailure,
+-} from "@t3tools/client-runtime/state/runtime";
+-import type { RelayHostRequest } from "@t3tools/contracts/relay";
+-import { T, useGT, useMessages } from "gt-react-native";
+-import { useState } from "react";
+-import { Pressable, Text, View } from "react-native";
+-
+-import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
+-import * as Dialog from "../../components/ui/Dialog";
+-import { useNowMinuteMs } from "../../lib/clock";
+-import { relativeTime } from "../../lib/time";
+-import { useAtomCommand } from "../../state/use-atom-command";
+-import {
+-  decideManagedRelayHostRequestCommand,
+-  useManagedRelayHostRequests,
+-} from "./managedRelayState";
+-
+-/** Machines asking to join this account through `t3 connect --for`. Hidden when there are none. */
+-export function HostRequestsSection() {
+-  const gt = useGT();
+-  const m = useMessages();
+-  const now = useNowMinuteMs();
+-  const requests = useManagedRelayHostRequests();
+-  const decide = useAtomCommand(decideManagedRelayHostRequestCommand, { reportFailure: false });
+-  const [pendingId, setPendingId] = useState<string | null>(null);
+-
+-  const list = requests.data ?? [];
+-  if (list.length === 0 && !requests.error) return null;
+-
+-  const run = async (request: RelayHostRequest, decision: HostRequestDecision) => {
+-    if (!requests.accountId || pendingId) return;
+-    setPendingId(request.requestId);
+-    const result = await decide({ accountId: requests.accountId, request, decision });
+-    setPendingId(null);
+-    if (result._tag === "Success" || isAtomCommandInterrupted(result)) return;
+-    const cause = squashAtomCommandFailure(result);
+-    Dialog.alert(
+-      decision === "approve" ? gt`Could not add machine` : gt`Could not reject machine`,
+-      cause instanceof Error
+-        ? (errorDisplayMessage(cause, m) ?? cause.message)
+-        : gt`Try again in a moment.`,
+-    );
+-  };
+-
+-  return (
+-    <>
+-      <Text className="min-h-4 border-b border-clerk-border px-6 pt-8 pb-4 text-xs font-medium tracking-[0.3px] text-clerk-foreground-muted uppercase">
+-        {gt`Machines waiting to join`}
+-      </Text>
+-      {requests.error ? (
+-        <View className="flex-row items-center gap-3 border-b border-clerk-border px-6 py-4">
+-          <Text className="min-w-0 flex-1 text-sm text-red-500">{requests.error}</Text>
+-          <Pressable
+-            accessibilityRole="button"
+-            onPress={requests.refresh}
+-            className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60"
+-          >
+-            <Text className="text-base font-semibold text-clerk-foreground">{gt`Retry`}</Text>
+-          </Pressable>
+-        </View>
+-      ) : null}
+-      {list.map((request) => {
+-        const code = verifiedHostRequestCode(request);
+-        const observed = hostRequestObservedLabel(request);
+-        const { hostName, platform, arch, version } = request.reported;
+-        const busy = pendingId !== null;
+-        return (
+-          <View
+-            key={request.requestId}
+-            collapsable={false}
+-            className="gap-1 border-b border-clerk-border px-6 py-4"
+-          >
+-            <Text className="text-base text-clerk-foreground" numberOfLines={1}>
+-              {hostName}
+-            </Text>
+-            <Text className="text-sm text-clerk-foreground-muted">
+-              {gt`Reported: ${{ platform }} ${{ arch }}, ${{ product: "T3 Code" }} ${{ version }}`}
+-            </Text>
+-            {observed ? (
+-              <Text className="text-sm text-clerk-foreground-muted">
+-                {gt`Seen from ${{ observed }}`}
+-              </Text>
+-            ) : null}
+-            <Text className="text-sm text-clerk-foreground-muted">
+-              {gt`Requested ${{ time: relativeTime(request.createdAt, now, m) }}`}
+-            </Text>
+-            {code ? (
+-              <>
+-                <Text selectable className="pt-1 font-mono text-base text-clerk-foreground">
+-                  {code}
+-                </Text>
+-                <Text className="text-sm text-clerk-foreground-muted">
+-                  {request.status === "pending" ? (
+-                    <T>Add it only if the machine shows this code.</T>
+-                  ) : (
+-                    <T>Waiting for the machine to connect</T>
+-                  )}
+-                </Text>
+-              </>
+-            ) : (
+-              <Text className="pt-1 text-sm text-red-500">
+-                <T>This request's key does not match. Reject it.</T>
+-              </Text>
+-            )}
+-            <View className="flex-row items-center justify-end gap-6">
+-              {pendingId === request.requestId ? (
+-                <AppActivityIndicator colorClassName="accent-clerk-foreground-muted" size="small" />
+-              ) : (
+-                <>
+-                  <Pressable
+-                    accessibilityRole="button"
+-                    disabled={busy}
+-                    onPress={() => void run(request, "reject")}
+-                    className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60 disabled:opacity-50"
+-                  >
+-                    <Text className="text-base text-clerk-foreground-muted">{gt`Reject`}</Text>
+-                  </Pressable>
+-                  {request.status === "pending" && code ? (
+-                    <Pressable
+-                      accessibilityRole="button"
+-                      disabled={busy}
+-                      onPress={() => void run(request, "approve")}
+-                      className="min-h-[44px] min-w-[44px] items-center justify-center active:opacity-60 disabled:opacity-50"
+-                    >
+-                      <Text className="text-base font-semibold text-clerk-foreground">
+-                        {gt`Add machine`}
+-                      </Text>
+-                    </Pressable>
+-                  ) : null}
+-                </>
+-              )}
+-            </View>
+-          </View>
+-        );
+-      })}
+-    </>
+-  );
+-}
 diff --git a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx b/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 deleted file mode 100644
-index 4e40c31..0000000
+index 070eeb3..0000000
 --- a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 +++ /dev/null
-@@ -1,297 +0,0 @@
+@@ -1,301 +0,0 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import { msg, T, useGT, useMessages } from "gt-react-native";
 -import { findErrorTraceId } from "@t3tools/client-runtime/errors";
@@ -6136,7 +6456,7 @@ index 4e40c31..0000000
 -import * as Dialog from "../../components/ui/Dialog";
 -import { Menu } from "../../components/ui/Menu";
 -import { useFormattingLocale } from "../../i18n/formattingLocale";
--import { m, type MessageResolver } from "../../i18n/messages";
+-import type { MessageResolver } from "../../i18n/messages";
 -import { copyTextWithHaptic } from "../../lib/copyTextWithHaptic";
 -import { relayEnvironmentDiscovery } from "../../state/relay";
 -import { useAtomCommand } from "../../state/use-atom-command";
@@ -6165,7 +6485,11 @@ index 4e40c31..0000000
 -    : resolve(msg("Activity publishing only"));
 -}
 -
--function confirmDeregister(environment: RelayClientEnvironmentRecord, onConfirm: () => void) {
+-function confirmDeregister(
+-  m: MessageResolver,
+-  environment: RelayClientEnvironmentRecord,
+-  onConfirm: () => void,
+-) {
 -  const title = m(msg("Deregister server?"));
 -  const message = m(
 -    msg`“${{ environment: environment.label }}” will be removed from this account. ${{ product: "T3 Connect" }} access will be revoked, any managed tunnel will be removed, and a host space will become available. Local connections on your devices are not changed.`,
@@ -6334,7 +6658,7 @@ index 4e40c31..0000000
 -                    actions={environmentMenuActions}
 -                    isAnchoredToRight
 -                    onPressAction={() =>
--                      confirmDeregister(environment, () => void handleDeregister(environment))
+-                      confirmDeregister(m, environment, () => void handleDeregister(environment))
 -                    }
 -                  >
 -                    <Pressable
@@ -6416,10 +6740,10 @@ index 4e40c31..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/cloud-drafts.ts b/apps/mobile/src/features/cloud/cloud-drafts.ts
 deleted file mode 100644
-index ac67f38..0000000
+index 647e6ea..0000000
 --- a/apps/mobile/src/features/cloud/cloud-drafts.ts
 +++ /dev/null
-@@ -1,58 +0,0 @@
+@@ -1,62 +0,0 @@
 -import { EnvironmentRegistry, removedWithRelay } from "@t3tools/client-runtime/connection";
 -import { createRuntimeCommand } from "@t3tools/client-runtime/state/runtime";
 -import * as Effect from "effect/Effect";
@@ -6428,7 +6752,7 @@ index ac67f38..0000000
 -import { msg, plural, part } from "gt-react-native";
 -
 -import { connectionAtomRuntime } from "../../connection/runtime";
--import { m } from "../../i18n/messages";
+-import { markedTextEnglish, type MarkedText } from "@t3tools/client-runtime/errors";
 -import { archiveCloudComposerDrafts } from "../../state/use-composer-drafts";
 -
 -export class CloudDraftArchiveError extends Schema.TaggedError<CloudDraftArchiveError>()(
@@ -6440,14 +6764,18 @@ index ac67f38..0000000
 -  },
 -) {
 -  override get message(): string {
--    return m(
+-    return markedTextEnglish(this.i18nMessage);
+-  }
+-
+-  get i18nMessage(): MarkedText {
+-    return [
 -      msg`${plural(
 -        { count: this.environmentCount },
 -        {
 -          other: part`Could not preserve local drafts for ${{ count: this.environmentCount }} cloud environments before sign-out.`,
 -        },
 -      )}`,
--    );
+-    ];
 -  }
 -}
 -
@@ -7044,10 +7372,10 @@ index 9815657..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/linkEnvironment.ts b/apps/mobile/src/features/cloud/linkEnvironment.ts
 deleted file mode 100644
-index 53fd86f..0000000
+index 0f089a4..0000000
 --- a/apps/mobile/src/features/cloud/linkEnvironment.ts
 +++ /dev/null
-@@ -1,341 +0,0 @@
+@@ -1,349 +0,0 @@
 -import * as Effect from "effect/Effect";
 -import * as Option from "effect/Option";
 -import * as SubscriptionRef from "effect/SubscriptionRef";
@@ -7071,9 +7399,8 @@ index 53fd86f..0000000
 -import { ManagedRelay, relayRequestFailureDetail } from "@t3tools/client-runtime/relay";
 -
 -import { executeConnectedEnvironmentHttpRequest } from "@t3tools/client-runtime/state/environmentHttpAuth";
--import { msg } from "gt-react-native";
+-import { type M, getMessages, msg } from "gt-react-native";
 -
--import { m } from "../../i18n/messages";
 -import * as MobileStorage from "../../persistence/mobile-storage";
 -import { resolveCloudPublicConfig } from "./publicConfig";
 -
@@ -7151,7 +7478,7 @@ index 53fd86f..0000000
 -  return detail ? `${message} (${detail})` : message;
 -}
 -
--function decodedRelayClientError(url: string) {
+-function decodedRelayClientError(url: string, m: M) {
 -  return (cause: ManagedRelay.ManagedRelayClientError) => {
 -    const failed = cause._tag === "ManagedRelayRequestFailedError" ? cause : undefined;
 -    const traceId = failed?.traceId;
@@ -7174,7 +7501,7 @@ index 53fd86f..0000000
 -  return "cause" in cause ? findEnvironmentCloudApiError(cause.cause) : null;
 -}
 -
--function requireRelayUrl(): Effect.Effect<string, CloudEnvironmentLinkError> {
+-function requireRelayUrl(m: M): Effect.Effect<string, CloudEnvironmentLinkError> {
 -  const relayUrl = readRelayUrl();
 -  return relayUrl
 -    ? Effect.succeed(relayUrl)
@@ -7191,11 +7518,14 @@ index 53fd86f..0000000
 -  };
 -}
 -
--function ensureLinkedEnvironmentMatches(input: {
--  readonly expectedEnvironmentId: string;
--  readonly expectedProviderKind: RelayManagedEndpointProviderKind;
--  readonly link: RelayEnvironmentLinkResponseType;
--}): Effect.Effect<void, CloudEnvironmentLinkError> {
+-function ensureLinkedEnvironmentMatches(
+-  input: {
+-    readonly expectedEnvironmentId: string;
+-    readonly expectedProviderKind: RelayManagedEndpointProviderKind;
+-    readonly link: RelayEnvironmentLinkResponseType;
+-  },
+-  m: M,
+-): Effect.Effect<void, CloudEnvironmentLinkError> {
 -  if (input.link.environmentId !== input.expectedEnvironmentId) {
 -    return new CloudEnvironmentLinkError({
 -      message: m(msg("Relay returned credentials for a different environment.")),
@@ -7214,6 +7544,7 @@ index 53fd86f..0000000
 -export const updateLinkedEnvironmentLiveActivityPreference = Effect.fn(
 -  "linkEnvironment.updateLinkedEnvironmentLiveActivityPreference",
 -)(function* (liveActivitiesEnabled: boolean) {
+-  const m = yield* Effect.promise(() => getMessages());
 -  const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
 -  if (Option.isNone(yield* SubscriptionRef.get(supervisor.prepared))) {
 -    return "disconnected" as const;
@@ -7240,6 +7571,7 @@ index 53fd86f..0000000
 -  }).pipe(
 -    Effect.flatMap((response) =>
 -      Effect.gen(function* () {
+-        const m = yield* Effect.promise(() => getMessages());
 -        if (response.status === 404) return "unsupported" as const;
 -        if (response.status === 200) {
 -          const json = yield* response.json;
@@ -7268,6 +7600,7 @@ index 53fd86f..0000000
 -export const linkEnvironmentToCloudWithPreference = Effect.fn(
 -  "linkEnvironment.linkEnvironmentToCloudWithPreference",
 -)(function* (input: { readonly clerkToken: string; readonly liveActivitiesEnabled: boolean }) {
+-  const m = yield* Effect.promise(() => getMessages());
 -  const supervisor = yield* EnvironmentSupervisor.EnvironmentSupervisor;
 -  const prepared = yield* SubscriptionRef.get(supervisor.prepared);
 -  if (Option.isNone(prepared)) {
@@ -7280,7 +7613,7 @@ index 53fd86f..0000000
 -    target._tag === "PrimaryConnectionTarget"
 -      ? target.wsBaseUrl
 -      : httpBaseUrl.replace(/^http/, "ws");
--  const relayUrl = yield* requireRelayUrl();
+-  const relayUrl = yield* requireRelayUrl(m);
 -  // Publishing is a host-local setting, so enable it before committing a link a retry would skip.
 -  yield* executeConnectedEnvironmentHttpRequest({
 -    group: "connect",
@@ -7317,7 +7650,7 @@ index 53fd86f..0000000
 -    })
 -    .pipe(
 -      Effect.mapError(
--        decodedRelayClientError(`${relayUrl}/v1/client/environment-link-challenges failed`),
+-        decodedRelayClientError(`${relayUrl}/v1/client/environment-link-challenges failed`, m),
 -      ),
 -    );
 -  const proof = yield* executeConnectedEnvironmentHttpRequest({
@@ -7354,13 +7687,16 @@ index 53fd86f..0000000
 -      },
 -    })
 -    .pipe(
--      Effect.mapError(decodedRelayClientError(`${relayUrl}/v1/client/environment-links failed`)),
+-      Effect.mapError(decodedRelayClientError(`${relayUrl}/v1/client/environment-links failed`, m)),
 -    );
--  yield* ensureLinkedEnvironmentMatches({
--    expectedEnvironmentId: environmentId,
--    expectedProviderKind: PUBLISH_ONLY_PROVIDER_KIND,
--    link,
--  });
+-  yield* ensureLinkedEnvironmentMatches(
+-    {
+-      expectedEnvironmentId: environmentId,
+-      expectedProviderKind: PUBLISH_ONLY_PROVIDER_KIND,
+-      link,
+-    },
+-    m,
+-  );
 -
 -  yield* executeConnectedEnvironmentHttpRequest({
 -    group: "connect",
@@ -7612,7 +7948,7 @@ index a91a802..8990adb 100644
 +  return false;
  }
 diff --git a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
-index 11ead3d..de11d86 100644
+index a7b81c8..38aa2e3 100644
 --- a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 +++ b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 @@ -2,7 +2,6 @@ import { T, useGT, useMessages } from "gt-react-native";
@@ -7656,7 +7992,7 @@ index 11ead3d..de11d86 100644
  
  function ConnectedOnlyCloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
-index b9072bf..6a27b45 100644
+index 147f117..6a27b45 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
 @@ -43,7 +43,6 @@ vi.mock("@react-navigation/native", () => ({
@@ -7675,11 +8011,12 @@ index b9072bf..6a27b45 100644
  vi.mock("../../components/ui/Dialog", () => ({ alert: vi.fn() }));
  vi.mock("../../components/ui/ScreenScrollView", () => ({ ScreenScrollView: Children }));
  vi.mock("../../components/ui/AppText", () => ({
-@@ -104,11 +102,6 @@ vi.mock("../settings/settings-navigation", () => ({
+@@ -104,12 +102,6 @@ vi.mock("../settings/settings-navigation", () => ({
  vi.mock("../layout/workspace/workspace-selection-store", () => ({
    workspaceHasColumns: () => false,
  }));
 -vi.mock("../cloud/publicConfig", () => ({ hasCloudPublicConfig: () => false }));
+-vi.mock("../layout/account-presentation", () => ({ openAccount: vi.fn() }));
 -vi.mock("./CloudEnvironmentRows", () => ({ CloudEnvironmentRows: () => null }));
 -vi.mock("./environmentSections", () => ({
 -  splitEnvironmentSections: () => ({ connectedCloudEnvironments: [] }),
@@ -7688,12 +8025,12 @@ index b9072bf..6a27b45 100644
    autoConnectReport: () => ({ connecting: false, error: null }),
    devAutoConnectAttemptAtom: {},
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
-index 9048b26..8ff500a 100644
+index a07c1e9..30cbbd6 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
 @@ -1,22 +1,13 @@
  import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
- import { T, useGT } from "gt-react-native";
+ import { useMessages, T, useGT } from "gt-react-native";
 -import { Button } from "../../components/ui/Button";
 -import { ListRow } from "../../components/ui/ListRow";
  import * as Dialog from "../../components/ui/Dialog";
@@ -7717,7 +8054,7 @@ index 9048b26..8ff500a 100644
  import Svg, { Defs, RadialGradient, Rect, Stop } from "react-native-svg";
  import { useSafeAreaInsets } from "react-native-safe-area-context";
  import { cn } from "../../lib/cn";
-@@ -28,15 +19,13 @@ import { FrostedCutout } from "../../components/ui/FrostedCutout";
+@@ -28,18 +19,15 @@ import { FrostedCutout } from "../../components/ui/FrostedCutout";
  import { buildPairingUrl, extractPairingUrlFromQrPayload, parsePairingUrl } from "./pairing";
  import { useRemoteConnections } from "../../state/use-remote-environment-registry";
  import { SymbolView } from "../../components/ui/AppSymbol";
@@ -7733,8 +8070,11 @@ index 9048b26..8ff500a 100644
 +import { usePairingQrScanner } from "./usePairingQrScanner";
  import { leaveSettingsPage } from "../settings/settings-navigation";
  import { workspaceHasColumns } from "../layout/workspace/workspace-selection-store";
- import { m } from "../../i18n/messages";
-@@ -58,10 +47,9 @@ export function ConnectionsNewRouteScreen({
+-import { openAccount } from "../layout/account-presentation";
+ 
+ type ConnectionsNewRouteParams = {
+   readonly mode?: string;
+@@ -58,10 +46,9 @@ export function ConnectionsNewRouteScreen({
    const routePairingUrl = pairingLinksAllowed() ? (params.pairingUrl?.trim() ?? "") : "";
    const known = useAtomValue(linkedEnvironmentPrefillAtom);
    const linked = known !== null && known.environmentId === params.linked ? known : null;
@@ -7746,7 +8086,7 @@ index 9048b26..8ff500a 100644
        key={`${routePairingUrl}:${linked?.environmentId ?? ""}`}
        routePairingUrl={routePairingUrl}
        routeFor={params.routeFor ?? linked?.environmentId}
-@@ -70,28 +58,15 @@ export function ConnectionsNewRouteScreen({
+@@ -70,28 +57,15 @@ export function ConnectionsNewRouteScreen({
    );
  }
  
@@ -7777,10 +8117,10 @@ index 9048b26..8ff500a 100644
 +  readonly routeFor: EnvironmentId | undefined;
 +  readonly linked: { readonly label: string; readonly host: string | null } | null;
 +}) {
+   const m = useMessages();
    const gt = useGT();
    const { connectionPairingUrl, onChangeConnectionPairingUrl, onConnectPress } =
-     useRemoteConnections();
-@@ -111,8 +86,6 @@ function PairingForm({
+@@ -112,8 +86,6 @@ function PairingForm({
    );
    const connecting = isSubmitting || autoConnect.connecting;
    const pairingConnectionError = submitError ?? autoConnect.error;
@@ -7789,7 +8129,7 @@ index 9048b26..8ff500a 100644
    const mountedRef = useRef(true);
    // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- records unmount so a pairing that settles after this form is gone does not update or navigate
    useEffect(() => {
-@@ -122,11 +95,6 @@ function PairingForm({
+@@ -123,11 +95,6 @@ function PairingForm({
      };
    }, []);
    const [scannerLocked, setScannerLocked] = useState(false);
@@ -7801,7 +8141,7 @@ index 9048b26..8ff500a 100644
  
    const headerIconColor = useUniwindTheme()["--color-icon"];
  
-@@ -153,26 +121,9 @@ function PairingForm({
+@@ -154,26 +121,9 @@ function PairingForm({
      clearError();
    };
  
@@ -7830,7 +8170,7 @@ index 9048b26..8ff500a 100644
      }
  
      setScannerLocked(true);
-@@ -183,8 +134,8 @@ function PairingForm({
+@@ -184,8 +134,8 @@ function PairingForm({
        setHostInput(host);
        setCodeInput(code);
        onChangeConnectionPairingUrl(pairingUrl);
@@ -7840,7 +8180,7 @@ index 9048b26..8ff500a 100644
      } catch (error) {
        void Haptics.notificationAsync(Haptics.NotificationFeedbackType.Error);
        Dialog.alert(
-@@ -196,8 +147,10 @@ function PairingForm({
+@@ -197,8 +147,10 @@ function PairingForm({
        setTimeout(() => {
          setScannerLocked(false);
        }, 600);
@@ -7851,7 +8191,7 @@ index 9048b26..8ff500a 100644
  
    const handleSubmit = async () => {
      const pairingUrl = buildPairingUrl(hostInput, codeInput);
-@@ -226,21 +179,6 @@ function PairingForm({
+@@ -227,21 +179,6 @@ function PairingForm({
      }
    };
  
@@ -7862,7 +8202,7 @@ index 9048b26..8ff500a 100644
 -        tone="primary"
 -        label={gt`Sign in to ${{ product: "T3 Connect" }}`}
 -        disabled={account === "loading"}
--        onPress={() => navigation.navigate("SettingsAuth")}
+-        onPress={openAccount}
 -      />
 -      <Text className="px-2 text-center text-sm leading-normal text-foreground-muted">
 -        {gt`Connect to all your computers automatically.`}
@@ -7873,7 +8213,7 @@ index 9048b26..8ff500a 100644
    return (
      <SettingsScreen
        title={linked ? gt`Connect to ${{ environment: linked.label }}` : gt`Add environment`}
-@@ -268,17 +206,15 @@ function PairingForm({
+@@ -269,17 +206,15 @@ function PairingForm({
          className="flex-1"
          contentContainerStyle={{
            paddingHorizontal: 16,
@@ -7895,7 +8235,7 @@ index 9048b26..8ff500a 100644
            />
  
            <View collapsable={false} className="gap-2">
-@@ -324,9 +260,6 @@ function PairingForm({
+@@ -325,9 +260,6 @@ function PairingForm({
                    : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
              </Text>
            </View>
@@ -7905,7 +8245,7 @@ index 9048b26..8ff500a 100644
          </View>
        </ScrollView>
      </SettingsScreen>
-@@ -339,26 +272,13 @@ const SCAN_RETICLE_TOP = 36;
+@@ -340,26 +272,13 @@ const SCAN_RETICLE_TOP = 36;
  const SCAN_RETICLE_RADIUS = 28;
  
  function PairingScanCard(props: {
@@ -7933,7 +8273,7 @@ index 9048b26..8ff500a 100644
    return (
      <Pressable
        accessibilityRole={props.cameraActive ? undefined : "button"}
-@@ -383,12 +303,7 @@ function PairingScanCard(props: {
+@@ -384,12 +303,7 @@ function PairingScanCard(props: {
  
        {props.cameraActive ? (
          <>
@@ -7947,7 +8287,7 @@ index 9048b26..8ff500a 100644
            <FrostedCutout
              cutoutTop={SCAN_RETICLE_TOP}
              cutoutWidth={SCAN_RETICLE_SIZE}
-@@ -440,29 +355,6 @@ function PairingScanCard(props: {
+@@ -441,29 +355,6 @@ function PairingScanCard(props: {
    );
  }
  
@@ -7979,40 +8319,79 @@ index 9048b26..8ff500a 100644
    ...inputProps
 diff --git a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx b/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
 deleted file mode 100644
-index d7b0529..0000000
+index 93c9e23..0000000
 --- a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
 +++ /dev/null
-@@ -1,109 +0,0 @@
+@@ -1,240 +0,0 @@
 -import { useAuth } from "@clerk/expo";
 -import { useAtomValue } from "@effect/atom-react";
 -import { useIsFocused, useNavigation } from "@react-navigation/native";
+-import type { NativeStackNavigationProp } from "@react-navigation/native-stack";
 -import { useGT } from "gt-react-native";
--import { useEffect } from "react";
--import { Pressable, StatusBar, View } from "react-native";
+-import { useEffect, useRef, useState } from "react";
+-import { Pressable, StatusBar, StyleSheet, View } from "react-native";
+-import Animated, { FadeIn } from "react-native-reanimated";
 -import { useSafeAreaInsets } from "react-native-safe-area-context";
 -
+-import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 -import { SymbolView } from "../../components/ui/AppSymbol";
 -import { AppText as Text } from "../../components/ui/AppText";
 -import { ScreenScrollView } from "../../components/ui/ScreenScrollView";
--import { WelcomeIntro } from "../../components/ui/WelcomeIntro";
+-import { preloadWelcomeArt, WelcomeIntro } from "../../components/ui/WelcomeIntro";
+-import { useControlTheme } from "../../components/ui/useControlTheme";
+-import { releaseLaunchSplashForWelcome } from "../../lib/launch-splash";
 -import { resetRootStack } from "../../lib/root-stack-reset";
+-import { rootNavigationRef, whenRootNavigationReady } from "../../lib/rootNavigation";
 -import { environmentCatalog } from "../../connection/catalog";
+-import { accountSheetPresentedAtom, openAccount } from "../layout/account-presentation";
+-
+-// Backgrounds match the native splash and the edges of the welcome artwork.
+-const palettes = {
+-  dark: {
+-    background: "#000000",
+-    foreground: "#ffffff",
+-    muted: "#aaa9b2",
+-    underline: "#626168",
+-    statusBar: "light-content",
+-  },
+-  light: {
+-    background: "#ffffff",
+-    foreground: "#000000",
+-    muted: "#6c6b74",
+-    underline: "#b4b3ba",
+-    statusBar: "dark-content",
+-  },
+-} as const;
 -
 -export function WelcomeRouteScreen() {
 -  const gt = useGT();
--  const navigation = useNavigation();
+-  const navigation = useNavigation<NativeStackNavigationProp<ReactNavigation.RootParamList>>();
 -  const insets = useSafeAreaInsets();
 -  const signIn = gt`Sign in to ${{ product: "T3 Connect" }}`;
 -  const pair = gt`Connect locally instead`;
 -  const focused = useIsFocused();
+-  const accountPresented = useAtomValue(accountSheetPresentedAtom);
+-  const colors = palettes[useControlTheme().colorScheme];
 -  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
 -  const paired = useAtomValue(
 -    environmentCatalog.catalogValueAtom,
 -    (catalog) => catalog.entries.size > 0,
 -  );
 -
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- React mounts Welcome before iOS presents it; hiding the launch splash before then shows what is under it.
+-  useEffect(
+-    () =>
+-      navigation.addListener("transitionEnd", (event) => {
+-        if (event.data.closing) return;
+-        releaseLaunchSplashForWelcome();
+-        uncoverSignOut?.();
+-      }),
+-    [navigation],
+-  );
+-
 -  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Clerk and pairing finish outside this screen. Leave any link or subsequent setup sheet in control.
 -  useEffect(() => {
+-    if (accountPresented) return;
 -    if (focused) {
 -      if (isSignedIn || paired) navigation.goBack();
 -      return;
@@ -8029,11 +8408,22 @@ index d7b0529..0000000
 -        routes: state.routes.slice(0, -2),
 -      }));
 -    }
--  }, [focused, isSignedIn, navigation, paired]);
+-  }, [accountPresented, focused, isSignedIn, navigation, paired]);
+-
+-  if (isSignedIn) {
+-    return (
+-      <View
+-        className="flex-1 items-center justify-center"
+-        style={{ backgroundColor: colors.background }}
+-      >
+-        <AppActivityIndicator />
+-      </View>
+-    );
+-  }
 -
 -  return (
--    <View className="flex-1 bg-black">
--      {focused ? <StatusBar barStyle="light-content" /> : null}
+-    <View className="flex-1" style={{ backgroundColor: colors.background }}>
+-      {focused ? <StatusBar barStyle={colors.statusBar} /> : null}
 -      <ScreenScrollView
 -        contentInsetAdjustmentBehavior="never"
 -        showsVerticalScrollIndicator={false}
@@ -8044,34 +8434,41 @@ index d7b0529..0000000
 -          alignItems: "center",
 -          paddingTop: insets.top,
 -          paddingBottom: Math.max(insets.bottom, 20) + 24,
--          paddingLeft: insets.left,
--          paddingRight: insets.right,
 -        }}
 -      >
 -        <WelcomeIntro>
 -          <Text
 -            accessibilityRole="header"
--            className="text-center font-t3-bold text-white"
--            style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25 }}
+-            className="text-center font-t3-bold"
+-            style={{ fontSize: 32, lineHeight: 39, letterSpacing: -1.25, color: colors.foreground }}
 -          >
 -            {gt`Welcome to ${{ product: "T3 Code" }}`}
 -          </Text>
 -          <Text
 -            className="mt-3 max-w-[246px] text-center"
--            style={{ fontSize: 17, lineHeight: 24, color: "#aaa9b2" }}
+-            style={{ fontSize: 17, lineHeight: 24, color: colors.muted }}
 -          >
 -            {gt`Sign in once to connect to all your computers.`}
 -          </Text>
 -          <Pressable
 -            accessibilityRole="button"
 -            accessibilityLabel={signIn}
--            onPress={() => navigation.navigate("SettingsAuth")}
--            className="mt-9 min-h-[54px] w-full flex-row items-center justify-center gap-2.5 rounded-[18px] bg-white px-4 py-3 active:opacity-75"
+-            onPress={openAccount}
+-            className="mt-9 min-h-[54px] w-full flex-row items-center justify-center gap-2.5 rounded-[18px] px-4 py-3 active:opacity-75"
+-            style={{ backgroundColor: colors.foreground }}
 -          >
--            <Text className="shrink text-center font-t3-bold text-black" style={{ fontSize: 17 }}>
+-            <Text
+-              className="shrink text-center font-t3-bold"
+-              style={{ fontSize: 17, color: colors.background }}
+-            >
 -              {signIn}
 -            </Text>
--            <SymbolView name="arrow.right" size={17} weight="semibold" tintColor="#000000" />
+-            <SymbolView
+-              name="arrow.right"
+-              size={17}
+-              weight="semibold"
+-              tintColor={colors.background}
+-            />
 -          </Pressable>
 -          <Pressable
 -            accessibilityRole="button"
@@ -8082,7 +8479,7 @@ index d7b0529..0000000
 -          >
 -            <Text
 -              className="text-center underline"
--              style={{ fontSize: 15, color: "#aaa9b2", textDecorationColor: "#626168" }}
+-              style={{ fontSize: 15, color: colors.muted, textDecorationColor: colors.underline }}
 -            >
 -              {pair}
 -            </Text>
@@ -8092,9 +8489,83 @@ index d7b0529..0000000
 -    </View>
 -  );
 -}
+-
+-const SIGN_OUT_FADE_MS = 250;
+-// Bundled images decode in a few frames; the limits keep a failed decode or a stuck navigation
+-// from holding the cover.
+-const SIGN_OUT_PRELOAD_MS = 1_500;
+-const SIGN_OUT_COVER_MS = 4_000;
+-const wait = (ms: number) => new Promise((resolve) => setTimeout(resolve, ms));
+-let uncoverSignOut: (() => void) | null = null;
+-
+-/**
+- * Signing out removes the account's environments in the background. With none left the app has
+- * nothing to show, so it fades to Welcome's background and opens Welcome behind it. Welcome's
+- * route cannot fade itself: a modal cross-dissolve dims both screens over the black window.
+- */
+-export function WelcomeAfterSignOut() {
+-  const { isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
+-  const empty = useAtomValue(environmentCatalog.catalogValueAtom, (catalog) =>
+-    catalog.isReady ? catalog.entries.size === 0 : undefined,
+-  );
+-  const { colorScheme } = useControlTheme();
+-  const colors = palettes[colorScheme];
+-  const accountPresented = useAtomValue(accountSheetPresentedAtom);
+-  const wasSignedIn = useRef(false);
+-  const [cover, setCover] = useState<"hidden" | "fading" | "ready">("hidden");
+-  const covering = cover !== "hidden";
+-
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- Clerk and the catalog change outside React; a sign-out that empties the catalog starts the cover.
+-  useEffect(() => {
+-    if (isSignedIn) wasSignedIn.current = true;
+-    if (isSignedIn !== false || !empty || !wasSignedIn.current) return;
+-    wasSignedIn.current = false;
+-    setCover("fading");
+-  }, [empty, isSignedIn]);
+-
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- keep the cover until Welcome reports its native presentation has finished.
+-  useEffect(() => {
+-    if (!covering) return;
+-    const uncover = () => setCover("hidden");
+-    uncoverSignOut = uncover;
+-    let cancelled = false;
+-    // Welcome's first frame must already hold the decoded artwork, as at launch.
+-    void Promise.all([
+-      Promise.race([preloadWelcomeArt(colorScheme).catch(() => {}), wait(SIGN_OUT_PRELOAD_MS)]),
+-      wait(SIGN_OUT_FADE_MS),
+-    ]).then(() => {
+-      if (!cancelled) setCover("ready");
+-    });
+-    const limit = setTimeout(uncover, SIGN_OUT_COVER_MS);
+-    return () => {
+-      cancelled = true;
+-      clearTimeout(limit);
+-      if (uncoverSignOut === uncover) uncoverSignOut = null;
+-    };
+-  }, [colorScheme, covering]);
+-
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- UIKit cannot present Welcome until the account sheet has finished dismissing.
+-  useEffect(() => {
+-    if (cover !== "ready" || accountPresented) return;
+-    whenRootNavigationReady(() =>
+-      resetRootStack(rootNavigationRef, (state) => {
+-        const home = state.routes.find((route) => route.name === "Home") ?? { name: "Home" };
+-        return { ...state, index: 1, routes: [home, { name: "Welcome" }] };
+-      }),
+-    );
+-  }, [accountPresented, cover]);
+-
+-  if (!covering) return null;
+-  return (
+-    <Animated.View
+-      entering={FadeIn.duration(SIGN_OUT_FADE_MS)}
+-      style={[StyleSheet.absoluteFill, { backgroundColor: colors.background }]}
+-    />
+-  );
+-}
 diff --git a/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx b/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
 new file mode 100644
-index 0000000..b672b82
+index 0000000..07e4ae8
 --- /dev/null
 +++ b/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
 @@ -0,0 +1,44 @@
@@ -8121,30 +8592,30 @@ index 0000000..b672b82
 +  const start = async () => {
 +    if (scanning) return;
 +    if (!native) {
-+      Dialog.alert(gt("Scanning unavailable"), gt("Enter the address and pairing code instead."));
++      Dialog.alert(gt`Scanning unavailable`, gt`Enter the address and pairing code instead.`);
 +      return;
 +    }
 +    setScanning(true);
-+    try {
-+      const data = await native.scanAsync(
-+        gt("Scan the code from t3 pair or desktop Connections settings"),
-+      );
-+      if (data) onScan(data);
-+    } catch (error) {
-+      Dialog.alert(
-+        gt("Scanning unavailable"),
-+        error instanceof Error ? error.message : gt("The QR scanner could not open."),
-+      );
-+    } finally {
-+      setScanning(false);
-+    }
++    // A .then pair rather than try/finally, which the React Compiler cannot lower.
++    await native.scanAsync(gt`Scan the code from t3 pair or desktop Connections settings`).then(
++      (data) => {
++        if (data) onScan(data);
++      },
++      (error: unknown) => {
++        Dialog.alert(
++          gt`Scanning unavailable`,
++          error instanceof Error ? error.message : gt`The QR scanner could not open.`,
++        );
++      },
++    );
++    setScanning(false);
 +  };
 +
 +  return { cameraActive: false, preview: null, start: () => void start() };
 +}
 diff --git a/apps/mobile/src/features/connection/usePairingQrScanner.tsx b/apps/mobile/src/features/connection/usePairingQrScanner.tsx
 new file mode 100644
-index 0000000..6c6353b
+index 0000000..27cb5cf
 --- /dev/null
 +++ b/apps/mobile/src/features/connection/usePairingQrScanner.tsx
 @@ -0,0 +1,60 @@
@@ -8184,11 +8655,11 @@ index 0000000..6c6353b
 +    }
 +    if (permission.canAskAgain) return;
 +    Dialog.alert(
-+      gt("Camera access needed"),
-+      gt("Camera access was denied for this app. Open Settings to enable it."),
++      gt`Camera access needed`,
++      gt`Camera access was denied for this app. Open Settings to enable it.`,
 +      [
-+        { text: gt("Cancel"), style: "cancel" },
-+        { text: gt("Open Settings"), onPress: () => void Linking.openSettings() },
++        { text: gt`Cancel`, style: "cancel" },
++        { text: gt`Open Settings`, onPress: () => void Linking.openSettings() },
 +      ],
 +    );
 +  };
@@ -8546,6 +9017,117 @@ index 1929863..0000000
 -      (record) => `\n--- ${new Date(record.timestamp).toISOString()} ---\n${record.detail}`,
 -    ),
 -  ].join("\n");
+-}
+diff --git a/apps/mobile/src/features/layout/account-presentation.android.tsx b/apps/mobile/src/features/layout/account-presentation.android.tsx
+deleted file mode 100644
+index 2a5c3a5..0000000
+--- a/apps/mobile/src/features/layout/account-presentation.android.tsx
++++ /dev/null
+@@ -1,22 +0,0 @@
+-import { Atom } from "effect/reactivity";
+-import { useNavigation } from "@react-navigation/native";
+-
+-import { rootNavigationRef } from "../../lib/rootNavigation";
+-import { AccountView } from "../cloud/AccountView";
+-import { hasCloudPublicConfig } from "../cloud/publicConfig";
+-
+-/** Opens sign-in, or the account profile when signed in. Android shows it as a route. */
+-export function openAccount() {
+-  rootNavigationRef.navigate("SettingsAuth");
+-}
+-
+-export const accountSheetPresentedAtom = Atom.make(false);
+-
+-export function AccountSheetHost() {
+-  return null;
+-}
+-
+-export function AccountRouteScreen() {
+-  const navigation = useNavigation();
+-  return hasCloudPublicConfig() ? <AccountView onClose={() => navigation.goBack()} /> : null;
+-}
+diff --git a/apps/mobile/src/features/layout/account-presentation.tsx b/apps/mobile/src/features/layout/account-presentation.tsx
+deleted file mode 100644
+index 04542fe..0000000
+--- a/apps/mobile/src/features/layout/account-presentation.tsx
++++ /dev/null
+@@ -1,77 +0,0 @@
+-import { useAtomValue } from "@effect/atom-react";
+-import { useNavigation } from "@react-navigation/native";
+-import { useEffect, useState } from "react";
+-import { View } from "react-native";
+-import { FormSheet } from "react-native-screens";
+-import { useResolveClassNames } from "uniwind";
+-import { Atom } from "effect/reactivity";
+-
+-import { appAtomRegistry } from "../../state/atom-registry";
+-import { AccountView } from "../cloud/AccountView";
+-import { hasCloudPublicConfig } from "../cloud/publicConfig";
+-
+-// iOS shows the account in a sheet of its own: the iPhone Duo's side rail never takes the bars
+-// of Clerk's navigation stack inside a native-stack screen.
+-const accountSheetAtom = Atom.make<"closed" | "open" | "closing">("closed").pipe(Atom.keepAlive);
+-
+-export const accountSheetPresentedAtom = Atom.make((get) => get(accountSheetAtom) !== "closed");
+-
+-/** Opens sign-in, or the account profile when signed in. */
+-export function openAccount() {
+-  appAtomRegistry.set(accountSheetAtom, "open");
+-}
+-
+-function closeAccount() {
+-  appAtomRegistry.set(accountSheetAtom, "closing");
+-}
+-
+-const hostLayersAtom = Atom.make<readonly object[]>([]).pipe(Atom.keepAlive);
+-
+-/**
+- * Mounted at the app root and in each full-screen modal screen. The sheet presents from the
+- * topmost controller in its host's window, and a full-screen modal takes the screens under it
+- * out of the window, so the most recently mounted host presents it.
+- */
+-export function AccountSheetHost() {
+-  const [layer] = useState(() => ({}));
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- registers this host as a presentation layer while it is mounted
+-  useEffect(() => {
+-    appAtomRegistry.update(hostLayersAtom, (layers) => [...layers, layer]);
+-    return () =>
+-      appAtomRegistry.update(hostLayersAtom, (layers) => layers.filter((l) => l !== layer));
+-  }, [layer]);
+-  const ownsSheet = useAtomValue(hostLayersAtom).at(-1) === layer;
+-  const presentation = useAtomValue(accountSheetAtom);
+-  function onDismiss() {
+-    appAtomRegistry.set(accountSheetAtom, "closed");
+-  }
+-  const containerStyle = useResolveClassNames("bg-sheet");
+-  if (!ownsSheet || presentation === "closed" || !hasCloudPublicConfig()) return null;
+-  return (
+-    <FormSheet
+-      isOpen={presentation === "open"}
+-      nativeContainerStyle={containerStyle}
+-      onDismiss={onDismiss}
+-      onNativeDismiss={onDismiss}
+-    >
+-      <View collapsable={false} className="absolute inset-0">
+-        <AccountView onClose={closeAccount} />
+-      </View>
+-    </FormSheet>
+-  );
+-}
+-
+-/**
+- * A `settings/auth` link lands on this route; it leaves and hands off to the sheet. The sheet
+- * opens on unmount, which native-stack delays until the route's dismissal has finished, so it
+- * never presents over the closing route.
+- */
+-export function AccountRouteScreen() {
+-  const navigation = useNavigation();
+-  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- a deep link landed on this route; leave it and open the account sheet once it is gone
+-  useEffect(() => {
+-    navigation.goBack();
+-    return openAccount;
+-  }, [navigation]);
+-  return null;
 -}
 diff --git a/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx b/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx
 deleted file mode 100644
@@ -9007,80 +9589,13 @@ index 6cb99a7..bc8e120 100644
      </SettingsSection>
    );
  }
-diff --git a/apps/mobile/src/features/settings/SettingsAuthRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsAuthRouteScreen.tsx
-deleted file mode 100644
-index 276f51f..0000000
---- a/apps/mobile/src/features/settings/SettingsAuthRouteScreen.tsx
-+++ /dev/null
-@@ -1,61 +0,0 @@
--import { useAuth } from "@clerk/expo";
--import {
--  AuthView,
--  type UserProfileCustomPage,
--  UserProfileView,
--} from "@clerk/expo/native-components";
--import { useNavigation } from "@react-navigation/native";
--import { useEffect, useState } from "react";
--import { View } from "react-native";
--
--import { hasCloudPublicConfig } from "../cloud/publicConfig";
--import { T3ConnectProfilePage } from "../cloud/T3ConnectProfilePage";
--
--const USER_PROFILE_CUSTOM_PAGES = [
--  {
--    path: "t3-connect",
--    label: "T3 Connect",
--    icon: "globe",
--    content: <T3ConnectProfilePage />,
--  },
--] satisfies UserProfileCustomPage[];
--
--// Without cloud config the app has no entry point here and appLinking drops the deep link.
--export function SettingsAuthRouteScreen() {
--  return hasCloudPublicConfig() ? <ConfiguredSettingsAuthRouteScreen /> : null;
--}
--
--function ConfiguredSettingsAuthRouteScreen() {
--  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
--  const navigation = useNavigation();
--  const handleHostBack = () => navigation.goBack();
--  // Once signed in, stay on the profile view so signing out pops back instead of
--  // flashing the sign-in form.
--  const [hasBeenSignedIn, setHasBeenSignedIn] = useState(isSignedIn === true);
--  if (isSignedIn && !hasBeenSignedIn) setHasBeenSignedIn(true);
--
--  // Clerk reports sign-out only through its auth store (the native profile view
--  // and the T3 Connect page can both sign out), so this follows that store.
--  // oxlint-disable-next-line t3code/no-unreasoned-state-sync -- pops the navigator when Clerk's auth store reports a sign-out from the profile view or Connect page
--  useEffect(() => {
--    if (hasBeenSignedIn && isLoaded && isSignedIn === false) {
--      navigation.goBack();
--    }
--  }, [hasBeenSignedIn, isLoaded, isSignedIn, navigation]);
--
--  return (
--    <View collapsable={false} className="flex-1 overflow-hidden bg-sheet">
--      {isLoaded ? (
--        hasBeenSignedIn ? (
--          <UserProfileView
--            customPages={USER_PROFILE_CUSTOM_PAGES}
--            isDismissible={false}
--            onHostBack={handleHostBack}
--          />
--        ) : (
--          <AuthView isDismissible={false} onHostBack={handleHostBack} />
--        )
--      ) : null}
--    </View>
--  );
--}
 diff --git a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-index aad7b80..38bd9c1 100644
+index e4eed1c..38bd9c1 100644
 --- a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-@@ -1,623 +1,20 @@
+@@ -1,661 +1,20 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
--import { msg, useGT, useMessages } from "gt-react-native";
+-import { getMessages, msg, useGT, useMessages } from "gt-react-native";
 -import * as Dialog from "../../components/ui/Dialog";
 -import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
 -import {
@@ -9096,7 +9611,6 @@ index aad7b80..38bd9c1 100644
 -import { useAuth } from "@clerk/expo";
 -import { useAtomSet, useAtomValue } from "@effect/atom-react";
 -import * as Notifications from "expo-notifications";
--import { useNavigation } from "@react-navigation/native";
 -import * as Cause from "effect/Cause";
 -import * as Effect from "effect/Effect";
 -import * as Exit from "effect/Exit";
@@ -9105,7 +9619,6 @@ index aad7b80..38bd9c1 100644
 -import { useRef, useState, useSyncExternalStore } from "react";
 -import { Linking, Platform } from "react-native";
 -import { useSafeAreaInsets } from "react-native-safe-area-context";
--import { m as resolveMessage } from "../../i18n/messages";
 -
  import { AppText as Text } from "../../components/ui/AppText";
 -import {
@@ -9131,6 +9644,7 @@ index aad7b80..38bd9c1 100644
 -  getAgentAwarenessRegistrationStatus,
 -  refreshAgentAwarenessRegistration,
 -  subscribeAgentAwarenessRegistrationStatus,
+-  updateAgentAwarenessRegistrationPreferences,
 -} from "../agent-awareness/remoteRegistration";
 -import { connectionAtomRuntime } from "../../connection/runtime";
 -import {
@@ -9143,12 +9657,14 @@ index aad7b80..38bd9c1 100644
 -import { makePermissionStatusAtom } from "../../lib/permissionStatusAtom";
 -import { runtime } from "../../lib/runtime";
 -import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+-import { useAtomCommand } from "../../state/use-atom-command";
 -import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
 -import { SettingsRow } from "./components/SettingsRow";
 -import { SettingsSection } from "./components/SettingsSection";
 -import { SettingsSwitchRow } from "./components/SettingsSwitchRow";
  import { SettingsScreen } from "./components/SettingsScreen";
 -import { resolveAgentAwarenessPlatformPresentation } from "./SettingsRouteScreen.logic";
+-import { openAccount } from "../layout/account-presentation";
 -
 -const updateLiveActivityPreference = createEnvironmentCommand(connectionAtomRuntime, {
 -  label: "updateLiveActivityPreference",
@@ -9173,6 +9689,7 @@ index aad7b80..38bd9c1 100644
 -  environmentId: EnvironmentId,
 -  enabled: boolean,
 -) {
+-  const resolveMessage = yield* Effect.promise(() => getMessages());
 -  const exit = yield* Effect.exit(
 -    updateLiveActivityPreference.run(appAtomRegistry, { environmentId, input: enabled }),
 -  );
@@ -9190,6 +9707,7 @@ index aad7b80..38bd9c1 100644
 -  environmentId: EnvironmentId,
 -  input: { readonly clerkToken: string; readonly liveActivitiesEnabled: boolean },
 -) {
+-  const resolveMessage = yield* Effect.promise(() => getMessages());
 -  const exit = yield* Effect.exit(
 -    linkLiveActivityEnvironment.run(appAtomRegistry, { environmentId, input }),
 -  );
@@ -9302,7 +9820,6 @@ index aad7b80..38bd9c1 100644
 -      ? gt`Install a newer app build to enable notifications`
 -      : agentAwarenessPlatform.subtitle;
 -  const insets = useSafeAreaInsets();
--  const navigation = useNavigation();
 -  const { getToken, isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
 -  const { savedConnectionsById } = useSavedRemoteConnections();
 -  const notificationStatus = useAtomValue(notificationStatusAtom);
@@ -9329,6 +9846,12 @@ index aad7b80..38bd9c1 100644
 -  const liveActivitiesPreferenceEnabled = AsyncResult.isSuccess(preferencesResult)
 -    ? preferencesResult.value.liveActivitiesEnabled !== false
 -    : true;
+-  const savePreferences = useAtomCommand(saveMobilePreferences);
+-  const [savingOnlyWhenNeeded, setSavingOnlyWhenNeeded] = useState(false);
+-  const preferencesReady = AsyncResult.isSuccess(preferencesResult) && !preferencesResult.waiting;
+-  const notificationsOnlyWhenNeeded =
+-    AsyncResult.isSuccess(preferencesResult) &&
+-    preferencesResult.value.notificationsOnlyWhenNeeded === true;
 -  const canClearLiveActivitiesPreference =
 -    AsyncResult.isSuccess(preferencesResult) &&
 -    preferencesResult.value.liveActivitiesEnabled !== false;
@@ -9352,7 +9875,7 @@ index aad7b80..38bd9c1 100644
 -        Dialog.alert(
 -          gt`Notifications unavailable`,
 -          error instanceof Error
--            ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-            ? (errorDisplayMessage(error, m) ?? error.message)
 -            : gt`Could not request notification permission.`,
 -        );
 -      }
@@ -9391,6 +9914,23 @@ index aad7b80..38bd9c1 100644
 -    );
 -  };
 -
+-  const handleOnlyWhenNeededChange = async (value: boolean) => {
+-    setSavingOnlyWhenNeeded(true);
+-    const saved = await savePreferences({ notificationsOnlyWhenNeeded: value });
+-    if (saved._tag === "Success") {
+-      const registered = await runtime.runPromiseExit(
+-        updateAgentAwarenessRegistrationPreferences({ notificationsOnlyWhenNeeded: value }),
+-      );
+-      if (Exit.isFailure(registered) && !Cause.hasInterruptsOnly(registered.cause)) {
+-        Dialog.alert(
+-          gt`Couldn't update notifications`,
+-          gt`Your choice is saved, but this device could not reach ${{ product: "T3 Connect" }}. It will apply the next time you open the app.`,
+-        );
+-      }
+-    }
+-    setSavingOnlyWhenNeeded(false);
+-  };
+-
 -  const promptSignIn = () => {
 -    Dialog.alert(
 -      gt`Sign in to ${{ product: "T3 Connect" }}`,
@@ -9399,7 +9939,7 @@ index aad7b80..38bd9c1 100644
 -        { text: gt`Cancel`, style: "cancel" },
 -        {
 -          text: gt`Continue`,
--          onPress: () => navigation.navigate("SettingsAuth"),
+-          onPress: openAccount,
 -        },
 -      ],
 -    );
@@ -9422,7 +9962,7 @@ index aad7b80..38bd9c1 100644
 -        Dialog.alert(
 -          gt`Ongoing activity unavailable`,
 -          error instanceof Error
--            ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-            ? (errorDisplayMessage(error, m) ?? error.message)
 -            : gt`Could not enable agent notifications.`,
 -        );
 -        return;
@@ -9450,7 +9990,7 @@ index aad7b80..38bd9c1 100644
 -          ? gt`Ongoing activity unavailable`
 -          : gt`Live Activities unavailable`,
 -        error instanceof Error
--          ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-          ? (errorDisplayMessage(error, m) ?? error.message)
 -          : gt`Could not enable agent activity updates.`,
 -      );
 -      return;
@@ -9488,7 +10028,7 @@ index aad7b80..38bd9c1 100644
 -            ? gt`Ongoing activity unavailable`
 -            : gt`Live Activities unavailable`,
 -          error instanceof Error
--            ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-            ? (errorDisplayMessage(error, m) ?? error.message)
 -            : gt`Could not enable agent activity updates.`,
 -        );
 -      }
@@ -9580,7 +10120,7 @@ index aad7b80..38bd9c1 100644
 -          ? gt`Ongoing activity unavailable`
 -          : gt`Live Activities unavailable`,
 -        error instanceof Error
--          ? (errorDisplayMessage(error, resolveMessage) ?? error.message)
+-          ? (errorDisplayMessage(error, m) ?? error.message)
 -          : gt`Could not turn off agent activity updates.`,
 -      );
 -      return;
@@ -9654,6 +10194,19 @@ index aad7b80..38bd9c1 100644
 -            onValueChange={handleDeviceNotificationsChange}
 -          />
 -          <SettingsSwitchRow
+-            icon="person.badge.clock"
+-            label={gt`Only when a thread needs you`}
+-            subtitle={gt`Approvals, questions and failures. Finished turns stay quiet.`}
+-            disabled={
+-              !agentAwarenessPlatform.supported ||
+-              !agentAwarenessPushAvailable ||
+-              !preferencesReady ||
+-              savingOnlyWhenNeeded
+-            }
+-            value={notificationsOnlyWhenNeeded}
+-            onValueChange={(value) => void handleOnlyWhenNeededChange(value)}
+-          />
+-          <SettingsSwitchRow
 -            disabled={
 -              !agentAwarenessPlatform.supported ||
 -              !agentAwarenessPushAvailable ||
@@ -9713,17 +10266,17 @@ index aad7b80..38bd9c1 100644
    );
 diff --git a/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts b/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
 deleted file mode 100644
-index e870c5a..0000000
+index 2043d2c..0000000
 --- a/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
 +++ /dev/null
 @@ -1,15 +0,0 @@
--import { msg } from "gt-react-native";
+-import { mSource, msg } from "gt-react-native";
 -
--import { m, type MessageResolver } from "../../i18n/messages";
+-import type { MessageResolver } from "../../i18n/messages";
 -
 -export function resolveAgentAwarenessPlatformPresentation(
 -  platform: string,
--  resolve: MessageResolver = m,
+-  resolve: MessageResolver = mSource,
 -): {
 -  readonly supported: boolean;
 -  readonly subtitle: string | undefined;
@@ -9733,19 +10286,18 @@ index e870c5a..0000000
 -    : { supported: false, subtitle: resolve(msg("Unavailable on this platform")) };
 -}
 diff --git a/apps/mobile/src/features/settings/SettingsRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
-index 6850a40..d555050 100644
+index ec62e98..d555050 100644
 --- a/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
-@@ -14,15 +14,13 @@ import {
+@@ -14,7 +14,6 @@ import {
  } from "../layout/workspace/WorkspaceTabsContext";
  import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
  import { EmptyState } from "../../components/ui/EmptyState";
 -import { useAuth, useUser } from "@clerk/expo";
--import { useNavigation, useNavigationState } from "@react-navigation/native";
-+import { useNavigationState } from "@react-navigation/native";
+ import { useNavigationState } from "@react-navigation/native";
  import { use, type ComponentProps } from "react";
  import { Platform, View } from "react-native";
- import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics";
+@@ -22,7 +21,6 @@ import { useNativeColumnLayoutMetrics } from "../../native/native-layout-metrics
  import { deriveProjectGroupLabel } from "@t3tools/client-runtime/state/project-grouping";
  import { useSafeAreaInsets } from "react-native-safe-area-context";
  
@@ -9753,7 +10305,15 @@ index 6850a40..d555050 100644
  import { useAdaptiveWorkspaceLayout } from "../layout/adaptive-workspace-context";
  import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
  import { SettingsRow } from "./components/SettingsRow";
-@@ -67,7 +65,7 @@ function useSettingsListPlacement() {
+@@ -34,7 +32,6 @@ import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
+ import { filterSettingsSections } from "./settings-search";
+ import { usePaneRole } from "../../components/ui/Pane";
+ import { useGT, useMessages } from "gt-react-native";
+-import { openAccount } from "../layout/account-presentation";
+ 
+ export function SettingsRouteScreen() {
+   const list = useSettingsListPlacement();
+@@ -68,7 +65,7 @@ function useSettingsListPlacement() {
  }
  
  function SettingsListContent() {
@@ -9762,13 +10322,12 @@ index 6850a40..d555050 100644
  }
  
  export function SettingsListScreen(props: {
-@@ -110,41 +108,6 @@ interface SettingsListSection {
+@@ -111,40 +108,6 @@ interface SettingsListSection {
    readonly rows: readonly SettingsListRow[];
  }
  
 -function ConfiguredSettingsRouteScreen() {
 -  const gt = useGT();
--  const navigation = useNavigation();
 -  const { isLoaded, isSignedIn } = useAuth({ treatPendingAsSignedOut: false });
 -  const { user } = useUser();
 -  const { savedConnectionsById } = useSavedRemoteConnections();
@@ -9787,7 +10346,7 @@ index 6850a40..d555050 100644
 -          label: gt`T3 Account`,
 -          value: accountLabel,
 -          disabled: !isLoaded,
--          onPress: () => navigation.navigate("SettingsAuth"),
+-          onPress: openAccount,
 -        },
 -        environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
 -        {
@@ -9818,70 +10377,79 @@ index 26cc7cf..9a4f1fc 100644
  ] as const;
 diff --git a/apps/mobile/src/features/threads/ComposerCamera.android.tsx b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
 new file mode 100644
-index 0000000..27f73df
+index 0000000..7caa9dc
 --- /dev/null
 +++ b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
-@@ -0,0 +1,47 @@
+@@ -0,0 +1,56 @@
 +import * as Dialog from "../../components/ui/Dialog";
 +import type { ImagePickerResult } from "expo-image-picker";
 +import { useGT } from "gt-react-native";
 +import { useRef } from "react";
 +import { Linking } from "react-native";
 +
++// Module level: the React Compiler cannot lower the dynamic import inside a hook.
++async function captureWithSystemCamera(
++  gt: ReturnType<typeof useGT>,
++  maxVideoBytes: number,
++): Promise<ImagePickerResult | null> {
++  const picker = await import("expo-image-picker");
++  let permission = await picker.getCameraPermissionsAsync();
++  if (!permission.granted && permission.canAskAgain) {
++    permission = await picker.requestCameraPermissionsAsync();
++  }
++  if (!permission.granted) {
++    if (!permission.canAskAgain) {
++      Dialog.alert(
++        gt`Camera access needed`,
++        gt`Camera access was denied for this app. Open Settings to enable it.`,
++        [
++          { text: gt`Cancel`, style: "cancel" },
++          { text: gt`Open Settings`, onPress: () => void Linking.openSettings() },
++        ],
++      );
++    }
++    return null;
++  }
++  const result = await picker.launchCameraAsync({
++    mediaTypes: maxVideoBytes > 0 ? ["images", "videos"] : ["images"],
++    quality: 0.9,
++  });
++  return result.canceled ? null : result;
++}
++
 +/**
-+ * Android build: expo-camera is not linked here (package.json excludes it, it pulls in ML Kit),
-+ * so "Take Photo" hands off to the system camera app through expo-image-picker instead of the
-+ * in-app CameraView. Same contract as ComposerCamera.tsx: `camera` is the inline UI to render
-+ * (none here) and `takePhoto` resolves the picker result, or null when the user backs out.
++ * Android: expo-camera is not linked (it pulls in ML Kit), so capture hands off to the system
++ * camera app via expo-image-picker. Same contract as ComposerCamera.tsx; videos only when
++ * maxVideoBytes > 0.
 + */
 +export function useComposerCamera() {
 +  const gt = useGT();
 +  const pending = useRef(false);
 +
-+  const takePhoto = async (): Promise<ImagePickerResult | null> => {
-+    if (pending.current) return null;
++  // .finally rather than try/finally, which the React Compiler cannot lower.
++  const captureMedia = (maxVideoBytes: number): Promise<ImagePickerResult | null> => {
++    if (pending.current) return Promise.resolve(null);
 +    pending.current = true;
-+    try {
-+      const picker = await import("expo-image-picker");
-+      let permission = await picker.getCameraPermissionsAsync();
-+      if (!permission.granted && permission.canAskAgain) {
-+        permission = await picker.requestCameraPermissionsAsync();
-+      }
-+      if (!permission.granted) {
-+        if (!permission.canAskAgain) {
-+          Dialog.alert(
-+            gt`Camera access needed`,
-+            gt`Camera access was denied for this app. Open Settings to enable it.`,
-+            [
-+              { text: gt`Cancel`, style: "cancel" },
-+              { text: gt`Open Settings`, onPress: () => void Linking.openSettings() },
-+            ],
-+          );
-+        }
-+        return null;
-+      }
-+      const result = await picker.launchCameraAsync({ mediaTypes: ["images"], quality: 0.9 });
-+      return result.canceled ? null : result;
-+    } finally {
++    return captureWithSystemCamera(gt, maxVideoBytes).finally(() => {
 +      pending.current = false;
-+    }
++    });
 +  };
 +
-+  return { camera: null, takePhoto };
++  return { camera: null, captureMedia };
 +}
 diff --git a/apps/mobile/src/features/threads/ThreadComposer.tsx b/apps/mobile/src/features/threads/ThreadComposer.tsx
-index 13961c6..9c2207c 100644
+index f712341..f81d11a 100644
 --- a/apps/mobile/src/features/threads/ThreadComposer.tsx
 +++ b/apps/mobile/src/features/threads/ThreadComposer.tsx
-@@ -42,7 +42,6 @@ import {
- import Animated, { FadeIn, FadeOut, ReduceMotion } from "react-native-reanimated";
+@@ -60,7 +60,6 @@ import Animated, {
+ } from "react-native-reanimated";
  import { useUniwindTheme } from "../../lib/useUniwindTheme";
  import { themeColorWithAlpha } from "../../lib/mobileTheme";
 -import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
  import { scopedThreadKey } from "../../lib/scopedEntities";
  import {
-   getComposerDraftSnapshot,
-@@ -630,12 +629,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
+   captureComposerDraftInsertion,
+@@ -792,12 +791,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
          },
        });
      }
@@ -9893,7 +10461,103 @@ index 13961c6..9c2207c 100644
 -    });
    };
  
-   const nativeImageSubmit = useSubmitAfterNativeImages({
+   const handleDictationSend = (followUp?: ActiveTurnComposerAction) => {
+diff --git a/apps/mobile/src/features/threads/ThreadQueueControl.tsx b/apps/mobile/src/features/threads/ThreadQueueControl.tsx
+index 65087e7..7b2b59d 100644
+--- a/apps/mobile/src/features/threads/ThreadQueueControl.tsx
++++ b/apps/mobile/src/features/threads/ThreadQueueControl.tsx
+@@ -45,11 +45,10 @@ import { Menu } from "../../components/ui/Menu";
+ import { ScreenContent } from "../../components/ui/ScreenContent";
+ import { scopedThreadKey } from "../../lib/scopedEntities";
+ import { useAssetUrl } from "../../state/assets";
+-import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
+ import { useMissingWorkspace } from "./useThreadWorkspace";
+ import { useQuietThreadShell } from "../../state/entities";
+ import { useEnvironmentQuery } from "../../state/query";
+-import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
++import { serverEnvironment } from "../../state/server";
+ import { useEnvironmentScope } from "../../state/session";
+ import { assetImageSource } from "../../lib/assetImageSource";
+ import { appAtomRegistry } from "../../state/atom-registry";
+@@ -296,13 +295,6 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
+                 }
+                 return;
+               }
+-              armAgentAwarenessLiveActivityForLocalWork({
+-                environmentId: target.environmentId,
+-                threadTitle: threadShell?.title ?? "",
+-                projectTitle:
+-                  appAtomRegistry.get(environmentServerConfigsAtom).get(target.environmentId)
+-                    ?.environment.label ?? "T3 Code",
+-              });
+             }}
+           />
+         </View>
+diff --git a/apps/mobile/src/features/threads/ThreadRouteScreen.tsx b/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
+index 6da71f0..f18b89e 100644
+--- a/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
++++ b/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
+@@ -5,7 +5,6 @@ import { useRememberThreadProject } from "./useRememberThreadProject";
+ import { useOpenPullRequest } from "../../native/useOpenPullRequest";
+ import { makeTurnCommandMetadata } from "../../lib/commandMetadata";
+ import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTurn";
+-import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
+ import { useWorktreeSetup } from "./use-worktree-setup";
+ import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
+ import { AppBar, type AppBarMenu, type AppBarMenuItem } from "../../components/ui/AppBar";
+@@ -1146,11 +1145,6 @@ function ThreadRouteContent(
+       }
+       return;
+     }
+-    armAgentAwarenessLiveActivityForLocalWork({
+-      environmentId: selectedThread.environmentId,
+-      threadTitle: selectedThread.title,
+-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "T3 Code",
+-    });
+   };
+ 
+   const handleOpenTerminal = (nextTerminalId?: string | null) => {
+@@ -1428,11 +1422,6 @@ function ThreadRouteContent(
+     });
+     localResendBusy.current = false;
+     if (launched._tag !== "Success") return;
+-    armAgentAwarenessLiveActivityForLocalWork({
+-      environmentId: selectedThread.environmentId,
+-      threadTitle: selectedThread.title,
+-      projectTitle: selectedEnvironmentConnection?.environmentLabel ?? "T3 Code",
+-    });
+     navigation.dispatch(
+       StackActions.replace("Thread", {
+         environmentId: String(selectedThread.environmentId),
+diff --git a/apps/mobile/src/features/threads/useStartSideChat.ts b/apps/mobile/src/features/threads/useStartSideChat.ts
+index bafd1a5..b48296d 100644
+--- a/apps/mobile/src/features/threads/useStartSideChat.ts
++++ b/apps/mobile/src/features/threads/useStartSideChat.ts
+@@ -25,10 +25,8 @@ import { useMessages, msg, useGT } from "gt-react-native";
+ import * as Dialog from "../../components/ui/Dialog";
+ import { uuidv4 } from "../../lib/uuid";
+ import { appAtomRegistry } from "../../state/atom-registry";
+-import { environmentServerConfigsAtom } from "../../state/server";
+ import { environmentThreadShells, threadEnvironment } from "../../state/threads";
+ import { useAtomCommand } from "../../state/use-atom-command";
+-import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
+ import { waitForThreadShell } from "./threadForkNavigation";
+ import { useOpenLinkedThread } from "./useOpenLinkedThread";
+ 
+@@ -167,13 +165,6 @@ export function useStartSideChat() {
+       discard();
+       return false;
+     }
+-    armAgentAwarenessLiveActivityForLocalWork({
+-      environmentId: source.environmentId,
+-      threadTitle: titleSeed || sideChat.title,
+-      projectTitle:
+-        appAtomRegistry.get(environmentServerConfigsAtom).get(source.environmentId)?.environment
+-          .label ?? "T3 Code",
+-    });
+     openLinkedThread({ environmentId: source.environmentId, threadId: targetThreadId });
+     return true;
+   };
 diff --git a/apps/mobile/src/features/updates/app-updates.test.ts b/apps/mobile/src/features/updates/app-updates.test.ts
 deleted file mode 100644
 index ef8d890..0000000
@@ -10079,15 +10743,15 @@ index ef8d890..0000000
 -});
 diff --git a/apps/mobile/src/features/updates/app-updates.ts b/apps/mobile/src/features/updates/app-updates.ts
 deleted file mode 100644
-index 716385d..0000000
+index c4d2b6a..0000000
 --- a/apps/mobile/src/features/updates/app-updates.ts
 +++ /dev/null
-@@ -1,521 +0,0 @@
+@@ -1,531 +0,0 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import * as Updates from "expo-updates";
 -// Metro namespace imports evaluate unrelated React Native getters, including unavailable native modules.
 -import { AppState } from "react-native";
--import { msg } from "gt-react-native";
+-import { type M, getMessages, msg } from "gt-react-native";
 -
 -import {
 -  type AtomCommandResult,
@@ -10096,8 +10760,6 @@ index 716385d..0000000
 -  settlePromise,
 -  squashAtomCommandFailure,
 -} from "@t3tools/client-runtime/state/runtime";
--
--import { m } from "../../i18n/messages";
 -
 -export type AppUpdateCheckState =
 -  | "idle"
@@ -10312,7 +10974,8 @@ index 716385d..0000000
 -  setState("checking");
 -  const check = await settlePromise(() => client.checkForUpdateAsync());
 -  if (check._tag === "Failure") {
--    reportUpdateFailure(check, m(msg("Could not check for updates.")), options.onFailure);
+-    const m = await getMessages();
+-    reportUpdateFailure(check, m(msg("Could not check for updates.")), options.onFailure, m);
 -    setState("idle");
 -    return;
 -  }
@@ -10325,7 +10988,8 @@ index 716385d..0000000
 -  setState("downloading");
 -  const fetched = await settlePromise(() => client.fetchUpdateAsync());
 -  if (fetched._tag === "Failure") {
--    reportUpdateFailure(fetched, m(msg("Could not download the update.")), options.onFailure);
+-    const m = await getMessages();
+-    reportUpdateFailure(fetched, m(msg("Could not download the update.")), options.onFailure, m);
 -    setState("idle");
 -    return;
 -  }
@@ -10364,13 +11028,14 @@ index 716385d..0000000
 -  options: AppUpdateCheckOptions,
 -  userRequested: boolean,
 -): Promise<AppUpdateInstallOutcome> {
+-  const m = await getMessages();
 -  if (deferral.installInProgress) return "installed";
 -  deferral.installInProgress = true;
 -  const setState = options.onStateChange ?? (() => {});
 -  setState("restarting");
 -  const flushed = await settlePromise(() => environment.flushPendingWrites());
 -  if (flushed._tag === "Failure") {
--    reportUpdateFailure(flushed, m(msg("Could not save pending state.")), undefined);
+-    reportUpdateFailure(flushed, m(msg("Could not save pending state.")), undefined, m);
 -    if (!userRequested) {
 -      deferral.installInProgress = false;
 -      return "flush-failed";
@@ -10382,6 +11047,7 @@ index 716385d..0000000
 -      reloaded,
 -      m(msg("Downloaded, but could not restart the app.")),
 -      options.onFailure,
+-      m,
 -    );
 -    setState("idle");
 -    deferral.installInProgress = false;
@@ -10444,13 +11110,14 @@ index 716385d..0000000
 -  environment: AppUpdateEnvironment,
 -  deferral: AppUpdateDeferral,
 -): Promise<void> {
+-  const m = await getMessages();
 -  if (!deferral.pendingInstall || deferral.installInProgress) return;
 -  deferral.installInProgress = true;
 -  const flushed = await settlePromise(() => environment.flushPendingWrites());
 -  const safe = await settlePromise(() => environment.isSafeToRestartInBackground());
 -  if (flushed._tag === "Failure" || safe._tag !== "Success" || !safe.value) {
 -    if (flushed._tag === "Failure") {
--      reportUpdateFailure(flushed, m(msg("Could not save pending state.")), undefined);
+-      reportUpdateFailure(flushed, m(msg("Could not save pending state.")), undefined, m);
 -    }
 -    deferral.installInProgress = false;
 -    // Wait for a fresh background transition after failure to avoid same-session retry loops.
@@ -10459,13 +11126,19 @@ index 716385d..0000000
 -  }
 -  const reloaded = await settlePromise(() => client.reloadAsync());
 -  if (reloaded._tag === "Failure") {
--    reportUpdateFailure(reloaded, m(msg("Downloaded, but could not restart the app.")), undefined);
+-    reportUpdateFailure(
+-      reloaded,
+-      m(msg("Downloaded, but could not restart the app.")),
+-      undefined,
+-      m,
+-    );
 -    deferral.installInProgress = false;
 -    deferral.pendingInstall = false;
 -  }
 -}
 -
 -async function defaultConfirmInstallNow(): Promise<boolean> {
+-  const m = await getMessages();
 -  const Dialog = await import("../../components/ui/Dialog");
 -  return new Promise<boolean>((resolve) => {
 -    Dialog.alert(
@@ -10548,6 +11221,7 @@ index 716385d..0000000
 -  result: AtomCommandResult<unknown, unknown>,
 -  fallback: string,
 -  onFailure: AppUpdateCheckOptions["onFailure"],
+-  m: M,
 -): void {
 -  if (result._tag !== "Failure" || isAtomCommandInterrupted(result)) return;
 -  const error = squashAtomCommandFailure(result);
@@ -10605,10 +11279,10 @@ index 716385d..0000000
 -  return () => subscription.remove();
 -}
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index 02d3bf9..4a5232a 100644
+index a3752fa..5ee5d94 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -11107,8 +11107,6 @@
+@@ -11289,8 +11289,6 @@
    },
    "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
    "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
@@ -10617,7 +11291,7 @@ index 02d3bf9..4a5232a 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11163,7 +11161,6 @@
+@@ -11345,7 +11343,6 @@
    ],
    "7faad0b047fe4aa9": "QR-Code scannen",
    "5aecefdf7630f733": "Zum Scannen tippen",
@@ -10625,7 +11299,7 @@ index 02d3bf9..4a5232a 100644
    "5883004554464d02": "Umgebungen schließen",
    "83a931e05f64c696": ["Mehrere Rechner mit ", ["environment"], " verknüpfen…"],
    "613383a88d730855": "Mehrere Umgebungen verknüpfen",
-@@ -11273,9 +11270,6 @@
+@@ -11455,9 +11452,6 @@
      ["product"],
      " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
    ],
@@ -10636,10 +11310,10 @@ index 02d3bf9..4a5232a 100644
    "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
    "6303d25312581389": "Diff erneut laden",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index cac2484..1e79922 100644
+index 2b4aad8..3a2fd4b 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -10888,8 +10888,6 @@
+@@ -11057,8 +11057,6 @@
    },
    "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
    "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
@@ -10648,7 +11322,7 @@ index cac2484..1e79922 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10939,7 +10937,6 @@
+@@ -11108,7 +11106,6 @@
    ],
    "7faad0b047fe4aa9": "Scan QR code",
    "5aecefdf7630f733": "Tap to scan",
@@ -10656,7 +11330,7 @@ index cac2484..1e79922 100644
    "5883004554464d02": "Close environments",
    "83a931e05f64c696": ["Link several machines to ", ["environment"], "…"],
    "613383a88d730855": "Link several environments",
-@@ -11050,9 +11047,6 @@
+@@ -11219,9 +11216,6 @@
      ["product"],
      ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
    ],
@@ -10667,10 +11341,10 @@ index cac2484..1e79922 100644
    "9f5803fbf9c4c9f2": "Try loading the diff view again.",
    "6303d25312581389": "Retry diff",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index 935a26c..14313f2 100644
+index 914a175..941dba3 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -11080,8 +11080,6 @@
+@@ -11259,8 +11259,6 @@
    },
    "bb42e5259b4a0da4": "Ayuda al equipo de T3 Code a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
@@ -10679,7 +11353,7 @@ index 935a26c..14313f2 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11136,7 +11134,6 @@
+@@ -11315,7 +11313,6 @@
    ],
    "7faad0b047fe4aa9": "Escanear código QR",
    "5aecefdf7630f733": "Toca para escanear",
@@ -10687,7 +11361,7 @@ index 935a26c..14313f2 100644
    "5883004554464d02": "Cerrar entornos",
    "83a931e05f64c696": ["Vincular varias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular varios entornos",
-@@ -11247,9 +11244,6 @@
+@@ -11426,9 +11423,6 @@
      ["product"],
      ", envía al equipo de T3 Code cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
    ],
@@ -10698,10 +11372,10 @@ index 935a26c..14313f2 100644
    "9f5803fbf9c4c9f2": "Prueba a cargar de nuevo la vista del diff.",
    "6303d25312581389": "Reintentar diff",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index 0c82546..86e247a 100644
+index c189d43..1b41e14 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -11131,8 +11131,6 @@
+@@ -11310,8 +11310,6 @@
    },
    "bb42e5259b4a0da4": "Aide l’équipe T3 Code à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant de cette session de l’app et la version de l’app, jamais vos fils, prompts ni votre code. Modifiable dans Réglages > À propos de T3 Code > Diagnostic.",
    "303f9e0e53a6ce33": ["Actions pour ", ["environment"]],
@@ -10710,7 +11384,7 @@ index 0c82546..86e247a 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11187,7 +11185,6 @@
+@@ -11366,7 +11364,6 @@
    ],
    "7faad0b047fe4aa9": "Scanner un code QR",
    "5aecefdf7630f733": "Touchez pour scanner",
@@ -10718,7 +11392,7 @@ index 0c82546..86e247a 100644
    "5883004554464d02": "Fermer les environnements",
    "83a931e05f64c696": ["Associer plusieurs machines à ", ["environment"], "…"],
    "613383a88d730855": "Associer plusieurs environnements",
-@@ -11297,9 +11294,6 @@
+@@ -11476,9 +11473,6 @@
      ["product"],
      ", elle envoie à l’équipe T3 Code la durée de chaque étape, le type d’erreur, un identifiant de cette session de l’app et la version de l’app. Les traces n’incluent jamais vos fils, prompts ni votre code."
    ],
@@ -10729,10 +11403,10 @@ index 0c82546..86e247a 100644
    "9f5803fbf9c4c9f2": "Essayez de recharger la vue du diff.",
    "6303d25312581389": "Recharger le diff",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 932c57e..35e782f 100644
+index 1cbc3e2..e77ec99 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -10507,8 +10507,6 @@
+@@ -10687,8 +10687,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code チームが接続の問題を修正するのに役立ちます。トレースには所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンが含まれ、スレッド、プロンプト、コードは含まれません。設定 > T3 Code について > 診断 で変更できます。",
    "303f9e0e53a6ce33": [["environment"], " の操作"],
@@ -10741,7 +11415,7 @@ index 932c57e..35e782f 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10557,7 +10555,6 @@
+@@ -10737,7 +10735,6 @@
    ],
    "7faad0b047fe4aa9": "QR コードをスキャン",
    "5aecefdf7630f733": "タップしてスキャン",
@@ -10749,7 +11423,7 @@ index 932c57e..35e782f 100644
    "5883004554464d02": "環境を閉じる",
    "83a931e05f64c696": ["複数のマシンを ", ["environment"], " にリンク…"],
    "613383a88d730855": "複数の環境をリンク",
-@@ -10663,9 +10660,6 @@
+@@ -10843,9 +10840,6 @@
      ["product"],
      " 経由でコンピューターに接続すると、各ステップの所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンを T3 Code チームに送信します。トレースにスレッド、プロンプト、コードは含まれません。"
    ],
@@ -10760,10 +11434,10 @@ index 932c57e..35e782f 100644
    "9f5803fbf9c4c9f2": "差分ビューをもう一度読み込んでください。",
    "6303d25312581389": "差分を再試行",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index 061b88b..cf11778 100644
+index 9aa9c0e..86748c4 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -10407,8 +10407,6 @@
+@@ -10583,8 +10583,6 @@
    },
    "bb42e5259b4a0da4": "T3 Code 팀이 연결 문제를 해결하는 데 도움이 됩니다. 트레이스에는 소요 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전이 포함되며 스레드, 프롬프트, 코드는 포함되지 않습니다. 설정 > T3 Code 정보 > 진단에서 변경할 수 있습니다.",
    "303f9e0e53a6ce33": [["environment"], " 작업"],
@@ -10772,7 +11446,7 @@ index 061b88b..cf11778 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10457,7 +10455,6 @@
+@@ -10633,7 +10631,6 @@
    ],
    "7faad0b047fe4aa9": "QR 코드 스캔",
    "5aecefdf7630f733": "탭하여 스캔",
@@ -10780,7 +11454,7 @@ index 061b88b..cf11778 100644
    "5883004554464d02": "환경 닫기",
    "83a931e05f64c696": ["여러 머신을 ", ["environment"], "에 연결…"],
    "613383a88d730855": "여러 환경 연결",
-@@ -10564,9 +10561,6 @@
+@@ -10740,9 +10737,6 @@
      ["product"],
      "를 통해 컴퓨터에 연결하면 각 단계에 걸린 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전을 T3 Code 팀에 보냅니다. 트레이스에는 스레드, 프롬프트, 코드가 포함되지 않습니다."
    ],
@@ -10791,10 +11465,10 @@ index 061b88b..cf11778 100644
    "9f5803fbf9c4c9f2": "변경 사항 보기를 다시 불러와 보세요.",
    "6303d25312581389": "변경 사항 다시 시도",
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 91b9615..90098b2 100644
+index 21fa9e6..3afba35 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -11068,8 +11068,6 @@
+@@ -11247,8 +11247,6 @@
    },
    "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
@@ -10803,7 +11477,7 @@ index 91b9615..90098b2 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11124,7 +11122,6 @@
+@@ -11303,7 +11301,6 @@
    ],
    "7faad0b047fe4aa9": "Escanear QR code",
    "5aecefdf7630f733": "Toque para escanear",
@@ -10811,7 +11485,7 @@ index 91b9615..90098b2 100644
    "5883004554464d02": "Fechar ambientes",
    "83a931e05f64c696": ["Vincular várias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular vários ambientes",
-@@ -11234,9 +11231,6 @@
+@@ -11413,9 +11410,6 @@
      ["product"],
      ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
    ],
@@ -10822,10 +11496,10 @@ index 91b9615..90098b2 100644
    "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
    "6303d25312581389": "Tentar o diff novamente",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index dad81ab..0e5cf0f 100644
+index 9223497..78e3e68 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -11869,8 +11869,6 @@
+@@ -12051,8 +12051,6 @@
    },
    "bb42e5259b4a0da4": "Помогает команде T3 Code устранять проблемы с подключением. Трассировки содержат время, типы ошибок, ID этого сеанса приложения и версию приложения, но никогда ваши треды, промпты или код. Это можно изменить в разделе Настройки > О T3 Code > Диагностика.",
    "303f9e0e53a6ce33": ["Действия для ", ["environment"]],
@@ -10834,7 +11508,7 @@ index dad81ab..0e5cf0f 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11935,7 +11933,6 @@
+@@ -12117,7 +12115,6 @@
    ],
    "7faad0b047fe4aa9": "Сканировать QR-код",
    "5aecefdf7630f733": "Нажмите, чтобы сканировать",
@@ -10842,7 +11516,7 @@ index dad81ab..0e5cf0f 100644
    "5883004554464d02": "Закрыть окружения",
    "83a931e05f64c696": ["Привязать несколько машин к ", ["environment"], "…"],
    "613383a88d730855": "Привязать несколько окружений",
-@@ -12052,9 +12049,6 @@
+@@ -12234,9 +12231,6 @@
      ["product"],
      ", оно отправляет команде T3 Code длительность каждого шага, тип ошибки, ID этого сеанса приложения и версию приложения. Трассировки никогда не содержат ваши треды, промпты или код."
    ],
@@ -10853,10 +11527,10 @@ index dad81ab..0e5cf0f 100644
    "9f5803fbf9c4c9f2": "Попробуйте загрузить дифф снова.",
    "6303d25312581389": "Повторить дифф",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index 988e1d8..6cbbc66 100644
+index d28869f..0f47ac5 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -10990,8 +10990,6 @@
+@@ -11168,8 +11168,6 @@
    },
    "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
    "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
@@ -10865,7 +11539,7 @@ index 988e1d8..6cbbc66 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -11042,7 +11040,6 @@
+@@ -11220,7 +11218,6 @@
    ],
    "7faad0b047fe4aa9": "Skanna QR-kod",
    "5aecefdf7630f733": "Tryck för att skanna",
@@ -10873,7 +11547,7 @@ index 988e1d8..6cbbc66 100644
    "5883004554464d02": "Stäng miljöer",
    "83a931e05f64c696": ["Länka flera datorer till ", ["environment"], "…"],
    "613383a88d730855": "Länka flera miljöer",
-@@ -11153,9 +11150,6 @@
+@@ -11331,9 +11328,6 @@
      ["product"],
      " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
    ],
@@ -10884,10 +11558,10 @@ index 988e1d8..6cbbc66 100644
    "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
    "6303d25312581389": "Försök med diffen igen",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 23fb175..e1edefb 100644
+index 2a1eb46..3ab00a2 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -10127,8 +10127,6 @@
+@@ -10287,8 +10287,6 @@
    },
    "bb42e5259b4a0da4": "帮助 T3 Code 团队修复连接问题。追踪数据包含耗时、错误类型、此应用会话的 ID 和应用版本，绝不包含你的线程、提示词或代码。可在 设置 > 关于 T3 Code > 诊断 中更改。",
    "303f9e0e53a6ce33": [["environment"], " 的操作"],
@@ -10896,7 +11570,7 @@ index 23fb175..e1edefb 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -10174,7 +10172,6 @@
+@@ -10334,7 +10332,6 @@
    ],
    "7faad0b047fe4aa9": "扫描二维码",
    "5aecefdf7630f733": "轻点以扫描",
@@ -10904,7 +11578,7 @@ index 23fb175..e1edefb 100644
    "5883004554464d02": "关闭环境",
    "83a931e05f64c696": ["将多台机器关联到 ", ["environment"], "…"],
    "613383a88d730855": "关联多个环境",
-@@ -10280,9 +10277,6 @@
+@@ -10440,9 +10437,6 @@
      ["product"],
      " 连接到电脑时，会向 T3 Code 团队发送每一步的耗时、错误类型、此应用会话的 ID 和应用版本。追踪数据绝不包含你的线程、提示词或代码。"
    ],
@@ -11076,16 +11750,16 @@ index 6c97008..0000000
 -});
 diff --git a/apps/mobile/src/native/voiceTranscription.android.ts b/apps/mobile/src/native/voiceTranscription.android.ts
 deleted file mode 100644
-index f758315..0000000
+index 5d05b2b..0000000
 --- a/apps/mobile/src/native/voiceTranscription.android.ts
 +++ /dev/null
-@@ -1,115 +0,0 @@
+@@ -1,114 +0,0 @@
 -import { requireOptionalNativeModule } from "expo";
 -import type { RecorderState, RecordingStatus } from "expo-audio";
 -import { msg, type Msg } from "gt-react-native";
+-import { translatableMessage } from "@t3tools/client-runtime/errors";
 -import { Platform } from "react-native";
 -import type { NativeVoiceRecorder } from "../features/voice-input/lazyVoiceRecorder";
--import { m } from "../i18n/messages";
 -
 -import {
 -  VoiceTranscriptionError,
@@ -11181,13 +11855,12 @@ index f758315..0000000
 -      typeof error === "object" && error !== null && "code" in error ? error.code : undefined;
 -    throw new VoiceTranscriptionError({
 -      code: code === "unavailable" || code === "unsupported-locale" ? code : fallbackCode,
--      message:
--        m(typeof code === "string" ? nativeErrorMessages[code] : undefined) ??
--        (fallbackCode === "preparation-failed"
--          ? m(
--              msg`Voice transcription could not prepare this language. Check ${{ service: "Google speech services" }} and try again.`,
--            )
--          : m(msg("Voice transcription failed."))),
+-      ...translatableMessage(
+-        (typeof code === "string" ? nativeErrorMessages[code] : undefined) ??
+-          (fallbackCode === "preparation-failed"
+-            ? msg`Voice transcription could not prepare this language. Check ${{ service: "Google speech services" }} and try again.`
+-            : msg("Voice transcription failed.")),
+-      ),
 -      cause: error,
 -    });
 -  } finally {
@@ -11196,40 +11869,33 @@ index f758315..0000000
 -  }
 -}
 diff --git a/apps/mobile/src/state/use-remote-environment-registry.ts b/apps/mobile/src/state/use-remote-environment-registry.ts
-index 5a55087..1f90f34 100644
+index f6eb683..974c5c6 100644
 --- a/apps/mobile/src/state/use-remote-environment-registry.ts
 +++ b/apps/mobile/src/state/use-remote-environment-registry.ts
-@@ -1,7 +1,6 @@
- import * as Dialog from "../components/ui/Dialog";
- import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
- import { useAtomValue } from "@effect/atom-react";
--import { useNavigation } from "@react-navigation/native";
- import { Discovery } from "@t3tools/client-runtime/relay";
- import type { EnvironmentId } from "@t3tools/contracts";
- import * as Cause from "effect/Cause";
-@@ -9,7 +8,6 @@ import { msg, type Msg } from "gt-react-native";
+@@ -8,8 +8,6 @@ import { getMessages, useMessages, msg, type Msg, type M } from "gt-react-native
  import { AsyncResult, Atom } from "effect/reactivity";
  import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
  
 -import { hasCloudPublicConfig } from "../features/cloud/publicConfig";
- import { m } from "../i18n/messages";
+-
  import { useConnectionController } from "../features/connection/useConnectionController";
  import { useRetryEnvironment } from "../features/connection/useRetryEnvironment";
-@@ -168,7 +166,6 @@ export function useRemoteConnectionStatus() {
+ import { environmentPresentations } from "./presentation";
+@@ -26,7 +24,6 @@ import {
+ import { serverEnvironment } from "./server";
+ import { relayEnvironmentDiscovery } from "./relay";
+ import { connectPairingUrl as connectPairingUrlCommand } from "../connection/onboarding";
+-import { openAccount as openAccountSheet } from "../features/layout/account-presentation";
  
- export function useRemoteConnections() {
-   const controller = useConnectionController();
--  const navigation = useNavigation();
-   const connectionPairingUrl = useAtomValue(connectionPairingUrlAtom);
-   const { connectedEnvironments, connectionError, connectionState } = useRemoteConnectionStatus();
- 
-@@ -208,19 +205,13 @@ export function useRemoteConnections() {
+ const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration, string | Msg> = {
+   registered: msg`It stays on your ${{ connect: "T3 Connect" }} account and keeps its host space. Deregister it under ${{ account: "T3 Account" }} → ${{ connect: "T3 Connect" }} to free it.`,
+@@ -212,19 +209,13 @@ export function useRemoteConnections() {
          appAtomRegistry.get(relayEnvironmentDiscovery.stateValueAtom),
          environmentId,
        );
 -      const openAccount = {
 -        text: m(msg`Open ${{ account: "T3 Account" }}`),
--        onPress: () => navigation.navigate("SettingsAuth"),
+-        onPress: openAccountSheet,
 -      };
        const cancel = { text: m(msg("Cancel")), style: "cancel" } as const;
        Dialog.alert(
@@ -11244,18 +11910,18 @@ index 5a55087..1f90f34 100644
        );
        return;
      }
-diff --git a/patches/@clerk__expo-native-components@1.0.0.patch b/patches/@clerk__expo-native-components@1.0.0.patch
+diff --git a/patches/@clerk__expo-native-components@1.1.3.patch b/patches/@clerk__expo-native-components@1.1.3.patch
 deleted file mode 100644
-index d40b77e..0000000
---- a/patches/@clerk__expo-native-components@1.0.0.patch
+index ce26372..0000000
+--- a/patches/@clerk__expo-native-components@1.1.3.patch
 +++ /dev/null
-@@ -1,132 +0,0 @@
+@@ -1,129 +0,0 @@
 -diff --git a/ios/ClerkAuthNativeView.swift b/ios/ClerkAuthNativeView.swift
--index 5f8d2ba..b170304 100644
+-index 1c1941b..496579b 100644
 ---- a/ios/ClerkAuthNativeView.swift
 -+++ b/ios/ClerkAuthNativeView.swift
--@@ -111,7 +111,12 @@ public class ClerkAuthNativeView: ClerkNativeViewHost {
--
+-@@ -116,7 +116,12 @@ public class ClerkAuthNativeView: ClerkNativeViewHost {
+- 
 -   override func makeHostedController() -> UIViewController? {
 -     let hostBackAction: (() -> Void)? = currentHostBackButton
 --      ? { [weak self] in self?.onHostBack([:]) }
@@ -11266,30 +11932,13 @@ index d40b77e..0000000
 -+          }
 -+      }
 -       : nil
--
+- 
 -     return ClerkNativeBridge.shared.makeAuthViewController(
--diff --git a/ios/ClerkUserProfileNativeView.swift b/ios/ClerkUserProfileNativeView.swift
--index f2ca604..46f406d 100644
----- a/ios/ClerkUserProfileNativeView.swift
--+++ b/ios/ClerkUserProfileNativeView.swift
--@@ -47,7 +47,12 @@ public class ClerkUserProfileNativeView: ClerkUserProfileCustomPageHost {
--
--   override func makeHostedController() -> UIViewController? {
--     let hostBackAction: (() -> Void)? = currentHostBackButton
---      ? { [weak self] in self?.onHostBack([:]) }
--+      ? { [weak self] in
--+          guard let self else { return }
--+          if !self.popEnclosingNavigationRoute() {
--+            self.onHostBack([:])
--+          }
--+      }
--       : nil
--
--     return ClerkNativeBridge.shared.makeUserProfileViewController(
 -diff --git a/ios/ClerkNativeViewHost.swift b/ios/ClerkNativeViewHost.swift
+-index 4e6540a..7429f0c 100644
 ---- a/ios/ClerkNativeViewHost.swift
 -+++ b/ios/ClerkNativeViewHost.swift
--@@ -5,6 +5,7 @@
+-@@ -5,6 +5,7 @@ public class ClerkNativeViewHost: ExpoView {
 -   private lazy var hostingCoordinator = ClerkNativeHostingCoordinator(containerView: self)
 -   private var hasInitialized: Bool = false
 -   private var configuredObserver: NSObjectProtocol?
@@ -11297,7 +11946,7 @@ index d40b77e..0000000
 - 
 -   public required init(appContext: AppContext? = nil) {
 -     super.init(appContext: appContext)
--@@ -23,6 +24,7 @@
+-@@ -23,6 +24,7 @@ public class ClerkNativeViewHost: ExpoView {
 -     super.didMoveToWindow()
 - 
 -     guard window != nil else {
@@ -11305,7 +11954,7 @@ index d40b77e..0000000
 -       if hasInitialized {
 -         hostedViewDidDetachFromWindow()
 -       }
--@@ -58,6 +60,39 @@
+-@@ -58,6 +60,39 @@ public class ClerkNativeViewHost: ExpoView {
 - 
 -   func hostedViewDidDetachFromWindow() {}
 - 
@@ -11345,7 +11994,7 @@ index d40b77e..0000000
 -   private func addConfiguredObserver() {
 -     guard configuredObserver == nil else { return }
 - 
--@@ -162,7 +197,7 @@
+-@@ -162,7 +197,7 @@ private final class ClerkNativeHostingCoordinator {
 -     controller.view.frame = containerView.bounds
 -     controller.view.autoresizingMask = [.flexibleWidth, .flexibleHeight]
 - 
@@ -11354,11 +12003,12 @@ index d40b77e..0000000
 -       parentVC.addChild(controller)
 -       containerView.addSubview(controller.view)
 -       controller.didMove(toParent: parentVC)
--@@ -190,15 +225,15 @@
+-@@ -190,15 +225,15 @@ private final class ClerkNativeHostingCoordinator {
 -     guard let containerView else { return }
 -     hostingController?.view.frame = containerView.bounds
 -   }
---
+-+}
+- 
 --  private func findViewController(from view: UIView) -> UIViewController? {
 --    var responder: UIResponder? = view
 --    while let nextResponder = responder?.next {
@@ -11366,43 +12016,56 @@ index d40b77e..0000000
 --        return vc
 --      }
 --      responder = nextResponder
---    }
---    return nil
---  }
---}
--+}
--+
 -+private func enclosingViewController(of view: UIView) -> UIViewController? {
 -+  var responder: UIResponder? = view
 -+  while let nextResponder = responder?.next {
 -+    if let viewController = nextResponder as? UIViewController {
 -+      return viewController
--+    }
+-     }
+--    return nil
 -+    responder = nextResponder
--+  }
+-   }
 -+  return nil
--+}
+- }
+-diff --git a/ios/ClerkUserProfileNativeView.swift b/ios/ClerkUserProfileNativeView.swift
+-index f2ca604..46f406d 100644
+---- a/ios/ClerkUserProfileNativeView.swift
+-+++ b/ios/ClerkUserProfileNativeView.swift
+-@@ -47,7 +47,12 @@ public class ClerkUserProfileNativeView: ClerkUserProfileCustomPageHost {
+- 
+-   override func makeHostedController() -> UIViewController? {
+-     let hostBackAction: (() -> Void)? = currentHostBackButton
+--      ? { [weak self] in self?.onHostBack([:]) }
+-+      ? { [weak self] in
+-+          guard let self else { return }
+-+          if !self.popEnclosingNavigationRoute() {
+-+            self.onHostBack([:])
+-+          }
+-+      }
+-       : nil
+- 
+-     return ClerkNativeBridge.shared.makeUserProfileViewController(
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index d503b1a..074a35a 100644
+index dd2b754..ec20cab 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
-@@ -41,7 +41,6 @@ catalog:
-   "@clerk/clerk-js": 6.50.1
-   "@clerk/electron": 0.1.25
+@@ -42,7 +42,6 @@ catalog:
+   "@clerk/clerk-js": 6.50.4
+   "@clerk/electron": 0.1.28
    "@clerk/electron-passkeys": 0.0.3
--  "@clerk/expo": 4.18.1
-   "@clerk/react": 6.20.1
-   "@clerk/shared": 4.53.0
-   # Must match the version alchemy depends on: the relay overrides its
-@@ -125,7 +124,6 @@ overrides:
-   alchemy: "catalog:"
+-  "@clerk/expo": 4.18.8
+   "@clerk/react": 6.22.1
+   "@clerk/shared": 4.53.3
+   "@cloudflare/workers-types": 5.20261129.1
+@@ -135,7 +134,6 @@ overrides:
    expo-audio: 58.0.12
+   expo-camera: 58.0.14
    expo-network: 58.0.5
--  "@clerk/expo-native-components": 1.0.0
+-  "@clerk/expo-native-components": 1.1.3
    "@cursor/sdk": 1.5.5
    expo-sharing: 58.0.23
    expo-widgets: 58.0.29
-@@ -177,7 +175,6 @@ overrides:
+@@ -191,7 +189,6 @@ overrides:
    "@clerk/clerk-js>@wallet-standard/core": "-"
    "@clerk/electron": "catalog:"
    "@clerk/electron-passkeys": "catalog:"
@@ -11410,23 +12073,23 @@ index d503b1a..074a35a 100644
    "@clerk/react": "catalog:"
    "@clerk/shared": "catalog:"
    "@effect/atom-react": "catalog:"
-@@ -256,7 +253,6 @@ patchedDependencies:
-   expo-audio@58.0.12: patches/expo-audio@58.0.12.patch
+@@ -273,7 +270,6 @@ patchedDependencies:
+   expo-camera@58.0.14: patches/expo-camera@58.0.14.patch
    expo-video@58.0.14: patches/expo-video@58.0.14.patch
    expo-network@58.0.5: patches/expo-network@58.0.5.patch
--  "@clerk/expo-native-components@1.0.0": patches/@clerk__expo-native-components@1.0.0.patch
-   "@alchemy.run/test@2.0.0-beta.85": patches/@alchemy.run__test@2.0.0-beta.85.patch
+-  "@clerk/expo-native-components@1.1.3": patches/@clerk__expo-native-components@1.1.3.patch
+   "@alchemy.run/test@2.0.0-beta.88": patches/@alchemy.run__test@2.0.0-beta.88.patch
    "@effect/vitest@4.2.0": patches/@effect__vitest@4.2.0.patch
    expo-sharing@58.0.23: patches/expo-sharing@58.0.23.patch
-@@ -405,8 +401,6 @@ minimumReleaseAgeExclude:
-   - "@clerk/backend@3.36.0"
-   - "@clerk/clerk-js@6.50.1"
-   - "@clerk/electron@0.1.25"
--  - "@clerk/expo-native-components@1.0.0"
--  - "@clerk/expo@4.18.1"
-   - "@clerk/react@6.20.1"
-   - "@clerk/shared@4.53.0"
-   - "@generaltranslation/api@0.7.0-samsara.4"
+@@ -426,8 +422,6 @@ minimumReleaseAgeExclude:
+   - "@clerk/backend@3.39.0"
+   - "@clerk/clerk-js@6.50.4"
+   - "@clerk/electron@0.1.28"
+-  - "@clerk/expo-native-components@1.1.3"
+-  - "@clerk/expo@4.18.8"
+   - "@clerk/react@6.22.1"
+   - "@clerk/shared@4.53.3"
+   - "@generaltranslation/api@12.0.0-samsara.21"
 -- 
 2.56.1
 

@@ -1,6 +1,6 @@
-From a32316b5ca4e2fc98e8fd0b48f42f0882207fac5 Mon Sep 17 00:00:00 2001
+From eb8d55ad7ef93cd69b9d99f87d239a6b8be3c0f5 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Thu, 17 Dec 2026 09:01:12 +0100
+Date: Fri, 25 Dec 2026 09:00:45 +0100
 Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
 
 ---
@@ -14,10 +14,10 @@ Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
  7 files changed, 116 insertions(+), 22 deletions(-)
 
 diff --git a/apps/desktop/src/backend/DesktopServerExposure.test.ts b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-index 81bc45e..dd2b99a 100644
+index 281117d..baee90c 100644
 --- a/apps/desktop/src/backend/DesktopServerExposure.test.ts
 +++ b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-@@ -418,6 +418,7 @@ describe("DesktopServerExposure", () => {
+@@ -436,6 +436,7 @@ describe("DesktopServerExposure", () => {
                  "http://127.0.0.1:4173/",
                  "http://192.168.1.20:4173/",
                  `http://${address}:4173/`,
@@ -123,7 +123,7 @@ index ec498bd..e417c00 100644
    },
  );
 diff --git a/apps/mobile/src/features/connection/pairing.test.ts b/apps/mobile/src/features/connection/pairing.test.ts
-index 822d768..85c85d3 100644
+index 76da56c..f271a00 100644
 --- a/apps/mobile/src/features/connection/pairing.test.ts
 +++ b/apps/mobile/src/features/connection/pairing.test.ts
 @@ -16,6 +16,15 @@ describe("buildPairingUrl", () => {
@@ -143,7 +143,7 @@ index 822d768..85c85d3 100644
      const pairingUrl = buildPairingUrl(
        "https://remote.example.com/?host=https%3A%2F%2Fother.example.com",
 diff --git a/apps/mobile/src/features/connection/pairing.ts b/apps/mobile/src/features/connection/pairing.ts
-index 2d9b129..3916340 100644
+index 9a86d12..ad12da0 100644
 --- a/apps/mobile/src/features/connection/pairing.ts
 +++ b/apps/mobile/src/features/connection/pairing.ts
 @@ -1,4 +1,4 @@
@@ -152,9 +152,9 @@ index 2d9b129..3916340 100644
  import * as Schema from "effect/Schema";
  import { msg } from "gt-react-native";
  
-@@ -6,21 +6,6 @@ import { m } from "../../i18n/messages";
- 
- const MOBILE_PAIRING_URL_PARAM = "pairingUrl";
+@@ -13,21 +13,6 @@ const MOBILE_PAIRING_DEEP_LINK_PROTOCOLS = new Set([
+   "t3nitro-dev:",
+ ]);
  
 -function isIpLiteral(host: string): boolean {
 -  try {
@@ -174,7 +174,7 @@ index 2d9b129..3916340 100644
  export class PairingQrPayloadEmptyError extends Schema.TaggedError<PairingQrPayloadEmptyError>()(
    "PairingQrPayloadEmptyError",
    {},
-@@ -37,7 +22,7 @@ export function buildPairingUrl(host: string, code: string): string {
+@@ -48,7 +33,7 @@ export function buildPairingUrl(host: string, code: string): string {
    if (!c) return h;
  
    try {

@@ -14,8 +14,8 @@
 # ImageMagick (icon set), git.
 
 pkgname=t3code
-pkgver=0.1.16
-pkgrel=4
+pkgver=0.1.17
+pkgrel=1
 pkgdesc='Desktop control surface for local coding agents (private build: no telemetry, accounts, or cloud relay)'
 arch=('x86_64')
 url='https://github.com/pingdotgg/t3code'
@@ -77,14 +77,14 @@ source=(
   't3code.sh'
   't3code.desktop'
 )
-sha256sums=('420cd72c3da43248364146d874b0e537da1f7a6cb2173c6d98a9dad488e0cf1d'
-            '44b9f44e317070b46995774686407bc7809e89191f6deca0cea89fbf103903e1'
-            '16d6ba1d6cc08ab13da98d84e4b73b1f37ca90cce29c641fe49aa188463d111b'
-            '7899ef719591f8bc8f92e025572f5fc6b235132a62f458349565913059601434'
-            '83a9b39172a6c1f1ef4ac5b4f2e621f575344d7fa5acda438522cd63ec648cff'
-            'dd5a10c3d0b28c637e4a35eecee32660604e6e184f33a3b7637d953697aa37f8'
-            '985770d3daa5dfee6198000be1879cdc72447910afffd364c7d1769350270d5c'
-            'd1c19002c9ed9fd74ff59694cf7877e298562fe104955667f1498a7709c44dea'
+sha256sums=('e30678dde4d3831b7133cf6e26f00b3b90298a079a415601725c13644d5cfbd2'
+            '79ef861a8e853063e9d7fe715f157e5665bff0debfe02e4f5cbec3eb8ada2d3e'
+            '74e000b0f3ae6d842e69fb9220e3a5c8dd6d75e42367d0db231fc4a31d306fa9'
+            '073d713c7a0bd2d0e6e1589c5bf410b2353f22ffaa32635f11b0f0a03119a61d'
+            '0d17f803774eaf282d5575d1fe23b13c138cc7d5acb7b08132cf1d91550d94f4'
+            '092e8d20a6064946a842cc47be8fce2611bc19ba997d4c1c1d12a763a36718b7'
+            '29455438f1c8122c30e12ba4e85441c596934f90812d4f7d102de944b41f1607'
+            'd91042c7a77392448ba052cbada3a2f704ccd1caee457e206e99fc8946d67d0b'
             '3c3349d80453f2c372e16782a914b8742c3b68faac0e15555008cef6e1bc5814'
             'b32e0562db7e04fb98075a6aa7b3978d293d3c52a303c8d062bd1fb4331205e4')
 

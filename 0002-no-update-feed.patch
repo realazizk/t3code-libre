@@ -1,6 +1,6 @@
-From 132e76585ce394644eb88151bbec10454d30d5ea Mon Sep 17 00:00:00 2001
+From 689f4079110ab81dcc81417f9424cabf3b419f6e Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Thu, 17 Dec 2026 09:01:12 +0100
+Date: Fri, 25 Dec 2026 09:00:45 +0100
 Subject: [PATCH 2/7] no GitHub update feed in builds
 
 ---
@@ -8,10 +8,10 @@ Subject: [PATCH 2/7] no GitHub update feed in builds
  1 file changed, 7 insertions(+), 12 deletions(-)
 
 diff --git a/scripts/build-desktop-artifact.ts b/scripts/build-desktop-artifact.ts
-index cc556e7..bac1fc3 100644
+index c2668e6..4a22df6 100644
 --- a/scripts/build-desktop-artifact.ts
 +++ b/scripts/build-desktop-artifact.ts
-@@ -2899,18 +2899,13 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
+@@ -2972,18 +2972,13 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
    const updateChannel = resolveDesktopUpdateChannel(version);
    // Missing publish config infers a GitHub feed from tokens; staging has no repository, so manifest generation would crash.
    buildConfig.publish = null;
