@@ -1,33 +1,181 @@
-From c201ea000a4299afc8475dfad9f529d40efd55cb Mon Sep 17 00:00:00 2001
+From 2ded7dd741742aa26a12caa7894c2d63535193f7 Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Fri, 25 Dec 2026 09:00:45 +0100
+Date: Sun, 27 Dec 2026 13:08:27 +0100
 Subject: [PATCH 1/7] telemetry: product analytics off by default
 
 ---
- apps/server/src/telemetry/AnalyticsService.ts | 4 ++--
- 1 file changed, 2 insertions(+), 2 deletions(-)
+ apps/desktop/src/ipc/methods/window.test.ts   | 13 ++++-
+ apps/server/src/cloud/relayTracing.test.ts    |  4 +-
+ apps/server/src/serverSettings.test.ts        |  4 +-
+ .../src/telemetry/AnalyticsService.test.ts    |  3 +-
+ packages/contracts/src/settings.ts            |  2 +-
+ packages/shared/src/otelEnvironment.test.ts   | 48 +++++++++++++------
+ 6 files changed, 52 insertions(+), 22 deletions(-)
 
-diff --git a/apps/server/src/telemetry/AnalyticsService.ts b/apps/server/src/telemetry/AnalyticsService.ts
-index fda1e24..e9a6424 100644
---- a/apps/server/src/telemetry/AnalyticsService.ts
-+++ b/apps/server/src/telemetry/AnalyticsService.ts
-@@ -1,6 +1,6 @@
- // T3 ingest retains events and deduplicates retries by UUID.
- import * as HostProcess from "@t3tools/shared/HostProcess";
--import { isCiEnvironment, isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
-+import { isDoNotTrackSet } from "@t3tools/shared/otelEnvironment";
- import type { ClientOs } from "@t3tools/contracts";
- import * as Clock from "effect/Clock";
- import * as Config from "effect/Config";
-@@ -152,7 +152,7 @@ export const make = Effect.gen(function* () {
-   const telemetryConfig = yield* TelemetryEnvConfig;
-   const hostEnvironment = yield* HostProcess.Environment;
-   const awaitingShellConsent = hostEnvironment.T3CODE_DESKTOP_SHELL_DISCOVERY_PENDING === "1";
--  const enabledByDefault = !isCiEnvironment(hostEnvironment);
-+  const enabledByDefault = false;
-   const enabledAtStartup = Option.getOrElse(telemetryConfig.enabled, () => enabledByDefault);
-   // A managed policy can switch analytics off over the environment, never on.
-   const policyAllows =
+diff --git a/apps/desktop/src/ipc/methods/window.test.ts b/apps/desktop/src/ipc/methods/window.test.ts
+index 3a6e2497..9c76bd90 100644
+--- a/apps/desktop/src/ipc/methods/window.test.ts
++++ b/apps/desktop/src/ipc/methods/window.test.ts
+@@ -315,12 +315,19 @@ describe("installRelayTelemetryEnabled", () => {
+         afterDiscovery: false,
+       });
+       // Undecided until the login shell is read, so the renderer asks again instead of opting out.
++      // Privacy build: telemetry defaults to Off, so only an opt-in turns relay tracing on.
+       assert.deepEqual(yield* relayTelemetryEnabled({}), {
++        beforeDiscovery: false,
++        afterDiscovery: false,
++      });
++      assert.deepEqual(yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "true" }), {
+         beforeDiscovery: null,
+         afterDiscovery: true,
+       });
+       assert.deepEqual(
+-        yield* relayTelemetryEnabled({}, undefined, { T3CODE_TELEMETRY_ENABLED: "false" }),
++        yield* relayTelemetryEnabled({ T3CODE_TELEMETRY_ENABLED: "true" }, undefined, {
++          T3CODE_TELEMETRY_ENABLED: "false",
++        }),
+         { beforeDiscovery: null, afterDiscovery: false },
+       );
+     }),
+@@ -337,7 +344,9 @@ describe("installRelayTelemetryEnabled", () => {
+         return (yield* relayTelemetryEnabled(...args)).afterDiscovery;
+       };
+       assert.isFalse(yield* after({}, policy({ telemetry: false })));
+-      assert.isTrue(yield* after({}, policy({ webhookTasks: false })));
++      assert.isTrue(
++        yield* after({ T3CODE_TELEMETRY_ENABLED: "true" }, policy({ webhookTasks: false })),
++      );
+       // A policy that cannot be read fails closed.
+       assert.isFalse(
+         yield* after({}, new ManagedPolicyFileError({ path: "/test", reason: "bad JSON" })),
+diff --git a/apps/server/src/cloud/relayTracing.test.ts b/apps/server/src/cloud/relayTracing.test.ts
+index 73f6042f..eb35cafe 100644
+--- a/apps/server/src/cloud/relayTracing.test.ts
++++ b/apps/server/src/cloud/relayTracing.test.ts
+@@ -35,7 +35,9 @@ it.effect("a policy with telemetry off stops relay tracing to T3 Connect", () =>
+ );
+ 
+ it("reports the server's relay tracing policy to clients", () => {
+-  assert.isTrue(allowedFor({}, undefined));
++  // Privacy build: telemetry defaults to Off, so relay tracing needs an opted-in tier.
++  assert.isFalse(allowedFor({}, undefined));
++  assert.isTrue(allowedFor({}, undefined, "minimal"));
+   assert.isFalse(allowedFor({ T3CODE_TELEMETRY_ENABLED: "false" }, undefined));
+   assert.isFalse(allowedFor({ CI: "true" }, undefined));
+   assert.isTrue(allowedFor({ CI: "true", T3CODE_TELEMETRY_ENABLED: "true" }, undefined));
+diff --git a/apps/server/src/serverSettings.test.ts b/apps/server/src/serverSettings.test.ts
+index 0d7e74e5..a7f3b96e 100644
+--- a/apps/server/src/serverSettings.test.ts
++++ b/apps/server/src/serverSettings.test.ts
+@@ -242,8 +242,8 @@ it.layer(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer))("server settings"
+         ServerSettingsModule.readServerSettingsFromDisk,
+         (settings) => settings.telemetryTier,
+       );
+-      // No file is a first run.
+-      assert.equal(yield* savedTier, "minimal");
++      // No file is a first run; the privacy build defaults to Off.
++      assert.equal(yield* savedTier, "off");
+       yield* fs.writeFileString(settingsPath, `{ "telemetryTier": "full" }`);
+       assert.equal(yield* savedTier, "full");
+       yield* fs.writeFileString(settingsPath, `{ "telemetryTier": "off"`);
+diff --git a/apps/server/src/telemetry/AnalyticsService.test.ts b/apps/server/src/telemetry/AnalyticsService.test.ts
+index 0fd0a7d9..6c230af7 100644
+--- a/apps/server/src/telemetry/AnalyticsService.test.ts
++++ b/apps/server/src/telemetry/AnalyticsService.test.ts
+@@ -89,7 +89,8 @@ const sentBy = <E>(
+               Layer.succeed(HostProcess.Architecture, "arm64"),
+               Layer.succeed(HttpClient.HttpClient, client),
+               ManagedPolicy.layerTest(policy),
+-              ServerSettings.layerTest(settings),
++              // Privacy build: the default tier is Off, so these tests opt in to Minimal first.
++              ServerSettings.layerTest({ telemetryTier: "minimal", ...settings }),
+             ),
+           ),
+         ),
+diff --git a/packages/contracts/src/settings.ts b/packages/contracts/src/settings.ts
+index b71087de..4446bab8 100644
+--- a/packages/contracts/src/settings.ts
++++ b/packages/contracts/src/settings.ts
+@@ -434,7 +434,7 @@ export type VoiceTranscriptionDestination = typeof VoiceTranscriptionDestination
+ export const TelemetryTier = Schema.Literals(["off", "minimal", "full"]);
+ export type TelemetryTier = typeof TelemetryTier.Type;
+ export const isTelemetryTier = Schema.is(TelemetryTier);
+-export const DEFAULT_TELEMETRY_TIER: TelemetryTier = "minimal";
++export const DEFAULT_TELEMETRY_TIER: TelemetryTier = "off";
+ 
+ const TELEMETRY_TIER_RANK = { off: 0, minimal: 1, full: 2 } as const satisfies Record<
+   TelemetryTier,
+diff --git a/packages/shared/src/otelEnvironment.test.ts b/packages/shared/src/otelEnvironment.test.ts
+index ffaef0cf..5933a002 100644
+--- a/packages/shared/src/otelEnvironment.test.ts
++++ b/packages/shared/src/otelEnvironment.test.ts
+@@ -237,24 +237,41 @@ describe("isRelayTracingEnabled", () => {
+         T3CODE_TELEMETRY_ENABLED: "1",
+       }),
+     );
+-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "0" }));
+-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "" }));
++    assert.isTrue(
++      OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "0" }, { configuredTier: "minimal" }),
++    );
++    assert.isTrue(
++      OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "" }, { configuredTier: "minimal" }),
++    );
+   });
+ 
+-  it("defaults on and respects the T3CODE SDK override of the standard kill switch", () => {
+-    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({}));
+-    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ OTEL_SDK_DISABLED: "true" }));
++  // Privacy build: telemetry defaults to Off, so relay tracing needs an opted-in tier.
++  it("defaults off and respects the T3CODE SDK override of the standard kill switch", () => {
++    assert.isFalse(OtelEnvironment.isRelayTracingEnabled({}));
++    assert.isTrue(OtelEnvironment.isRelayTracingEnabled({}, { configuredTier: "minimal" }));
++    assert.isFalse(
++      OtelEnvironment.isRelayTracingEnabled(
++        { OTEL_SDK_DISABLED: "true" },
++        { configuredTier: "minimal" },
++      ),
++    );
+     assert.isTrue(
+-      OtelEnvironment.isRelayTracingEnabled({
+-        OTEL_SDK_DISABLED: "true",
+-        T3CODE_OTEL_SDK_DISABLED: "false",
+-      }),
++      OtelEnvironment.isRelayTracingEnabled(
++        {
++          OTEL_SDK_DISABLED: "true",
++          T3CODE_OTEL_SDK_DISABLED: "false",
++        },
++        { configuredTier: "minimal" },
++      ),
+     );
+     assert.isFalse(
+-      OtelEnvironment.isRelayTracingEnabled({
+-        OTEL_SDK_DISABLED: "false",
+-        T3CODE_OTEL_SDK_DISABLED: "true",
+-      }),
++      OtelEnvironment.isRelayTracingEnabled(
++        {
++          OTEL_SDK_DISABLED: "false",
++          T3CODE_OTEL_SDK_DISABLED: "true",
++        },
++        { configuredTier: "minimal" },
++      ),
+     );
+   });
+ 
+@@ -293,8 +310,9 @@ describe("resolveTelemetryStatus", () => {
+     return [status.effectiveTier, status.lockDetail ?? null] as const;
+   };
+ 
+-  it("uses the saved choice, with Minimal as the default", () => {
+-    assert.deepStrictEqual(tierOf({}), ["minimal", null]);
++  // Privacy build: Off is the default.
++  it("uses the saved choice, with Off as the default", () => {
++    assert.deepStrictEqual(tierOf({}), ["off", null]);
+     assert.deepStrictEqual(tierOf({}, "full"), ["full", null]);
+     assert.deepStrictEqual(tierOf({}, "off"), ["off", null]);
+   });
 -- 
 2.56.1
 

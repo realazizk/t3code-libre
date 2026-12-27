@@ -1,6 +1,6 @@
-From cbec3afe6dc6291c374faf1a3a44ae60ec98a369 Mon Sep 17 00:00:00 2001
+From 7c2fc57e07f6819389ae5d710f732772e135bf1c Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Fri, 25 Dec 2026 09:00:46 +0100
+Date: Sun, 27 Dec 2026 13:08:28 +0100
 Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
 
 ---
@@ -10,6 +10,9 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../android/build.gradle                      |    2 -
  .../android/src/main/AndroidManifest.xml      |    6 +-
  .../AgentNotifications.kt                     |   14 +-
+ .../t3-native-controls/android/build.gradle   |    1 -
+ .../t3nativecontrols/T3StoreUpdateModule.kt   |   26 -
+ .../expo-module.config.json                   |    3 +-
  .../t3-qr-scanner/android/build.gradle        |   20 +
  .../android/src/main/AndroidManifest.xml      |    9 +
  .../modules/t3qrscanner/T3QrScannerModule.kt  |   56 +
@@ -31,24 +34,26 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../t3voicetranscription/PcmReplayTest.kt     |  129 --
  .../RecordingPcmConverterTest.kt              |   51 -
  .../expo-module.config.json                   |    5 +-
- apps/mobile/package.json                      |   13 +-
+ apps/mobile/package.json                      |   14 +-
  .../plugins/withNoGooglePlayServices.cjs      |  100 ++
  apps/mobile/scripts/build-android-private.sh  |   93 ++
- apps/mobile/src/App.tsx                       |   75 +-
+ apps/mobile/src/App.tsx                       |   76 +-
  apps/mobile/src/Stack.tsx                     |   46 -
  .../src/components/RenderErrorBoundary.tsx    |    6 +-
  .../features/agent-awareness/capabilities.ts  |    9 -
  .../liveActivityPreferences.test.ts           |  158 ---
  .../liveActivityPreferences.ts                |  109 --
  .../notificationPermissions.ts                |   90 --
- .../agent-awareness/registrationPayload.ts    |   58 -
+ .../agent-awareness/registrationPayload.ts    |   56 -
  .../remoteRegistration.test.ts                |  857 ------------
  .../agent-awareness/remoteRegistration.ts     | 1225 -----------------
+ .../src/features/app-store/reviewPrompt.ts    |   23 +-
+ .../src/features/app-store/storeUpdate.ts     |   41 +-
  .../mobile/src/features/cloud/AccountView.tsx |   50 -
  .../features/cloud/CloudAuthProvider.test.ts  |  111 --
  .../src/features/cloud/CloudAuthProvider.tsx  |   41 -
  .../cloud/ConnectOnboardingRouteScreen.tsx    |  123 --
- .../features/cloud/HostRequestsSection.tsx    |  146 --
+ .../features/cloud/HostRequestsSection.tsx    |  147 --
  .../features/cloud/T3ConnectProfilePage.tsx   |  301 ----
  .../mobile/src/features/cloud/cloud-drafts.ts |   62 -
  .../src/features/cloud/cloudAccountService.ts |  108 --
@@ -57,7 +62,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../features/cloud/connectOnboardingOptOut.ts |   19 -
  .../features/cloud/linkEnvironment.test.ts    |  313 -----
  .../src/features/cloud/linkEnvironment.ts     |  349 -----
- .../src/features/cloud/managedRelayState.ts   |   99 --
+ .../src/features/cloud/managedRelayState.ts   |  100 --
  .../mobile/src/features/cloud/publicConfig.ts |  102 +-
  .../connection/CloudEnvironmentRows.tsx       |   16 +-
  .../ConnectionsNewRouteScreen.test.tsx        |    8 -
@@ -65,8 +70,8 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../connection/WelcomeRouteScreen.tsx         |  240 ----
  .../usePairingQrScanner.android.tsx           |   44 +
  .../connection/usePairingQrScanner.tsx        |   60 +
- .../SettingsDiagnosticsRouteScreen.tsx        |  264 ----
- .../features/diagnostics/crash-log-model.ts   |   63 -
+ .../SettingsDiagnosticsRouteScreen.tsx        |  265 ----
+ .../features/diagnostics/crash-log-model.ts   |  106 --
  .../layout/account-presentation.android.tsx   |   22 -
  .../features/layout/account-presentation.tsx  |   77 --
  .../observability/ConnectionTracesSwitch.tsx  |   63 -
@@ -74,16 +79,17 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../src/features/observability/observe.ts     |   63 -
  .../features/observability/tracing.test.ts    |   68 -
  .../src/features/observability/tracing.ts     |   61 -
- .../settings/SettingsAboutRouteScreen.tsx     |  120 +-
- .../SettingsNotificationsRouteScreen.tsx      |  659 +--------
+ .../settings/SettingsAboutRouteScreen.tsx     |  137 +-
+ .../SettingsNotificationsRouteScreen.tsx      |  656 +--------
  .../settings/SettingsRouteScreen.logic.ts     |   15 -
- .../features/settings/SettingsRouteScreen.tsx |   39 +-
+ .../features/settings/SettingsRouteScreen.tsx |   40 +-
+ .../settings/access/AccessSettings.tsx        |   17 +-
  .../components/settings-page-targets.ts       |    1 -
  .../threads/ComposerCamera.android.tsx        |   56 +
  .../src/features/threads/ThreadComposer.tsx   |    7 -
  .../features/threads/ThreadQueueControl.tsx   |   10 +-
  .../features/threads/ThreadRouteScreen.tsx    |   11 -
- .../src/features/threads/useStartSideChat.ts  |    9 -
+ .../src/features/threads/useStartSideChat.ts  |   15 -
  .../src/features/updates/app-updates.test.ts  |  177 ---
  .../src/features/updates/app-updates.ts       |  531 -------
  apps/mobile/src/i18n/translations/de.json     |    6 -
@@ -92,6 +98,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  apps/mobile/src/i18n/translations/fr.json     |    6 -
  apps/mobile/src/i18n/translations/ja.json     |    6 -
  apps/mobile/src/i18n/translations/ko.json     |    6 -
+ apps/mobile/src/i18n/translations/pl.json     |    6 -
  apps/mobile/src/i18n/translations/pt-BR.json  |    6 -
  apps/mobile/src/i18n/translations/ru.json     |    6 -
  apps/mobile/src/i18n/translations/sv.json     |    6 -
@@ -104,7 +111,8 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  .../state/use-remote-environment-registry.ts  |   11 +-
  ...@clerk__expo-native-components@1.1.3.patch |  129 --
  pnpm-workspace.yaml                           |    6 -
- 100 files changed, 571 insertions(+), 9773 deletions(-)
+ 107 files changed, 586 insertions(+), 9942 deletions(-)
+ delete mode 100644 apps/mobile/modules/t3-native-controls/android/src/main/java/expo/modules/t3nativecontrols/T3StoreUpdateModule.kt
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/build.gradle
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
  create mode 100644 apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
@@ -170,7 +178,7 @@ Subject: [PATCH 6/7] mobile: de-Googled, account-free, telemetry-free Android
  delete mode 100644 patches/@clerk__expo-native-components@1.1.3.patch
 
 diff --git a/apps/mobile/app.config.test.ts b/apps/mobile/app.config.test.ts
-index 518875b..65c65dd 100644
+index 518875bc..65c65dde 100644
 --- a/apps/mobile/app.config.test.ts
 +++ b/apps/mobile/app.config.test.ts
 @@ -1,21 +1,21 @@
@@ -238,7 +246,7 @@ index 518875b..65c65dd 100644
 +  expect(config.plugins).toContain("./plugins/withNoGooglePlayServices.cjs");
  });
 diff --git a/apps/mobile/app.config.ts b/apps/mobile/app.config.ts
-index 23ff317..919387e 100644
+index 995e4d7c..6bc78dc7 100644
 --- a/apps/mobile/app.config.ts
 +++ b/apps/mobile/app.config.ts
 @@ -12,19 +12,10 @@ process.env.EXPO_NO_TYPESCRIPT_SETUP = "1";
@@ -302,7 +310,7 @@ index 23ff317..919387e 100644
 @@ -242,19 +233,9 @@ const config: ExpoConfig = {
    platforms: ["ios", "android"],
    scheme: variant.scheme,
-   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.2",
+   version: repoEnv.T3CODE_MOBILE_VERSION ?? "2.6.3",
 -  runtimeVersion: {
 -    // Skip costly fingerprinting on dev launches; preview and production OTAs require matching native projects.
 -    policy: runtimeVersionPolicy,
@@ -329,7 +337,7 @@ index 23ff317..919387e 100644
 -      `applinks:${HOSTED_APP_HOST}`,
 -    ],
      entitlements: {
-       "keychain-access-groups": [`$(AppIdentifierPrefix)${variant.iosBundleIdentifier}`],
+       "keychain-access-groups": [`$(AppIdentifierPrefix)${iosBundleIdentifier}`],
      },
 @@ -303,10 +279,7 @@ const config: ExpoConfig = {
    },
@@ -418,7 +426,7 @@ index 23ff317..919387e 100644
          },
        },
      ],
-@@ -494,26 +467,8 @@ const config: ExpoConfig = {
+@@ -495,26 +468,8 @@ const config: ExpoConfig = {
    extra: {
      appVariant: APP_VARIANT,
      iosPersonalTeamBuild: isIosPersonalTeamBuild,
@@ -446,7 +454,7 @@ index 23ff317..919387e 100644
    },
    owner: "pingdotgg",
 diff --git a/apps/mobile/index.ts b/apps/mobile/index.ts
-index cbd58da..2e0b52d 100644
+index cbd58da9..2e0b52db 100644
 --- a/apps/mobile/index.ts
 +++ b/apps/mobile/index.ts
 @@ -1,12 +1,10 @@
@@ -464,7 +472,7 @@ index cbd58da..2e0b52d 100644
  import { waitForEarlyStartup } from "./src/startup";
  import { registerRootComponent } from "expo";
 diff --git a/apps/mobile/modules/t3-agent-notifications/android/build.gradle b/apps/mobile/modules/t3-agent-notifications/android/build.gradle
-index 34b1d92..2415c3b 100644
+index 34b1d925..2415c3be 100644
 --- a/apps/mobile/modules/t3-agent-notifications/android/build.gradle
 +++ b/apps/mobile/modules/t3-agent-notifications/android/build.gradle
 @@ -18,8 +18,6 @@ android {
@@ -477,7 +485,7 @@ index 34b1d92..2415c3b 100644
    implementation 'androidx.lifecycle:lifecycle-process:2.9.3'
    testImplementation 'junit:junit:4.13.2'
 diff --git a/apps/mobile/modules/t3-agent-notifications/android/src/main/AndroidManifest.xml b/apps/mobile/modules/t3-agent-notifications/android/src/main/AndroidManifest.xml
-index a7e07f4..3038712 100644
+index a7e07f45..3038712b 100644
 --- a/apps/mobile/modules/t3-agent-notifications/android/src/main/AndroidManifest.xml
 +++ b/apps/mobile/modules/t3-agent-notifications/android/src/main/AndroidManifest.xml
 @@ -2,12 +2,8 @@
@@ -495,7 +503,7 @@ index a7e07f4..3038712 100644
      <receiver android:name=".AgentActivityExpiryReceiver" android:exported="false" />
    </application>
 diff --git a/apps/mobile/modules/t3-agent-notifications/android/src/main/java/expo/modules/t3agentnotifications/AgentNotifications.kt b/apps/mobile/modules/t3-agent-notifications/android/src/main/java/expo/modules/t3agentnotifications/AgentNotifications.kt
-index 341b5f1..853fcb5 100644
+index 341b5f1b..853fcb54 100644
 --- a/apps/mobile/modules/t3-agent-notifications/android/src/main/java/expo/modules/t3agentnotifications/AgentNotifications.kt
 +++ b/apps/mobile/modules/t3-agent-notifications/android/src/main/java/expo/modules/t3agentnotifications/AgentNotifications.kt
 @@ -15,20 +15,8 @@ import androidx.core.app.NotificationCompat
@@ -528,9 +536,67 @@ index 341b5f1..853fcb5 100644
  object AgentNotifications {
    private const val STORE = "t3-agent-notifications"
    private const val ACTIVITY_CHANNEL = "agent-activity"
+diff --git a/apps/mobile/modules/t3-native-controls/android/build.gradle b/apps/mobile/modules/t3-native-controls/android/build.gradle
+index 2b5e4f2f..2540cd63 100644
+--- a/apps/mobile/modules/t3-native-controls/android/build.gradle
++++ b/apps/mobile/modules/t3-native-controls/android/build.gradle
+@@ -29,7 +29,6 @@ dependencies {
+   implementation 'androidx.activity:activity:1.8.2'
+   implementation 'androidx.compose.material3:material3-android:1.5.0-alpha17'
+   implementation 'androidx.window:window:1.5.1'
+-  implementation 'com.google.android.play:app-update:2.1.0'
+   testImplementation 'junit:junit:4.13.2'
+ }
+ 
+diff --git a/apps/mobile/modules/t3-native-controls/android/src/main/java/expo/modules/t3nativecontrols/T3StoreUpdateModule.kt b/apps/mobile/modules/t3-native-controls/android/src/main/java/expo/modules/t3nativecontrols/T3StoreUpdateModule.kt
+deleted file mode 100644
+index 61e31499..00000000
+--- a/apps/mobile/modules/t3-native-controls/android/src/main/java/expo/modules/t3nativecontrols/T3StoreUpdateModule.kt
++++ /dev/null
+@@ -1,26 +0,0 @@
+-package expo.modules.t3nativecontrols
+-
+-import com.google.android.play.core.appupdate.AppUpdateManagerFactory
+-import com.google.android.play.core.install.model.UpdateAvailability
+-import expo.modules.kotlin.Promise
+-import expo.modules.kotlin.modules.Module
+-import expo.modules.kotlin.modules.ModuleDefinition
+-
+-class T3StoreUpdateModule : Module() {
+-  override fun definition() = ModuleDefinition {
+-    Name("T3StoreUpdate")
+-
+-    // The newer version code Google Play offers, or null. Rejects when Play did not install the app.
+-    AsyncFunction("readVersionCode") { promise: Promise ->
+-      val context = appContext.reactContext ?: error("The app is not active.")
+-      AppUpdateManagerFactory.create(context).appUpdateInfo
+-        .addOnSuccessListener { info ->
+-          val available = info.updateAvailability() == UpdateAvailability.UPDATE_AVAILABLE
+-          promise.resolve(if (available) info.availableVersionCode() else null)
+-        }
+-        .addOnFailureListener { error ->
+-          promise.reject("ERR_STORE_UPDATE", error.message, error)
+-        }
+-    }
+-  }
+-}
+diff --git a/apps/mobile/modules/t3-native-controls/expo-module.config.json b/apps/mobile/modules/t3-native-controls/expo-module.config.json
+index baf62b86..d405bf41 100644
+--- a/apps/mobile/modules/t3-native-controls/expo-module.config.json
++++ b/apps/mobile/modules/t3-native-controls/expo-module.config.json
+@@ -14,8 +14,7 @@
+       "expo.modules.t3nativecontrols.T3WorkspaceNavigationModule",
+       "expo.modules.t3nativecontrols.T3KeyboardCommandsModule",
+       "expo.modules.t3nativecontrols.T3FoldPostureModule",
+-      "expo.modules.t3nativecontrols.T3SecretInputModule",
+-      "expo.modules.t3nativecontrols.T3StoreUpdateModule"
++      "expo.modules.t3nativecontrols.T3SecretInputModule"
+     ]
+   }
+ }
 diff --git a/apps/mobile/modules/t3-qr-scanner/android/build.gradle b/apps/mobile/modules/t3-qr-scanner/android/build.gradle
 new file mode 100644
-index 0000000..83a803e
+index 00000000..83a803ea
 --- /dev/null
 +++ b/apps/mobile/modules/t3-qr-scanner/android/build.gradle
 @@ -0,0 +1,20 @@
@@ -556,7 +622,7 @@ index 0000000..83a803e
 +}
 diff --git a/apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml b/apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
 new file mode 100644
-index 0000000..c803f74
+index 00000000..c803f74f
 --- /dev/null
 +++ b/apps/mobile/modules/t3-qr-scanner/android/src/main/AndroidManifest.xml
 @@ -0,0 +1,9 @@
@@ -571,7 +637,7 @@ index 0000000..c803f74
 +</manifest>
 diff --git a/apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt b/apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
 new file mode 100644
-index 0000000..bc5c98d
+index 00000000..bc5c98d3
 --- /dev/null
 +++ b/apps/mobile/modules/t3-qr-scanner/android/src/main/java/expo/modules/t3qrscanner/T3QrScannerModule.kt
 @@ -0,0 +1,56 @@
@@ -633,7 +699,7 @@ index 0000000..bc5c98d
 +}
 diff --git a/apps/mobile/modules/t3-qr-scanner/expo-module.config.json b/apps/mobile/modules/t3-qr-scanner/expo-module.config.json
 new file mode 100644
-index 0000000..86da78b
+index 00000000..86da78b3
 --- /dev/null
 +++ b/apps/mobile/modules/t3-qr-scanner/expo-module.config.json
 @@ -0,0 +1,4 @@
@@ -643,7 +709,7 @@ index 0000000..86da78b
 +}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/build.gradle b/apps/mobile/modules/t3-voice-transcription/android/build.gradle
 deleted file mode 100644
-index ab2d08e..0000000
+index ab2d08e0..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/build.gradle
 +++ /dev/null
 @@ -1,33 +0,0 @@
@@ -682,7 +748,7 @@ index ab2d08e..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/AndroidManifest.xml b/apps/mobile/modules/t3-voice-transcription/android/src/main/AndroidManifest.xml
 deleted file mode 100644
-index 05bc93c..0000000
+index 05bc93c9..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/AndroidManifest.xml
 +++ /dev/null
 @@ -1,5 +0,0 @@
@@ -693,7 +759,7 @@ index 05bc93c..0000000
 -</manifest>
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt
 deleted file mode 100644
-index ad3d677..0000000
+index ad3d6773..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriber.kt
 +++ /dev/null
 @@ -1,184 +0,0 @@
@@ -883,7 +949,7 @@ index ad3d677..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt
 deleted file mode 100644
-index d1b943e..0000000
+index d1b943ef..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LivePcmCapture.kt
 +++ /dev/null
 @@ -1,224 +0,0 @@
@@ -1113,7 +1179,7 @@ index d1b943e..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt
 deleted file mode 100644
-index 4a4da9a..0000000
+index 4a4da9a9..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/LiveVoiceRecorder.kt
 +++ /dev/null
 @@ -1,202 +0,0 @@
@@ -1321,7 +1387,7 @@ index 4a4da9a..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt
 deleted file mode 100644
-index 3723a93..0000000
+index 3723a935..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmOutput.kt
 +++ /dev/null
 @@ -1,117 +0,0 @@
@@ -1444,7 +1510,7 @@ index 3723a93..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt
 deleted file mode 100644
-index 1ad61e0..0000000
+index 1ad61e02..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/PcmPipe.kt
 +++ /dev/null
 @@ -1,111 +0,0 @@
@@ -1561,7 +1627,7 @@ index 1ad61e0..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt
 deleted file mode 100644
-index 8be81c8..0000000
+index 8be81c8f..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordedPcm.kt
 +++ /dev/null
 @@ -1,179 +0,0 @@
@@ -1746,7 +1812,7 @@ index 8be81c8..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordingPcmConverter.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordingPcmConverter.kt
 deleted file mode 100644
-index 3272b2b..0000000
+index 3272b2bd..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/RecordingPcmConverter.kt
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -1820,7 +1886,7 @@ index 3272b2b..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt
 deleted file mode 100644
-index 8daf10c..0000000
+index 8daf10cc..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/T3VoiceTranscriptionModule.kt
 +++ /dev/null
 @@ -1,176 +0,0 @@
@@ -2002,7 +2068,7 @@ index 8daf10c..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/VoiceTranscriptionFailure.kt b/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/VoiceTranscriptionFailure.kt
 deleted file mode 100644
-index bc3dca6..0000000
+index bc3dca6f..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/main/java/expo/modules/t3voicetranscription/VoiceTranscriptionFailure.kt
 +++ /dev/null
 @@ -1,24 +0,0 @@
@@ -2032,7 +2098,7 @@ index bc3dca6..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriberTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriberTest.kt
 deleted file mode 100644
-index e1eb1be..0000000
+index e1eb1be2..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/GoogleVoiceTranscriberTest.kt
 +++ /dev/null
 @@ -1,227 +0,0 @@
@@ -2265,7 +2331,7 @@ index e1eb1be..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt
 deleted file mode 100644
-index bd769f4..0000000
+index bd769f43..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LivePcmCaptureTest.kt
 +++ /dev/null
 @@ -1,192 +0,0 @@
@@ -2463,7 +2529,7 @@ index bd769f4..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt
 deleted file mode 100644
-index 1c00fbe..0000000
+index 1c00fbee..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/LiveVoiceRecorderTest.kt
 +++ /dev/null
 @@ -1,127 +0,0 @@
@@ -2596,7 +2662,7 @@ index 1c00fbe..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt
 deleted file mode 100644
-index 2f0402f..0000000
+index 2f0402f2..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/PcmReplayTest.kt
 +++ /dev/null
 @@ -1,129 +0,0 @@
@@ -2731,7 +2797,7 @@ index 2f0402f..0000000
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/RecordingPcmConverterTest.kt b/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/RecordingPcmConverterTest.kt
 deleted file mode 100644
-index 6945236..0000000
+index 69452361..00000000
 --- a/apps/mobile/modules/t3-voice-transcription/android/src/test/java/expo/modules/t3voicetranscription/RecordingPcmConverterTest.kt
 +++ /dev/null
 @@ -1,51 +0,0 @@
@@ -2787,7 +2853,7 @@ index 6945236..0000000
 -  }
 -}
 diff --git a/apps/mobile/modules/t3-voice-transcription/expo-module.config.json b/apps/mobile/modules/t3-voice-transcription/expo-module.config.json
-index 9626dea..7f4942a 100644
+index 9626dea6..7f4942a3 100644
 --- a/apps/mobile/modules/t3-voice-transcription/expo-module.config.json
 +++ b/apps/mobile/modules/t3-voice-transcription/expo-module.config.json
 @@ -1,10 +1,7 @@
@@ -2803,7 +2869,7 @@ index 9626dea..7f4942a 100644
    }
  }
 diff --git a/apps/mobile/package.json b/apps/mobile/package.json
-index 84795c9..46f8105 100644
+index f5aa4593..02c0dc5e 100644
 --- a/apps/mobile/package.json
 +++ b/apps/mobile/package.json
 @@ -21,6 +21,7 @@
@@ -2814,8 +2880,8 @@ index 84795c9..46f8105 100644
      "eas:android:dev": "eas build --profile development -p android",
      "eas:android:preview": "eas build --profile preview -p android",
      "eas:android:preview:dev": "eas build --profile preview:dev -p android",
-@@ -52,8 +53,6 @@
-     "test": "vp test run --project unit --project react"
+@@ -51,8 +52,6 @@
+     "eas-build-on-success": "node scripts/upload-sourcemaps.mts build"
    },
    "dependencies": {
 -    "@clerk/expo": "catalog:",
@@ -2823,7 +2889,7 @@ index 84795c9..46f8105 100644
      "@effect/atom-react": "catalog:",
      "@exodus/bytes": "1.15.1",
      "@expo-google-fonts/dm-sans": "^0.4.2",
-@@ -83,10 +82,8 @@
+@@ -82,10 +81,8 @@
      "diff": "8.0.3",
      "effect": "catalog:",
      "expo": "58.0.26",
@@ -2834,7 +2900,7 @@ index 84795c9..46f8105 100644
      "expo-blur": "58.0.6",
      "expo-build-properties": "~58.0.12",
      "expo-camera": "~58.0.14",
-@@ -107,7 +104,6 @@
+@@ -106,7 +103,6 @@
      "expo-linking": "~58.0.17",
      "expo-network": "~58.0.5",
      "expo-notifications": "~58.1.9",
@@ -2842,17 +2908,19 @@ index 84795c9..46f8105 100644
      "expo-paste-input": "^0.2.2",
      "expo-quick-actions": "^6.0.2",
      "expo-secure-store": "~58.0.3",
-@@ -117,9 +113,7 @@
+@@ -115,11 +111,8 @@
+     "expo-speech": "~58.0.3",
      "expo-splash-screen": "~58.0.14",
      "expo-sqlite": "~58.0.18",
+-    "expo-store-review": "~58.0.3",
      "expo-symbols": "~58.0.5",
 -    "expo-updates": "~58.0.22",
      "expo-video": "58.0.14",
 -    "expo-web-browser": "~58.1.0",
      "expo-widgets": "58.0.29",
-     "gt-react-native": "12.0.0-samsara.21",
+     "gt-react-native": "12.0.0",
      "pele": "catalog:",
-@@ -192,6 +186,11 @@
+@@ -192,6 +185,11 @@
          "exclude": [
            "react-native-pdf-jsi"
          ]
@@ -2866,7 +2934,7 @@ index 84795c9..46f8105 100644
    },
 diff --git a/apps/mobile/plugins/withNoGooglePlayServices.cjs b/apps/mobile/plugins/withNoGooglePlayServices.cjs
 new file mode 100644
-index 0000000..12ae369
+index 00000000..12ae3699
 --- /dev/null
 +++ b/apps/mobile/plugins/withNoGooglePlayServices.cjs
 @@ -0,0 +1,100 @@
@@ -2972,7 +3040,7 @@ index 0000000..12ae369
 +};
 diff --git a/apps/mobile/scripts/build-android-private.sh b/apps/mobile/scripts/build-android-private.sh
 new file mode 100755
-index 0000000..eeb0d6f
+index 00000000..eeb0d6ff
 --- /dev/null
 +++ b/apps/mobile/scripts/build-android-private.sh
 @@ -0,0 +1,93 @@
@@ -3070,7 +3138,7 @@ index 0000000..eeb0d6f
 +  echo "    T3CODE_ANDROID_KEYSTORE_ALIAS and T3CODE_ANDROID_KEYSTORE_PASSWORD and rerun, or use apksigner."
 +fi
 diff --git a/apps/mobile/src/App.tsx b/apps/mobile/src/App.tsx
-index b5aeae6..1bde117 100644
+index 9db2af65..a766ca3b 100644
 --- a/apps/mobile/src/App.tsx
 +++ b/apps/mobile/src/App.tsx
 @@ -5,7 +5,7 @@ import * as Linking from "expo-linking";
@@ -3082,10 +3150,10 @@ index b5aeae6..1bde117 100644
  import { AppState, Platform, StatusBar } from "react-native";
  import { GestureHandlerRootView } from "react-native-gesture-handler";
  import { KeyboardProvider } from "react-native-keyboard-controller";
-@@ -20,16 +20,11 @@ import {
+@@ -20,18 +20,14 @@ import {
    type NavigationState,
  } from "@react-navigation/native";
- import { pipe } from "effect/Function";
+ import * as Function from "effect/Function";
 -import { DEFAULT_HOSTED_APP_URL } from "@t3tools/shared/connectAuth";
  
  import { RegistryContext, useAtomValue } from "@effect/atom-react";
@@ -3093,26 +3161,32 @@ index b5aeae6..1bde117 100644
  import { ThreadArrangementHost } from "./features/threads/ThreadArrangementSheet";
  import * as Dialog from "./components/ui/Dialog";
 -import { useAuth } from "@clerk/expo";
--import { environmentCatalog } from "./connection/catalog";
+ import { scopedThreadKey } from "@t3tools/client-runtime/environment";
+ import { subscribeMovedThreadDrafts } from "@t3tools/client-runtime/state/peerLinks";
+ import { environmentCatalog } from "./connection/catalog";
 -import { AccountSheetHost } from "./features/layout/account-presentation";
 -import { CloudAuthProvider } from "./features/cloud/CloudAuthProvider";
  import { prepareNativeShowcaseCapture } from "./features/showcase/nativeShowcaseScene";
  import { installShowcaseCapture } from "./features/showcase/ShowcaseCaptureCoordinator";
  import {
-@@ -59,12 +54,9 @@ import { subscribeComposerDraftModelReconciliation } from "./state/use-composer-
- import { environmentThreadShells, foregroundReturnsAtom, threadEnvironment } from "./state/threads";
+@@ -70,8 +66,6 @@ import {
+ } from "./state/threads";
  import { environmentShell, shellCachesReadAtom } from "./state/shell";
  import { OverlayPortalHost } from "./components/ui/OverlayPortal";
 -import { useControlTheme } from "./components/ui/useControlTheme";
 -import { preloadWelcomeArt } from "./components/ui/WelcomeIntro";
- import { consumeInitialAppURL, restoreDraftLinkState, shouldHandleAppLink } from "./lib/appLinking";
+ import {
+   consumeInitialAppURL,
+   restoreDraftLinkState,
+@@ -80,7 +74,6 @@ import {
+ } from "./lib/appLinking";
  import { consumeAndroidLaunchIntent } from "./native/androidLaunchIntent";
  import { hasCloudPublicConfig } from "./features/cloud/publicConfig";
 -import { WelcomeAfterSignOut } from "./features/connection/WelcomeRouteScreen";
  import { takeScheduledTaskNewLink } from "./features/settings/scheduled-task-editor-state";
  import {
    pairingFormLinkAction,
-@@ -84,7 +76,6 @@ import {
+@@ -100,7 +93,6 @@ import {
    type FoundationHotModule,
  } from "./lib/foundation-fast-refresh";
  import {
@@ -3120,7 +3194,7 @@ index b5aeae6..1bde117 100644
    launchSplashWelcomeHeld,
    markLaunchSplashHidden,
    useLaunchSplashWelcomeHeld,
-@@ -119,11 +110,9 @@ import {
+@@ -135,12 +127,9 @@ import {
    flushRootNavigationQueue,
    linkToRootPath,
    rootNavigationRef,
@@ -3129,10 +3203,11 @@ index b5aeae6..1bde117 100644
  import { pruneNewTaskFlowStates } from "./features/threads/new-task-flow-state";
  import { pruneNewTaskBranchCheckouts } from "./features/threads/NewTaskDraftRouteScreen";
 -import { installAppUpdateChecks } from "./features/updates/app-updates";
+-import { installStoreUpdateChecks } from "./features/app-store/storeUpdate";
  import { markLaunchSettled } from "./lib/launchSettled";
  import { perfProbe } from "./features/development/perf-probe-hooks";
  
-@@ -154,13 +143,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
+@@ -171,13 +160,7 @@ function getAppStateFromPath(path: string, options: Parameters<typeof getStateFr
  }
  
  const appLinking = {
@@ -3146,16 +3221,17 @@ index b5aeae6..1bde117 100644
 +  prefixes: [Linking.createURL("/"), "t3code://", "t3code-dev://", "t3code-preview://"],
    config: { initialRouteName: "Home" },
    filter: (url: string) => shouldHandleAppLink(url, hasCloudPublicConfig()),
-   getInitialURL: async () =>
-@@ -255,7 +238,6 @@ const appServiceDisposers = [
+   ...(Platform.OS === "android" && {
+@@ -295,8 +278,6 @@ const appServiceDisposers = [
    startIncomingShareInbox(),
    installAgentNotificationNavigation(linkToAppPath),
    installAppShortcuts(linkToAppPath),
 -  installAppUpdateChecks(),
+-  installStoreUpdateChecks(),
    installShowcaseCapture(rootPathnameFromState),
  ];
  disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.hot, () => {
-@@ -265,43 +247,6 @@ disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.ho
+@@ -306,43 +287,6 @@ disposeOnFoundationReplace(typeof module === "undefined" ? undefined : module.ho
  // Cached shells are local reads that end in a fraction of this time; the limit keeps a failed
  // read, or a list that does not lay out, from holding the splash screen.
  const SPLASH_WAIT_MS = 1_500;
@@ -3199,7 +3275,7 @@ index b5aeae6..1bde117 100644
  
  function SplashScreenCoordinator({
    welcomePending = false,
-@@ -362,13 +307,11 @@ function QuickActionsLanguage() {
+@@ -401,13 +345,11 @@ function QuickActionsLanguage() {
  export default function App() {
    return (
      <RegistryContext.Provider value={appAtomRegistry}>
@@ -3218,7 +3294,7 @@ index b5aeae6..1bde117 100644
      </RegistryContext.Provider>
    );
  }
-@@ -387,7 +330,7 @@ function AppContent() {
+@@ -426,7 +368,7 @@ function AppContent() {
  
    return (
      <>
@@ -3227,7 +3303,7 @@ index b5aeae6..1bde117 100644
        <QuickActionsLanguage />
        <SubscriptionUsageCoordinator />
        <ConnectDeviceApprovalCoordinator />
-@@ -412,12 +355,10 @@ function AppContent() {
+@@ -451,12 +393,10 @@ function AppContent() {
                  />
                  <Dialog.Host />
                  <ThreadArrangementHost />
@@ -3241,7 +3317,7 @@ index b5aeae6..1bde117 100644
          </KeyboardProvider>
        </GestureHandlerRootView>
 diff --git a/apps/mobile/src/Stack.tsx b/apps/mobile/src/Stack.tsx
-index fe16885..7c072e6 100644
+index 90dbaad9..0be920c4 100644
 --- a/apps/mobile/src/Stack.tsx
 +++ b/apps/mobile/src/Stack.tsx
 @@ -51,7 +51,6 @@ import {
@@ -3257,20 +3333,24 @@ index fe16885..7c072e6 100644
  import { McpAppFullscreenScreen } from "./features/threads/McpAppFullscreenScreen";
  import { ConnectionsRouteScreen } from "./features/connection/ConnectionsRouteScreen";
 -import { WelcomeRouteScreen } from "./features/connection/WelcomeRouteScreen";
+ import { WrappedRouteScreen } from "./features/wrapped/WrappedRouteScreen";
  import { ConnectionsNewRouteScreen } from "./features/connection/ConnectionsNewRouteScreen";
  import { AddProjectDestinationRoute } from "./features/projects/AddProjectDestinationRoute";
- import {
-@@ -110,9 +108,7 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
+@@ -111,13 +109,11 @@ import { SettingsNavigationRouteScreen } from "./features/settings/SettingsNavig
  import { SettingsThreadRowsRouteScreen } from "./features/settings/SettingsThreadRowsRouteScreen";
  import { SettingsAppearanceRouteScreen } from "./features/settings/SettingsAppearanceRouteScreen";
  import { SettingsClientStorageRouteScreen } from "./features/settings/SettingsClientStorageRouteScreen";
 -import { SettingsDiagnosticsRouteScreen } from "./features/diagnostics/SettingsDiagnosticsRouteScreen";
+ import { SettingsProviderEnvironmentsRouteScreen } from "./features/settings/SettingsProviderEnvironmentsRouteScreen";
  import { SettingsProviderAccountsRouteScreen } from "./features/settings/SettingsProviderAccountsRouteScreen";
+ import { SettingsProviderModelsRouteScreen } from "./features/settings/SettingsProviderModelsRouteScreen";
+ import { SettingsProviderRouteScreen } from "./features/settings/SettingsProviderRouteScreen";
+ import { SettingsProviderSessionsRouteScreen } from "./features/settings/SettingsProviderSessionsRouteScreen";
 -import { AccountRouteScreen, AccountSheetHost } from "./features/layout/account-presentation";
- import { SettingsEnvironmentDetailRouteScreen } from "./features/settings/SettingsEnvironmentDetailRouteScreen";
+ import { SettingsAccessClientRouteScreen } from "./features/settings/access/SettingsAccessClientRouteScreen";
  import {
-   SettingsIssueTrackerRouteScreen,
-@@ -215,7 +211,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+   SettingsAccessPermissionsRouteScreen,
+@@ -243,7 +239,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    SettingsScheduledTaskBranch: msg("Base branch"),
    SettingsScheduledTaskThread: msg("Destination"),
    SettingsClientStorage: msg("Client Storage"),
@@ -3278,7 +3358,7 @@ index fe16885..7c072e6 100644
    SettingsUsageAccount: msg("Account"),
    SettingsOpenSourceLicenses: msg("Open source licenses"),
    SettingsOpenSourceLicense: msg("License notice"),
-@@ -229,7 +224,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
+@@ -257,7 +252,6 @@ const ROUTE_TITLES: Readonly<Record<string, string | Msg>> = {
    ThreadFiles: msg("Files"),
    WorkflowRun: msg({ context: "noun, page title for one workflow run" })`Run`,
    SettingsLegal: msg("Legal"),
@@ -3286,7 +3366,7 @@ index fe16885..7c072e6 100644
    Connections: msg("Environments"),
    ConnectionsNew: msg("Add Environment"),
  };
-@@ -432,11 +426,6 @@ const SETTINGS_SCREENS = {
+@@ -514,11 +508,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/client-storage",
      options: settingsPage(),
    }),
@@ -3298,7 +3378,7 @@ index fe16885..7c072e6 100644
    // These params snapshot the tap time, local filters, and freshly aggregated pools.
    // A linking path would round-trip them as URL query strings and preserve stale values.
    SettingsUsageAccount: createNativeStackScreen({
-@@ -458,16 +447,6 @@ const SETTINGS_SCREENS = {
+@@ -540,16 +529,6 @@ const SETTINGS_SCREENS = {
      linking: "settings/usage",
      options: settingsPage(),
    }),
@@ -3315,9 +3395,9 @@ index fe16885..7c072e6 100644
  };
  
  // iOS 26 header morphing requires one UINavigationBar; nested stacks make the whole screen slide.
-@@ -893,22 +872,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
-       linking: "settings/legal",
-       options: modalRoute({ header: "solid" }),
+@@ -980,22 +959,6 @@ const RootStackConfig = createWorkspaceStackNavigator({
+       linking: "wrapped",
+       options: modalRoute({ header: "none" }),
      }),
 -    Welcome: createNativeStackScreen({
 -      screen: WelcomeRouteScreen,
@@ -3338,7 +3418,7 @@ index fe16885..7c072e6 100644
      Connections: createNativeStackScreen({
        screen: ConnectionsRouteScreen,
        linking: "connections",
-@@ -941,7 +904,6 @@ function GuardedScreenLayout(props: {
+@@ -1028,7 +991,6 @@ function GuardedScreenLayout(props: {
        )}
      >
        {props.children}
@@ -3346,7 +3426,7 @@ index fe16885..7c072e6 100644
      </RenderErrorBoundary>
    );
  }
-@@ -972,14 +934,6 @@ registerPresentedRoutes(
+@@ -1059,14 +1021,6 @@ registerPresentedRoutes(
    }),
  );
  
@@ -3362,7 +3442,7 @@ index fe16885..7c072e6 100644
    const { width, height } = useWindowDimensions();
    const nativeMetrics = useNativeLayoutMetrics();
 diff --git a/apps/mobile/src/components/RenderErrorBoundary.tsx b/apps/mobile/src/components/RenderErrorBoundary.tsx
-index e052e33..270cf31 100644
+index e052e333..270cf313 100644
 --- a/apps/mobile/src/components/RenderErrorBoundary.tsx
 +++ b/apps/mobile/src/components/RenderErrorBoundary.tsx
 @@ -1,4 +1,3 @@
@@ -3384,7 +3464,7 @@ index e052e33..270cf31 100644
  
 diff --git a/apps/mobile/src/features/agent-awareness/capabilities.ts b/apps/mobile/src/features/agent-awareness/capabilities.ts
 deleted file mode 100644
-index e439c89..0000000
+index e439c897..00000000
 --- a/apps/mobile/src/features/agent-awareness/capabilities.ts
 +++ /dev/null
 @@ -1,9 +0,0 @@
@@ -3399,7 +3479,7 @@ index e439c89..0000000
 -}
 diff --git a/apps/mobile/src/features/agent-awareness/liveActivityPreferences.test.ts b/apps/mobile/src/features/agent-awareness/liveActivityPreferences.test.ts
 deleted file mode 100644
-index 7282fbe..0000000
+index 166c5849..00000000
 --- a/apps/mobile/src/features/agent-awareness/liveActivityPreferences.test.ts
 +++ /dev/null
 @@ -1,158 +0,0 @@
@@ -3409,7 +3489,7 @@ index 7282fbe..0000000
 -import * as Option from "effect/Option";
 -import * as Effect from "effect/Effect";
 -import * as Layer from "effect/Layer";
--import type { EnvironmentId } from "@t3tools/contracts";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import { ManagedRelay } from "@t3tools/client-runtime/relay";
 -
 -import type { SavedRemoteConnection } from "../../lib/connection";
@@ -3563,14 +3643,14 @@ index 7282fbe..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/liveActivityPreferences.ts b/apps/mobile/src/features/agent-awareness/liveActivityPreferences.ts
 deleted file mode 100644
-index a8cbe09..0000000
+index 67f2135c..00000000
 --- a/apps/mobile/src/features/agent-awareness/liveActivityPreferences.ts
 +++ /dev/null
 @@ -1,109 +0,0 @@
 -import * as Effect from "effect/Effect";
 -import * as Result from "effect/Result";
 -import * as Schema from "effect/Schema";
--import type { EnvironmentId } from "@t3tools/contracts";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -
 -import type { SavedRemoteConnection } from "../../lib/connection";
 -import type { CloudEnvironmentLinkError } from "../cloud/linkEnvironment";
@@ -3678,7 +3758,7 @@ index a8cbe09..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/notificationPermissions.ts b/apps/mobile/src/features/agent-awareness/notificationPermissions.ts
 deleted file mode 100644
-index 5e86d1d..0000000
+index 5e86d1dd..00000000
 --- a/apps/mobile/src/features/agent-awareness/notificationPermissions.ts
 +++ /dev/null
 @@ -1,90 +0,0 @@
@@ -3774,10 +3854,11 @@ index 5e86d1d..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/registrationPayload.ts b/apps/mobile/src/features/agent-awareness/registrationPayload.ts
 deleted file mode 100644
-index 0ce8659..0000000
+index a2a7bbf9..00000000
 --- a/apps/mobile/src/features/agent-awareness/registrationPayload.ts
 +++ /dev/null
-@@ -1,58 +0,0 @@
+@@ -1,56 +0,0 @@
+-import { resolveThreadAlertKinds } from "@t3tools/client-runtime/state/thread-alert-kinds";
 -import type { RelayDeviceRegistrationRequest } from "@t3tools/contracts/relay";
 -
 -import type { Preferences } from "../../persistence/mobile-preferences";
@@ -3829,16 +3910,13 @@ index 0ce8659..0000000
 -    preferences: {
 -      liveActivitiesEnabled,
 -      notificationsEnabled: pushAvailable && input.notificationsEnabled,
--      notifyOnApproval: true,
--      notifyOnInput: true,
--      notifyOnCompletion: input.preferences.notificationsOnlyWhenNeeded !== true,
--      notifyOnFailure: true,
+-      ...resolveThreadAlertKinds(input.preferences.notificationsOnlyWhenNeeded === true),
 -    },
 -  };
 -}
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 deleted file mode 100644
-index 73298f8..0000000
+index 12c8f002..00000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.test.ts
 +++ /dev/null
 @@ -1,857 +0,0 @@
@@ -3854,10 +3932,10 @@ index 73298f8..0000000
 -import * as Exit from "effect/Exit";
 -import * as Fiber from "effect/Fiber";
 -import * as Layer from "effect/Layer";
--import { FetchHttpClient } from "effect/http";
+-import * as FetchHttpClient from "effect/http/FetchHttpClient";
 -import { ManagedRelay } from "@t3tools/client-runtime/relay";
 -
--import type { EnvironmentId, ThreadId } from "@t3tools/contracts";
+-import type { EnvironmentId, ThreadId } from "@t3tools/contracts/baseSchemas";
 -import type { RelayAgentActivityAggregateState } from "@t3tools/contracts/relay";
 -import { verifyDpopProof } from "@t3tools/shared/dpop";
 -import * as Dpop from "../cloud/dpop";
@@ -4701,7 +4779,7 @@ index 73298f8..0000000
 -});
 diff --git a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts b/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 deleted file mode 100644
-index 71f4b8a..0000000
+index e8f5ba28..00000000
 --- a/apps/mobile/src/features/agent-awareness/remoteRegistration.ts
 +++ /dev/null
 @@ -1,1225 +0,0 @@
@@ -4718,7 +4796,7 @@ index 71f4b8a..0000000
 -import * as Semaphore from "effect/Semaphore";
 -import { AppState, Platform } from "react-native";
 -import { getMessages, msg } from "gt-react-native";
--import type { EnvironmentId } from "@t3tools/contracts";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import {
 -  type RelayDeviceRegistrationRequest,
 -  type RelayAgentActivitySnapshotResponse,
@@ -5930,9 +6008,103 @@ index 71f4b8a..0000000
 -    yield* refreshWidget;
 -  }
 -});
+diff --git a/apps/mobile/src/features/app-store/reviewPrompt.ts b/apps/mobile/src/features/app-store/reviewPrompt.ts
+index 91ab677c..c7df8680 100644
+--- a/apps/mobile/src/features/app-store/reviewPrompt.ts
++++ b/apps/mobile/src/features/app-store/reviewPrompt.ts
+@@ -1,22 +1,9 @@
+ import { createReviewPrompt } from "@t3tools/client-runtime/app-store";
+-import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
+-import * as AsyncResult from "effect/reactivity/AsyncResult";
+-import * as StoreReview from "expo-store-review";
+-
+-import { appAtomRegistry } from "../../state/atom-registry";
+-import { mobilePreferencesAtom, saveMobilePreferences } from "../../state/preferences";
+ 
++// Privacy build: no store review prompts (expo-store-review pulls Google Play's review library on
++// Android, and this build is not distributed through either store). The history is never saved.
+ export const reviewPrompt = createReviewPrompt({
+-  load: () => {
+-    const preferences = appAtomRegistry.get(mobilePreferencesAtom);
+-    return AsyncResult.isSuccess(preferences)
+-      ? (preferences.value.reviewPrompt ?? null)
+-      : undefined;
+-  },
+-  save: (history) => {
+-    void runAtomCommand(appAtomRegistry, saveMobilePreferences, { reviewPrompt: history });
+-  },
+-  requestReview: async () => {
+-    if (await StoreReview.isAvailableAsync()) await StoreReview.requestReview();
+-  },
++  load: () => undefined,
++  save: () => {},
++  requestReview: async () => {},
+ });
+diff --git a/apps/mobile/src/features/app-store/storeUpdate.ts b/apps/mobile/src/features/app-store/storeUpdate.ts
+index c5b1c5e0..00befba5 100644
+--- a/apps/mobile/src/features/app-store/storeUpdate.ts
++++ b/apps/mobile/src/features/app-store/storeUpdate.ts
+@@ -1,51 +1,22 @@
+-import {
+-  createHourlyCheck,
+-  fetchAppStoreUpdate,
+-  storePageUrl,
+-} from "@t3tools/client-runtime/app-store";
++import { storePageUrl } from "@t3tools/client-runtime/app-store";
+ import * as Atom from "effect/reactivity/Atom";
+-import { requireNativeModule } from "expo";
+-import * as Application from "expo-application";
+ import { Platform } from "react-native";
+ 
+-import { subscribeAppActive } from "../../lib/appState";
+-import { whenLaunchSettled } from "../../lib/launchSettled";
+ import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
+-import { appAtomRegistry } from "../../state/atom-registry";
++
++// Privacy build: no App Store (iTunes lookup) or Google Play in-app update checks. This build is
++// not distributed through either store, so the update atom stays empty and nothing is fetched.
+ 
+ export const storePlatform = Platform.OS === "ios" ? "ios" : "android";
+ 
+-/** The newer store release this device can install, or null. */
++/** The newer store release this device can install. Always null in this build. */
+ export const storeUpdateAtom = Atom.make<string | null>(null).pipe(
+   Atom.keepAlive,
+   Atom.withLabel("mobile:store-update"),
+ );
+ 
+-async function readStoreUpdate(): Promise<string | null> {
+-  if (Platform.OS === "android") {
+-    const playStore = requireNativeModule<{ readVersionCode: () => Promise<number | null> }>(
+-      "T3StoreUpdate",
+-    );
+-    const versionCode = await playStore.readVersionCode();
+-    return versionCode === null ? null : String(versionCode);
+-  }
+-  // The binary's own version: an over-the-air update can change the one in the Expo config.
+-  const { applicationId, nativeApplicationVersion } = Application;
+-  if (applicationId === null || nativeApplicationVersion === null) return null;
+-  return fetchAppStoreUpdate({
+-    bundleId: applicationId,
+-    appVersion: nativeApplicationVersion,
+-    osVersion: String(Platform.Version),
+-  });
+-}
+-
+ export function installStoreUpdateChecks(): () => void {
+-  const check = createHourlyCheck(async () => {
+-    appAtomRegistry.set(storeUpdateAtom, await readStoreUpdate());
+-  });
+-  const checkAfterLaunch = () => void whenLaunchSettled().then(check);
+-  checkAfterLaunch();
+-  return subscribeAppActive(checkAfterLaunch);
++  return () => {};
+ }
+ 
+ export function openStorePage(): void {
 diff --git a/apps/mobile/src/features/cloud/AccountView.tsx b/apps/mobile/src/features/cloud/AccountView.tsx
 deleted file mode 100644
-index 5de9bba..0000000
+index 5de9bbad..00000000
 --- a/apps/mobile/src/features/cloud/AccountView.tsx
 +++ /dev/null
 @@ -1,50 +0,0 @@
@@ -5988,7 +6160,7 @@ index 5de9bba..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/CloudAuthProvider.test.ts b/apps/mobile/src/features/cloud/CloudAuthProvider.test.ts
 deleted file mode 100644
-index 5932518..0000000
+index 59325187..00000000
 --- a/apps/mobile/src/features/cloud/CloudAuthProvider.test.ts
 +++ /dev/null
 @@ -1,111 +0,0 @@
@@ -6105,7 +6277,7 @@ index 5932518..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/CloudAuthProvider.tsx b/apps/mobile/src/features/cloud/CloudAuthProvider.tsx
 deleted file mode 100644
-index 1e62974..0000000
+index 1e629748..00000000
 --- a/apps/mobile/src/features/cloud/CloudAuthProvider.tsx
 +++ /dev/null
 @@ -1,41 +0,0 @@
@@ -6152,7 +6324,7 @@ index 1e62974..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/ConnectOnboardingRouteScreen.tsx b/apps/mobile/src/features/cloud/ConnectOnboardingRouteScreen.tsx
 deleted file mode 100644
-index 49bcc00..0000000
+index 49bcc00e..00000000
 --- a/apps/mobile/src/features/cloud/ConnectOnboardingRouteScreen.tsx
 +++ /dev/null
 @@ -1,123 +0,0 @@
@@ -6281,10 +6453,10 @@ index 49bcc00..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/HostRequestsSection.tsx b/apps/mobile/src/features/cloud/HostRequestsSection.tsx
 deleted file mode 100644
-index cc2d1b6..0000000
+index 5793198e..00000000
 --- a/apps/mobile/src/features/cloud/HostRequestsSection.tsx
 +++ /dev/null
-@@ -1,146 +0,0 @@
+@@ -1,147 +0,0 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import {
 -  hostRequestObservedLabel,
@@ -6303,7 +6475,7 @@ index cc2d1b6..0000000
 -import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 -import * as Dialog from "../../components/ui/Dialog";
 -import { useNowMinuteMs } from "../../lib/clock";
--import { relativeTime } from "../../lib/time";
+-import { formatRelativeTimeSentence, requestedAgo } from "@t3tools/client-runtime/relative-time";
 -import { useAtomCommand } from "../../state/use-atom-command";
 -import {
 -  decideManagedRelayHostRequestCommand,
@@ -6339,8 +6511,8 @@ index cc2d1b6..0000000
 -
 -  return (
 -    <>
--      <Text className="min-h-4 border-b border-clerk-border px-6 pt-8 pb-4 text-xs font-medium tracking-[0.3px] text-clerk-foreground-muted uppercase">
--        {gt`Machines waiting to join`}
+-      <Text className="min-h-4 border-b border-clerk-border px-6 pt-8 pb-4 text-xs font-medium tracking-[0.3px] text-clerk-foreground-muted">
+-        {gt`Machines waiting to join`.toUpperCase()}
 -      </Text>
 -      {requests.error ? (
 -        <View className="flex-row items-center gap-3 border-b border-clerk-border px-6 py-4">
@@ -6358,6 +6530,7 @@ index cc2d1b6..0000000
 -        const code = verifiedHostRequestCode(request);
 -        const observed = hostRequestObservedLabel(request);
 -        const { hostName, platform, arch, version } = request.reported;
+-        const requested = formatRelativeTimeSentence(request.createdAt, requestedAgo, m, now);
 -        const busy = pendingId !== null;
 -        return (
 -          <View
@@ -6376,9 +6549,9 @@ index cc2d1b6..0000000
 -                {gt`Seen from ${{ observed }}`}
 -              </Text>
 -            ) : null}
--            <Text className="text-sm text-clerk-foreground-muted">
--              {gt`Requested ${{ time: relativeTime(request.createdAt, now, m) }}`}
--            </Text>
+-            {requested ? (
+-              <Text className="text-sm text-clerk-foreground-muted">{requested}</Text>
+-            ) : null}
 -            {code ? (
 -              <>
 -                <Text selectable className="pt-1 font-mono text-base text-clerk-foreground">
@@ -6433,7 +6606,7 @@ index cc2d1b6..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx b/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 deleted file mode 100644
-index 070eeb3..0000000
+index c736a0c7..00000000
 --- a/apps/mobile/src/features/cloud/T3ConnectProfilePage.tsx
 +++ /dev/null
 @@ -1,301 +0,0 @@
@@ -6445,7 +6618,7 @@ index 070eeb3..0000000
 -  squashAtomCommandFailure,
 -} from "@t3tools/client-runtime/state/runtime";
 -import type { MenuAction } from "@react-native-menu/menu";
--import type { EnvironmentId } from "@t3tools/contracts";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import type { RelayClientEnvironmentRecord } from "@t3tools/contracts/relay";
 -import { type ReactNode, useRef, useState } from "react";
 -import { Pressable, ScrollView, Text, View } from "react-native";
@@ -6698,8 +6871,8 @@ index 070eeb3..0000000
 -
 -function ClerkSectionHeader(props: { readonly children: string }) {
 -  return (
--    <Text className="min-h-4 border-b border-clerk-border px-6 pt-8 pb-4 text-xs font-medium tracking-[0.3px] text-clerk-foreground-muted uppercase">
--      {props.children}
+-    <Text className="min-h-4 border-b border-clerk-border px-6 pt-8 pb-4 text-xs font-medium tracking-[0.3px] text-clerk-foreground-muted">
+-      {props.children.toUpperCase()}
 -    </Text>
 -  );
 -}
@@ -6740,7 +6913,7 @@ index 070eeb3..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/cloud-drafts.ts b/apps/mobile/src/features/cloud/cloud-drafts.ts
 deleted file mode 100644
-index 647e6ea..0000000
+index 647e6ea0..00000000
 --- a/apps/mobile/src/features/cloud/cloud-drafts.ts
 +++ /dev/null
 @@ -1,62 +0,0 @@
@@ -6808,7 +6981,7 @@ index 647e6ea..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/cloudAccountService.ts b/apps/mobile/src/features/cloud/cloudAccountService.ts
 deleted file mode 100644
-index aa7bff1..0000000
+index aa7bff16..00000000
 --- a/apps/mobile/src/features/cloud/cloudAccountService.ts
 +++ /dev/null
 @@ -1,108 +0,0 @@
@@ -6922,7 +7095,7 @@ index aa7bff1..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/connectOnboarding.test.ts b/apps/mobile/src/features/cloud/connectOnboarding.test.ts
 deleted file mode 100644
-index 8d5bdaa..0000000
+index 8d5bdaa5..00000000
 --- a/apps/mobile/src/features/cloud/connectOnboarding.test.ts
 +++ /dev/null
 @@ -1,48 +0,0 @@
@@ -6976,7 +7149,7 @@ index 8d5bdaa..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/connectOnboarding.ts b/apps/mobile/src/features/cloud/connectOnboarding.ts
 deleted file mode 100644
-index 1be4cee..0000000
+index 1be4cee1..00000000
 --- a/apps/mobile/src/features/cloud/connectOnboarding.ts
 +++ /dev/null
 @@ -1,46 +0,0 @@
@@ -7028,7 +7201,7 @@ index 1be4cee..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/connectOnboardingOptOut.ts b/apps/mobile/src/features/cloud/connectOnboardingOptOut.ts
 deleted file mode 100644
-index ac32844..0000000
+index ac32844c..00000000
 --- a/apps/mobile/src/features/cloud/connectOnboardingOptOut.ts
 +++ /dev/null
 @@ -1,19 +0,0 @@
@@ -7053,7 +7226,7 @@ index ac32844..0000000
 -}
 diff --git a/apps/mobile/src/features/cloud/linkEnvironment.test.ts b/apps/mobile/src/features/cloud/linkEnvironment.test.ts
 deleted file mode 100644
-index 9815657..0000000
+index f62709cc..00000000
 --- a/apps/mobile/src/features/cloud/linkEnvironment.test.ts
 +++ /dev/null
 @@ -1,313 +0,0 @@
@@ -7063,7 +7236,7 @@ index 9815657..0000000
 -import * as Option from "effect/Option";
 -import * as SubscriptionRef from "effect/SubscriptionRef";
 -import * as Layer from "effect/Layer";
--import { EnvironmentId } from "@t3tools/contracts";
+-import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import { RelayMobileClientId } from "@t3tools/contracts/relay";
 -import {
 -  EnvironmentSupervisor,
@@ -7073,7 +7246,7 @@ index 9815657..0000000
 -} from "@t3tools/client-runtime/connection";
 -import { ManagedRelay } from "@t3tools/client-runtime/relay";
 -import { layerRemoteHttpClient, type RpcSession } from "@t3tools/client-runtime/rpc";
--import { HttpClient } from "effect/http";
+-import * as HttpClient from "effect/http/HttpClient";
 -
 -import * as MobileStorage from "../../persistence/mobile-storage";
 -
@@ -7372,7 +7545,7 @@ index 9815657..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/linkEnvironment.ts b/apps/mobile/src/features/cloud/linkEnvironment.ts
 deleted file mode 100644
-index 0f089a4..0000000
+index 48f04262..00000000
 --- a/apps/mobile/src/features/cloud/linkEnvironment.ts
 +++ /dev/null
 @@ -1,349 +0,0 @@
@@ -7380,15 +7553,15 @@ index 0f089a4..0000000
 -import * as Option from "effect/Option";
 -import * as SubscriptionRef from "effect/SubscriptionRef";
 -import * as Schema from "effect/Schema";
--import type { HttpClientResponse } from "effect/http";
+-import type * as HttpClientResponse from "effect/http/HttpClientResponse";
 -import {
--  EnvironmentCloudEndpointUnavailableError,
 -  EnvironmentHttpBadRequestError,
 -  EnvironmentHttpConflictError,
 -  EnvironmentHttpForbiddenError,
 -  EnvironmentHttpInternalServerError,
 -  EnvironmentHttpUnauthorizedError,
--} from "@t3tools/contracts";
+-} from "@t3tools/contracts/environmentConnectHttp";
+-import { EnvironmentCloudEndpointUnavailableError } from "@t3tools/contracts/environmentHttp";
 -import {
 -  RelayOkResponse,
 -  type RelayEnvironmentLinkResponse as RelayEnvironmentLinkResponseType,
@@ -7727,10 +7900,10 @@ index 0f089a4..0000000
 -});
 diff --git a/apps/mobile/src/features/cloud/managedRelayState.ts b/apps/mobile/src/features/cloud/managedRelayState.ts
 deleted file mode 100644
-index f8d9658..0000000
+index e9842080..00000000
 --- a/apps/mobile/src/features/cloud/managedRelayState.ts
 +++ /dev/null
-@@ -1,99 +0,0 @@
+@@ -1,100 +0,0 @@
 -import { useAtomValue } from "@effect/atom-react";
 -import {
 -  createManagedRelayQueryManager,
@@ -7743,9 +7916,10 @@ index f8d9658..0000000
 -  createRuntimeCommand,
 -  runAtomCommand,
 -} from "@t3tools/client-runtime/state/runtime";
--import type { EnvironmentId } from "@t3tools/contracts";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import type { RelayClientEnvironmentRecord, RelayHostRequest } from "@t3tools/contracts/relay";
--import { AsyncResult, Atom } from "effect/reactivity";
+-import * as AsyncResult from "effect/reactivity/AsyncResult";
+-import * as Atom from "effect/reactivity/Atom";
 -
 -import * as Runtime from "../../lib/runtime";
 -import { appAtomRegistry } from "../../state/atom-registry";
@@ -7831,7 +8005,7 @@ index f8d9658..0000000
 -  return { ...snapshot, accountId, refresh };
 -}
 diff --git a/apps/mobile/src/features/cloud/publicConfig.ts b/apps/mobile/src/features/cloud/publicConfig.ts
-index a91a802..8990adb 100644
+index a91a8024..8990adbb 100644
 --- a/apps/mobile/src/features/cloud/publicConfig.ts
 +++ b/apps/mobile/src/features/cloud/publicConfig.ts
 @@ -1,105 +1,17 @@
@@ -7948,7 +8122,7 @@ index a91a802..8990adb 100644
 +  return false;
  }
 diff --git a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
-index a7b81c8..38aa2e3 100644
+index 64b88199..246093d3 100644
 --- a/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 +++ b/apps/mobile/src/features/connection/CloudEnvironmentRows.tsx
 @@ -2,7 +2,6 @@ import { T, useGT, useMessages } from "gt-react-native";
@@ -7992,7 +8166,7 @@ index a7b81c8..38aa2e3 100644
  
  function ConnectedOnlyCloudEnvironmentRows(props: CloudEnvironmentRowsProps) {
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
-index 147f117..6a27b45 100644
+index 147f1174..6a27b45c 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.test.tsx
 @@ -43,7 +43,6 @@ vi.mock("@react-navigation/native", () => ({
@@ -8025,7 +8199,7 @@ index 147f117..6a27b45 100644
    autoConnectReport: () => ({ connecting: false, error: null }),
    devAutoConnectAttemptAtom: {},
 diff --git a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
-index a07c1e9..30cbbd6 100644
+index d06e723b..3290d620 100644
 --- a/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
 +++ b/apps/mobile/src/features/connection/ConnectionsNewRouteScreen.tsx
 @@ -1,22 +1,13 @@
@@ -8045,7 +8219,7 @@ index a07c1e9..30cbbd6 100644
 -  type StaticScreenProps,
 -} from "@react-navigation/native";
 +import { StackActions, useNavigation, type StaticScreenProps } from "@react-navigation/native";
- import type { EnvironmentId } from "@t3tools/contracts";
+ import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
  import { useAtomValue } from "@effect/atom-react";
 -import { useEffect, useRef, useState } from "react";
 -import { Linking, Pressable, StyleSheet, View } from "react-native";
@@ -8319,7 +8493,7 @@ index a07c1e9..30cbbd6 100644
    ...inputProps
 diff --git a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx b/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
 deleted file mode 100644
-index 93c9e23..0000000
+index 93c9e230..00000000
 --- a/apps/mobile/src/features/connection/WelcomeRouteScreen.tsx
 +++ /dev/null
 @@ -1,240 +0,0 @@
@@ -8565,7 +8739,7 @@ index 93c9e23..0000000
 -}
 diff --git a/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx b/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
 new file mode 100644
-index 0000000..07e4ae8
+index 00000000..07e4ae83
 --- /dev/null
 +++ b/apps/mobile/src/features/connection/usePairingQrScanner.android.tsx
 @@ -0,0 +1,44 @@
@@ -8615,7 +8789,7 @@ index 0000000..07e4ae8
 +}
 diff --git a/apps/mobile/src/features/connection/usePairingQrScanner.tsx b/apps/mobile/src/features/connection/usePairingQrScanner.tsx
 new file mode 100644
-index 0000000..27cb5cf
+index 00000000..27cb5cf6
 --- /dev/null
 +++ b/apps/mobile/src/features/connection/usePairingQrScanner.tsx
 @@ -0,0 +1,60 @@
@@ -8681,10 +8855,10 @@ index 0000000..27cb5cf
 +}
 diff --git a/apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx b/apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx
 deleted file mode 100644
-index e0d30a3..0000000
+index a58a1928..00000000
 --- a/apps/mobile/src/features/diagnostics/SettingsDiagnosticsRouteScreen.tsx
 +++ /dev/null
-@@ -1,264 +0,0 @@
+@@ -1,265 +0,0 @@
 -import { AppActivityIndicator } from "../../components/ui/AppActivityIndicator";
 -import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
 -import * as Application from "expo-application";
@@ -8693,7 +8867,8 @@ index e0d30a3..0000000
 -import { useAtomValue } from "@effect/atom-react";
 -import * as Effect from "effect/Effect";
 -import * as Schema from "effect/Schema";
--import { AsyncResult, Atom } from "effect/reactivity";
+-import * as AsyncResult from "effect/reactivity/AsyncResult";
+-import * as Atom from "effect/reactivity/Atom";
 -import { T, useGT } from "gt-react-native";
 -import { useState } from "react";
 -import { View } from "react-native";
@@ -8951,15 +9126,16 @@ index e0d30a3..0000000
 -}
 diff --git a/apps/mobile/src/features/diagnostics/crash-log-model.ts b/apps/mobile/src/features/diagnostics/crash-log-model.ts
 deleted file mode 100644
-index 1929863..0000000
+index 6ff87733..00000000
 --- a/apps/mobile/src/features/diagnostics/crash-log-model.ts
 +++ /dev/null
-@@ -1,63 +0,0 @@
+@@ -1,106 +0,0 @@
 -export interface UpdatesLogEntryLike {
 -  readonly timestamp: number;
 -  readonly message: string;
 -  readonly code: string;
 -  readonly level: string;
+-  readonly stacktrace?: ReadonlyArray<string>;
 -}
 -
 -export interface StartupCrashRecord {
@@ -8969,7 +9145,15 @@ index 1929863..0000000
 -  readonly detail: string;
 -}
 -
+-// expo-updates words the same crash differently per platform. iOS writes one entry.
 -const FATAL_PREFIX = "ErrorRecovery fatal exception: ";
+-// Android writes the exception first, then the crash if it could not fall back to another update.
+-const ANDROID_EXCEPTION_PREFIX = "ErrorRecovery: exception encountered: ";
+-const ANDROID_RECOVERY_START_MESSAGE =
+-  "UpdatesErrorRecovery: attempting to fetch a new update, waiting";
+-const ANDROID_CRASH_MESSAGE = "UpdatesErrorRecovery: could not recover from error, crashing";
+-const ANDROID_NOT_READY_PREFIX = "[runtime not ready]: ";
+-const ANDROID_STACK_SEPARATOR = ", stack:\n";
 -const DESCRIPTION_PREFIX = "Description: ";
 -const UNHANDLED_PREFIX = "Unhandled JS Exception: ";
 -
@@ -8977,7 +9161,25 @@ index 1929863..0000000
 -  entries: ReadonlyArray<UpdatesLogEntryLike>,
 -): ReadonlyArray<StartupCrashRecord> {
 -  const records: StartupCrashRecord[] = [];
+-  let latestException: UpdatesLogEntryLike | undefined;
+-  // Android crashes with the exception that started recovery, even if others followed it.
+-  let primaryException: UpdatesLogEntryLike | undefined;
 -  for (const entry of entries) {
+-    if (entry.message.startsWith(ANDROID_EXCEPTION_PREFIX)) {
+-      latestException = entry;
+-      continue;
+-    }
+-    if (entry.message === ANDROID_RECOVERY_START_MESSAGE) {
+-      primaryException = latestException;
+-      continue;
+-    }
+-    if (entry.message === ANDROID_CRASH_MESSAGE) {
+-      const exception = primaryException ?? latestException;
+-      if (exception) records.push(androidCrashRecord(entry.timestamp, exception));
+-      latestException = undefined;
+-      primaryException = undefined;
+-      continue;
+-    }
 -    if (entry.code !== "JSRuntimeError" || !entry.message.startsWith(FATAL_PREFIX)) continue;
 -    const body = entry.message.slice(FATAL_PREFIX.length);
 -    const lines = body.split("\n");
@@ -8994,6 +9196,22 @@ index 1929863..0000000
 -    records.push({ timestamp: entry.timestamp, description, frames, detail: body.trim() });
 -  }
 -  return records.sort((left, right) => right.timestamp - left.timestamp);
+-}
+-
+-function androidCrashRecord(timestamp: number, exception: UpdatesLogEntryLike): StartupCrashRecord {
+-  const body = exception.message.slice(ANDROID_EXCEPTION_PREFIX.length);
+-  const [message = "", jsStack = ""] = body.split(ANDROID_STACK_SEPARATOR);
+-  const description = message.startsWith(ANDROID_NOT_READY_PREFIX)
+-    ? message.slice(ANDROID_NOT_READY_PREFIX.length)
+-    : message;
+-  const nativeFrames = exception.stacktrace ?? [];
+-  return {
+-    timestamp,
+-    description,
+-    // For a JS error the native stack only shows React Native reporting it.
+-    frames: jsStack === "" ? nativeFrames : jsStack.trim().split("\n"),
+-    detail: [body.trim(), ...nativeFrames].join("\n"),
+-  };
 -}
 -
 -function compactFrame(line: string): string {
@@ -9020,11 +9238,11 @@ index 1929863..0000000
 -}
 diff --git a/apps/mobile/src/features/layout/account-presentation.android.tsx b/apps/mobile/src/features/layout/account-presentation.android.tsx
 deleted file mode 100644
-index 2a5c3a5..0000000
+index 897deb12..00000000
 --- a/apps/mobile/src/features/layout/account-presentation.android.tsx
 +++ /dev/null
 @@ -1,22 +0,0 @@
--import { Atom } from "effect/reactivity";
+-import * as Atom from "effect/reactivity/Atom";
 -import { useNavigation } from "@react-navigation/native";
 -
 -import { rootNavigationRef } from "../../lib/rootNavigation";
@@ -9048,7 +9266,7 @@ index 2a5c3a5..0000000
 -}
 diff --git a/apps/mobile/src/features/layout/account-presentation.tsx b/apps/mobile/src/features/layout/account-presentation.tsx
 deleted file mode 100644
-index 04542fe..0000000
+index f122c64b..00000000
 --- a/apps/mobile/src/features/layout/account-presentation.tsx
 +++ /dev/null
 @@ -1,77 +0,0 @@
@@ -9058,7 +9276,7 @@ index 04542fe..0000000
 -import { View } from "react-native";
 -import { FormSheet } from "react-native-screens";
 -import { useResolveClassNames } from "uniwind";
--import { Atom } from "effect/reactivity";
+-import * as Atom from "effect/reactivity/Atom";
 -
 -import { appAtomRegistry } from "../../state/atom-registry";
 -import { AccountView } from "../cloud/AccountView";
@@ -9131,12 +9349,12 @@ index 04542fe..0000000
 -}
 diff --git a/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx b/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx
 deleted file mode 100644
-index 59f4fd6..0000000
+index 3508a690..00000000
 --- a/apps/mobile/src/features/observability/ConnectionTracesSwitch.tsx
 +++ /dev/null
 @@ -1,63 +0,0 @@
 -import { useAtomValue } from "@effect/atom-react";
--import { AsyncResult } from "effect/reactivity";
+-import * as AsyncResult from "effect/reactivity/AsyncResult";
 -import { useGT } from "gt-react-native";
 -import { useState } from "react";
 -
@@ -9200,7 +9418,7 @@ index 59f4fd6..0000000
 -}
 diff --git a/apps/mobile/src/features/observability/diagnosticsSetting.ts b/apps/mobile/src/features/observability/diagnosticsSetting.ts
 deleted file mode 100644
-index 175a45a..0000000
+index 175a45a0..00000000
 --- a/apps/mobile/src/features/observability/diagnosticsSetting.ts
 +++ /dev/null
 @@ -1,19 +0,0 @@
@@ -9225,7 +9443,7 @@ index 175a45a..0000000
 -  });
 diff --git a/apps/mobile/src/features/observability/observe.ts b/apps/mobile/src/features/observability/observe.ts
 deleted file mode 100644
-index fbbb5e2..0000000
+index fbbb5e22..00000000
 --- a/apps/mobile/src/features/observability/observe.ts
 +++ /dev/null
 @@ -1,63 +0,0 @@
@@ -9294,7 +9512,7 @@ index fbbb5e2..0000000
 -}
 diff --git a/apps/mobile/src/features/observability/tracing.test.ts b/apps/mobile/src/features/observability/tracing.test.ts
 deleted file mode 100644
-index 404d8e8..0000000
+index 404d8e88..00000000
 --- a/apps/mobile/src/features/observability/tracing.test.ts
 +++ /dev/null
 @@ -1,68 +0,0 @@
@@ -9368,7 +9586,7 @@ index 404d8e8..0000000
 -});
 diff --git a/apps/mobile/src/features/observability/tracing.ts b/apps/mobile/src/features/observability/tracing.ts
 deleted file mode 100644
-index 690fe34..0000000
+index 432318cd..00000000
 --- a/apps/mobile/src/features/observability/tracing.ts
 +++ /dev/null
 @@ -1,61 +0,0 @@
@@ -9421,7 +9639,7 @@ index 690fe34..0000000
 -      client: `mobile-${resource.appVariant}`,
 -      attributes: channel && releaseResourceAttributes(channel),
 -    },
--    { isEnabled: connectionTracesEnabled },
+-    { consent: RelayTracing.makeConsent(connectionTracesEnabled) },
 -  );
 -}
 -
@@ -9434,10 +9652,12 @@ index 690fe34..0000000
 -      : "unknown",
 -});
 diff --git a/apps/mobile/src/features/settings/SettingsAboutRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsAboutRouteScreen.tsx
-index 6cb99a7..bc8e120 100644
+index 80229edb..bc8e120c 100644
 --- a/apps/mobile/src/features/settings/SettingsAboutRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsAboutRouteScreen.tsx
-@@ -1,22 +1,11 @@
+@@ -1,26 +1,11 @@
+-import { useAtomValue } from "@effect/atom-react";
+-import { storeReviewUrl } from "@t3tools/client-runtime/app-store";
  import { T, useGT } from "gt-react-native";
 -import * as Dialog from "../../components/ui/Dialog";
  import { ScreenScrollView as ScrollView } from "../../components/ui/ScreenScrollView";
@@ -9451,7 +9671,9 @@ index 6cb99a7..bc8e120 100644
  
  import { AppText as Text } from "../../components/ui/AppText";
  import { SymbolView } from "../../components/ui/AppSymbol";
+-import { tryOpenExternalUrl } from "../../lib/openExternalUrl";
 -import { useDeadlinePassed } from "../../lib/clock";
+-import { openStorePage, storePlatform, storeUpdateAtom } from "../app-store/storeUpdate";
 -import {
 -  type AppUpdateCheckState,
 -  isAppUpdateCheckAvailable,
@@ -9461,7 +9683,7 @@ index 6cb99a7..bc8e120 100644
  import { SettingsRow } from "./components/SettingsRow";
  import { SettingsSection } from "./components/SettingsSection";
  import { SettingsScreen } from "./components/SettingsScreen";
-@@ -42,113 +31,34 @@ export function SettingsAboutRouteScreen() {
+@@ -46,126 +31,34 @@ export function SettingsAboutRouteScreen() {
  
  function AppSettingsSection() {
    const gt = useGT();
@@ -9473,6 +9695,7 @@ index 6cb99a7..bc8e120 100644
 -  const confirmationExpired = useDeadlinePassed(checkState.settledUntil);
 -  const updateState =
 -    checkState.state === "current" && confirmationExpired ? "idle" : checkState.state;
+-  const storeUpdate = useAtomValue(storeUpdateAtom);
 -  const updateInFlight = useRef(false);
 -  const hiddenUpdateTapCount = useRef(0);
 -
@@ -9525,7 +9748,7 @@ index 6cb99a7..bc8e120 100644
 -          ? gt`Update ready`
 -          : updateState === "restarting"
 -            ? gt`Restarting…`
--            : updateState === "current"
+-            : updateState === "current" && storeUpdate === null
 -              ? gt`Up to date`
 -              : null;
 -
@@ -9553,6 +9776,18 @@ index 6cb99a7..bc8e120 100644
  
    return (
      <SettingsSection title={gt({ context: "settings section about this mobile app" })`App`}>
+-      {storeUpdate === null ? null : (
+-        <SettingsRow
+-          icon="arrow.down.circle"
+-          label={gt`Update available`}
+-          onPress={openStorePage}
+-        />
+-      )}
+-      <SettingsRow
+-        icon="star"
+-        label={gt`Rate T3 Code`}
+-        onPress={() => void tryOpenExternalUrl(storeReviewUrl(storePlatform))}
+-      />
        <SettingsRow icon="internaldrive" label={gt`Client Storage`} target="SettingsClientStorage" />
 -      <SettingsRow icon="stethoscope" label={gt`Diagnostics`} target="SettingsDiagnostics" />
        <SettingsRow
@@ -9590,19 +9825,16 @@ index 6cb99a7..bc8e120 100644
    );
  }
 diff --git a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-index e4eed1c..38bd9c1 100644
+index 755b6bdd..38bd9c18 100644
 --- a/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsNotificationsRouteScreen.tsx
-@@ -1,661 +1,20 @@
+@@ -1,658 +1,20 @@
 -import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 -import { getMessages, msg, useGT, useMessages } from "gt-react-native";
 -import * as Dialog from "../../components/ui/Dialog";
 -import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
--import {
--  AuthRelayConfigureScope,
--  AuthRelayWriteScope,
--  type EnvironmentId,
--} from "@t3tools/contracts";
+-import { AuthRelayConfigureScope, AuthRelayWriteScope } from "@t3tools/contracts/auth";
+-import type { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 -import { readEnvironmentScope } from "../../state/session";
 -import { appAtomRegistry } from "../../state/atom-registry";
 -import { serverEnvironment } from "../../state/server";
@@ -9615,7 +9847,7 @@ index e4eed1c..38bd9c1 100644
 -import * as Effect from "effect/Effect";
 -import * as Exit from "effect/Exit";
 -import * as Schema from "effect/Schema";
--import { AsyncResult } from "effect/reactivity";
+-import * as AsyncResult from "effect/reactivity/AsyncResult";
 -import { useRef, useState, useSyncExternalStore } from "react";
 -import { Linking, Platform } from "react-native";
 -import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -10266,7 +10498,7 @@ index e4eed1c..38bd9c1 100644
    );
 diff --git a/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts b/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
 deleted file mode 100644
-index 2043d2c..0000000
+index 2043d2c4..00000000
 --- a/apps/mobile/src/features/settings/SettingsRouteScreen.logic.ts
 +++ /dev/null
 @@ -1,15 +0,0 @@
@@ -10286,7 +10518,7 @@ index 2043d2c..0000000
 -    : { supported: false, subtitle: resolve(msg("Unavailable on this platform")) };
 -}
 diff --git a/apps/mobile/src/features/settings/SettingsRouteScreen.tsx b/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
-index ec62e98..d555050 100644
+index c7dbfbb2..6aa98e7f 100644
 --- a/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
 +++ b/apps/mobile/src/features/settings/SettingsRouteScreen.tsx
 @@ -14,7 +14,6 @@ import {
@@ -10306,9 +10538,9 @@ index ec62e98..d555050 100644
  import { useSavedRemoteConnections } from "../../state/use-remote-environment-registry";
  import { SettingsRow } from "./components/SettingsRow";
 @@ -34,7 +32,6 @@ import { useSettingsEnvironmentFilter } from "./settings-environment-filter";
- import { filterSettingsSections } from "./settings-search";
+ import { filterSettingsSections, type SettingsSearchRow } from "./settings-search";
  import { usePaneRole } from "../../components/ui/Pane";
- import { useGT, useMessages } from "gt-react-native";
+ import { msg, useGT, useMessages } from "gt-react-native";
 -import { openAccount } from "../layout/account-presentation";
  
  export function SettingsRouteScreen() {
@@ -10322,7 +10554,7 @@ index ec62e98..d555050 100644
  }
  
  export function SettingsListScreen(props: {
-@@ -111,40 +108,6 @@ interface SettingsListSection {
+@@ -111,41 +108,6 @@ interface SettingsListSection {
    readonly rows: readonly SettingsListRow[];
  }
  
@@ -10349,6 +10581,7 @@ index ec62e98..d555050 100644
 -          onPress: openAccount,
 -        },
 -        environmentsRow(gt`Environments`, Object.keys(savedConnectionsById).length),
+-        accessRow(gt`Sharing & access`, Object.keys(savedConnectionsById).length),
 -        {
 -          id: "SettingsNotifications",
 -          icon: "bell.badge",
@@ -10363,12 +10596,55 @@ index ec62e98..d555050 100644
  function LocalSettingsRouteScreen() {
    const gt = useGT();
    const { savedConnectionsById } = useSavedRemoteConnections();
+diff --git a/apps/mobile/src/features/settings/access/AccessSettings.tsx b/apps/mobile/src/features/settings/access/AccessSettings.tsx
+index a034c445..6bd8b2d5 100644
+--- a/apps/mobile/src/features/settings/access/AccessSettings.tsx
++++ b/apps/mobile/src/features/settings/access/AccessSettings.tsx
+@@ -37,9 +37,7 @@ import { environmentPresentations } from "../../../state/presentation";
+ import { relayEnvironmentDiscovery } from "../../../state/relay";
+ import { serverEnvironment } from "../../../state/server";
+ import { environmentSession } from "../../../state/session";
+-import { refreshManagedRelayEnvironments } from "../../cloud/managedRelayState";
+ import { hasCloudPublicConfig, resolveCloudPublicConfig } from "../../cloud/publicConfig";
+-import { openAccount } from "../../layout/account-presentation";
+ import { SettingsSection } from "../components/SettingsSection";
+ import { accessEnvironmentsAtom } from "./accessClients";
+ 
+@@ -76,7 +74,7 @@ const {
+   ),
+   updateSettings: serverEnvironment.updateSettings,
+   refreshRelayEnvironments: relayEnvironmentDiscovery.refresh,
+-  onTunnelsChanged: refreshManagedRelayEnvironments,
++  onTunnelsChanged: () => {},
+ });
+ 
+ const ICONS: Record<AccessSettingId, AppSymbolName> = {
+@@ -107,17 +105,8 @@ export function AccessSettingsSection(props: {
+         const account = id === "tunnel" || id === "activity" || id === "webhooks";
+         const presence = accessSettingPresence(id, settings);
+         if (presence === "hidden") return null;
+-        if (account && !signedIn) {
+-          return id === "tunnel" ? (
+-            <ListRow
+-              key={id}
+-              icon={ICONS[id]}
+-              label={messages(label)}
+-              detail={gt`Sign in`}
+-              onPress={openAccount}
+-            />
+-          ) : null;
+-        }
++        // Privacy build: no T3 account, so account-backed switches (tunnel, push, webhooks) stay hidden.
++        if (account && !signedIn) return null;
+         return (
+           <AccessSwitch
+             key={id}
 diff --git a/apps/mobile/src/features/settings/components/settings-page-targets.ts b/apps/mobile/src/features/settings/components/settings-page-targets.ts
-index 26cc7cf..9a4f1fc 100644
+index 8a9ec992..d0af4f84 100644
 --- a/apps/mobile/src/features/settings/components/settings-page-targets.ts
 +++ b/apps/mobile/src/features/settings/components/settings-page-targets.ts
-@@ -22,7 +22,6 @@ export const SETTINGS_PAGE_TARGETS = [
-   "SettingsScheduledTasks",
+@@ -24,7 +24,6 @@ export const SETTINGS_PAGE_TARGETS = [
+   "SettingsTools",
    "SettingsProjectGrouping",
    "SettingsClientStorage",
 -  "SettingsDiagnostics",
@@ -10377,7 +10653,7 @@ index 26cc7cf..9a4f1fc 100644
  ] as const;
 diff --git a/apps/mobile/src/features/threads/ComposerCamera.android.tsx b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
 new file mode 100644
-index 0000000..7caa9dc
+index 00000000..7caa9dc0
 --- /dev/null
 +++ b/apps/mobile/src/features/threads/ComposerCamera.android.tsx
 @@ -0,0 +1,56 @@
@@ -10438,7 +10714,7 @@ index 0000000..7caa9dc
 +  return { camera: null, captureMedia };
 +}
 diff --git a/apps/mobile/src/features/threads/ThreadComposer.tsx b/apps/mobile/src/features/threads/ThreadComposer.tsx
-index f712341..f81d11a 100644
+index 7e22af93..5c254369 100644
 --- a/apps/mobile/src/features/threads/ThreadComposer.tsx
 +++ b/apps/mobile/src/features/threads/ThreadComposer.tsx
 @@ -60,7 +60,6 @@ import Animated, {
@@ -10448,8 +10724,8 @@ index f712341..f81d11a 100644
 -import { armAgentAwarenessLiveActivityForLocalWork } from "../agent-awareness/remoteRegistration";
  import { scopedThreadKey } from "../../lib/scopedEntities";
  import {
-   captureComposerDraftInsertion,
-@@ -792,12 +791,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
+   type ComposerDraftInsertion,
+@@ -848,12 +847,6 @@ export const ThreadComposer = function ThreadComposer(props: ThreadComposerProps
          },
        });
      }
@@ -10463,10 +10739,10 @@ index f712341..f81d11a 100644
  
    const handleDictationSend = (followUp?: ActiveTurnComposerAction) => {
 diff --git a/apps/mobile/src/features/threads/ThreadQueueControl.tsx b/apps/mobile/src/features/threads/ThreadQueueControl.tsx
-index 65087e7..7b2b59d 100644
+index 0487fbc4..af5679c5 100644
 --- a/apps/mobile/src/features/threads/ThreadQueueControl.tsx
 +++ b/apps/mobile/src/features/threads/ThreadQueueControl.tsx
-@@ -45,11 +45,10 @@ import { Menu } from "../../components/ui/Menu";
+@@ -42,11 +42,10 @@ import { Menu } from "../../components/ui/Menu";
  import { ScreenContent } from "../../components/ui/ScreenContent";
  import { scopedThreadKey } from "../../lib/scopedEntities";
  import { useAssetUrl } from "../../state/assets";
@@ -10477,9 +10753,9 @@ index 65087e7..7b2b59d 100644
 -import { environmentServerConfigsAtom, serverEnvironment } from "../../state/server";
 +import { serverEnvironment } from "../../state/server";
  import { useEnvironmentScope } from "../../state/session";
+ import { useModelMentions } from "../../state/model-mentions";
  import { assetImageSource } from "../../lib/assetImageSource";
- import { appAtomRegistry } from "../../state/atom-registry";
-@@ -296,13 +295,6 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
+@@ -304,13 +303,6 @@ export function ThreadQueueSheet({ route }: StaticScreenProps<QueueTarget>) {
                  }
                  return;
                }
@@ -10494,10 +10770,10 @@ index 65087e7..7b2b59d 100644
            />
          </View>
 diff --git a/apps/mobile/src/features/threads/ThreadRouteScreen.tsx b/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
-index 6da71f0..f18b89e 100644
+index 6a7b50db..794b77d8 100644
 --- a/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
 +++ b/apps/mobile/src/features/threads/ThreadRouteScreen.tsx
-@@ -5,7 +5,6 @@ import { useRememberThreadProject } from "./useRememberThreadProject";
+@@ -6,7 +6,6 @@ import { useRememberThreadProject } from "./useRememberThreadProject";
  import { useOpenPullRequest } from "../../native/useOpenPullRequest";
  import { makeTurnCommandMetadata } from "../../lib/commandMetadata";
  import { buildProjectThreadStartTurnInput } from "../../lib/projectThreadStartTurn";
@@ -10505,7 +10781,7 @@ index 6da71f0..f18b89e 100644
  import { useWorktreeSetup } from "./use-worktree-setup";
  import { worktreeSetupAgentStarted } from "@t3tools/client-runtime/worktree-setup";
  import { AppBar, type AppBarMenu, type AppBarMenuItem } from "../../components/ui/AppBar";
-@@ -1146,11 +1145,6 @@ function ThreadRouteContent(
+@@ -1174,11 +1173,6 @@ function ThreadRouteContent(
        }
        return;
      }
@@ -10517,7 +10793,7 @@ index 6da71f0..f18b89e 100644
    };
  
    const handleOpenTerminal = (nextTerminalId?: string | null) => {
-@@ -1428,11 +1422,6 @@ function ThreadRouteContent(
+@@ -1453,11 +1447,6 @@ function ThreadRouteContent(
      });
      localResendBusy.current = false;
      if (launched._tag !== "Success") return;
@@ -10530,10 +10806,18 @@ index 6da71f0..f18b89e 100644
        StackActions.replace("Thread", {
          environmentId: String(selectedThread.environmentId),
 diff --git a/apps/mobile/src/features/threads/useStartSideChat.ts b/apps/mobile/src/features/threads/useStartSideChat.ts
-index bafd1a5..b48296d 100644
+index 79affcfe..f359b00b 100644
 --- a/apps/mobile/src/features/threads/useStartSideChat.ts
 +++ b/apps/mobile/src/features/threads/useStartSideChat.ts
-@@ -25,10 +25,8 @@ import { useMessages, msg, useGT } from "gt-react-native";
+@@ -7,7 +7,6 @@ import {
+   squashAtomCommandFailure,
+   type AtomCommandResult,
+ } from "@t3tools/client-runtime/state/runtime";
+-import { threadRuntimeIsActive } from "@t3tools/client-runtime/state/models";
+ import {
+   FORGET_SIDE_CHAT_ATTEMPT,
+   FORGET_SIDE_CHAT_WARNING,
+@@ -26,10 +25,8 @@ import { useMessages, msg, useGT } from "gt-react-native";
  import * as Dialog from "../../components/ui/Dialog";
  import { uuidv4 } from "../../lib/uuid";
  import { appAtomRegistry } from "../../state/atom-registry";
@@ -10544,23 +10828,42 @@ index bafd1a5..b48296d 100644
  import { waitForThreadShell } from "./threadForkNavigation";
  import { useOpenLinkedThread } from "./useOpenLinkedThread";
  
-@@ -167,13 +165,6 @@ export function useStartSideChat() {
-       discard();
+@@ -95,14 +92,6 @@ export function useStartSideChat() {
+       commandId: CommandId.make(uuidv4()),
+     };
+     const targetRef = scopeThreadRef(source.environmentId, targetThreadId);
+-    const armActivity = (title: string) =>
+-      armAgentAwarenessLiveActivityForLocalWork({
+-        environmentId: source.environmentId,
+-        threadTitle: title,
+-        projectTitle:
+-          appAtomRegistry.get(environmentServerConfigsAtom).get(source.environmentId)?.environment
+-            .label ?? "T3 Code",
+-      });
+ 
+     if (reused?.messageId !== undefined) {
+       const confirmed = await confirmSideChatTurn({
+@@ -129,9 +118,6 @@ export function useStartSideChat() {
+         return false;
+       }
+       unconfirmedForks.clear(source, commandId, turnKey);
+-      const shell = readShell(targetThreadId);
+-      if (shell && threadRuntimeIsActive(shell.runtime))
+-        armActivity(message.titleSeed || shell.title);
+       openLinkedThread(targetRef);
+       return true;
+     }
+@@ -222,7 +208,6 @@ export function useStartSideChat() {
        return false;
      }
--    armAgentAwarenessLiveActivityForLocalWork({
--      environmentId: source.environmentId,
--      threadTitle: titleSeed || sideChat.title,
--      projectTitle:
--        appAtomRegistry.get(environmentServerConfigsAtom).get(source.environmentId)?.environment
--          .label ?? "T3 Code",
--    });
-     openLinkedThread({ environmentId: source.environmentId, threadId: targetThreadId });
+     unconfirmedForks.clear(source, turnId, turnKey);
+-    armActivity(titleSeed || sideChat.title);
+     openLinkedThread(targetRef);
      return true;
    };
 diff --git a/apps/mobile/src/features/updates/app-updates.test.ts b/apps/mobile/src/features/updates/app-updates.test.ts
 deleted file mode 100644
-index ef8d890..0000000
+index ef8d8909..00000000
 --- a/apps/mobile/src/features/updates/app-updates.test.ts
 +++ /dev/null
 @@ -1,177 +0,0 @@
@@ -10743,7 +11046,7 @@ index ef8d890..0000000
 -});
 diff --git a/apps/mobile/src/features/updates/app-updates.ts b/apps/mobile/src/features/updates/app-updates.ts
 deleted file mode 100644
-index c4d2b6a..0000000
+index c4d2b6ad..00000000
 --- a/apps/mobile/src/features/updates/app-updates.ts
 +++ /dev/null
 @@ -1,531 +0,0 @@
@@ -11279,30 +11582,30 @@ index c4d2b6a..0000000
 -  return () => subscription.remove();
 -}
 diff --git a/apps/mobile/src/i18n/translations/de.json b/apps/mobile/src/i18n/translations/de.json
-index a3752fa..5ee5d94 100644
+index adb2367e..8ef3f5a7 100644
 --- a/apps/mobile/src/i18n/translations/de.json
 +++ b/apps/mobile/src/i18n/translations/de.json
-@@ -11289,8 +11289,6 @@
-   },
+@@ -6172,8 +6172,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Ein Tab geöffnet", "other": [{ "i": 2, "v": "v" }, " Tabs geöffnet"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Hilft dem T3 Code-Team, Verbindungsprobleme zu beheben. Traces enthalten Zeiten, Fehlertypen, eine ID für diese App-Sitzung und die App-Version, nie deine Threads, Prompts oder deinen Code. Du kannst das unter Einstellungen > Über T3 Code > Diagnose ändern.",
    "303f9e0e53a6ce33": ["Aktionen für ", ["environment"]],
 -  "380ac33a4ff9f22e": "Umgebungen werden geladen",
 -  "5db99c0d6e154509": "Verbindungen auf diesem Gerät werden in den Einstellungen verwaltet.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11345,7 +11343,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "one": ["Lokale Entwürfe für ", ["count"], " Cloud-Umgebung konnten vor dem Abmelden nicht gesichert werden."], "other": ["Lokale Entwürfe für ", ["count"], " Cloud-Umgebungen konnten vor dem Abmelden nicht gesichert werden."] }]],
+   "8895876176426e1e": "DPoP-Schlüsselkoordinate besteht nicht aus 32 kanonischen Bytes.",
+   "f45d8b49e274c62e": "Der generierte öffentliche DPoP-Schlüssel ist kein unkomprimierter P-256-Punkt.",
+@@ -6206,7 +6204,6 @@
+   "063bcb497a48e505": ["Erstelle auf ", ["environment"], " einen Kopplungscode, in dessen Einstellungen → Freigabe & Zugriff oder mit `t3 auth pairing create`, und gib ihn hier ein."],
    "7faad0b047fe4aa9": "QR-Code scannen",
    "5aecefdf7630f733": "Zum Scannen tippen",
 -  "230a7de3117292db": "Oder das verwaltete Relay verwenden",
    "5883004554464d02": "Umgebungen schließen",
    "83a931e05f64c696": ["Mehrere Rechner mit ", ["environment"], " verknüpfen…"],
    "613383a88d730855": "Mehrere Umgebungen verknüpfen",
-@@ -11455,9 +11452,6 @@
-     ["product"],
-     " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."
-   ],
+@@ -6253,9 +6250,6 @@
+   "b769ecfb64585798": "Absturzberichte",
+   "dc7bb245682702c3": "Absturzberichte senden",
+   "e98d7b1583b5057c": ["Wenn die App über ", ["product"], " eine Verbindung zu einem Computer herstellt, sendet sie dem T3 Code-Team, wie lange jeder Schritt gedauert hat, den Fehlertyp, eine ID für diese App-Sitzung und die App-Version. Traces enthalten nie deine Threads, Prompts oder deinen Code."],
 -  "93eb8ae0bf209025": "Absturzprotokoll wird gelesen…",
 -  "4429ccae147b2b2f": "Füge den Bericht in ein GitHub-Issue ein. Er enthält die App-Version, die JavaScript-Fehlermeldung und den Komponenten-Stack. Fehlermeldungen können Werte aus der App zitieren, also lies ihn vor dem Teilen durch.",
 -  "58df920ec2681250": "Wenn die App abstürzt oder auf einen Fehler stößt, sendet sie die Fehlermeldung, den Stacktrace, die App-Version sowie Gerätemodell und Betriebssystemversion an das T3-Code-Team. Jeder Start sendet außerdem Startzeiten. Berichte tragen eine zufällige ID für diese Installation.",
@@ -11310,30 +11613,30 @@ index a3752fa..5ee5d94 100644
    "9f5803fbf9c4c9f2": "Versuch, die Diff-Ansicht erneut zu laden.",
    "6303d25312581389": "Diff erneut laden",
 diff --git a/apps/mobile/src/i18n/translations/en.json b/apps/mobile/src/i18n/translations/en.json
-index 2b4aad8..3a2fd4b 100644
+index d6dcf454..0c90601c 100644
 --- a/apps/mobile/src/i18n/translations/en.json
 +++ b/apps/mobile/src/i18n/translations/en.json
-@@ -11057,8 +11057,6 @@
-   },
+@@ -5548,8 +5548,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "One tab open", "other": [{ "i": 2, "v": "v" }, " tabs open"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Helps the T3 Code team fix connection problems. Traces hold timings, error types, an ID for this app session, and the app version, never your threads, prompts, or code. You can change this in Settings > About T3 Code > Diagnostics.",
    "303f9e0e53a6ce33": ["Actions for ", ["environment"]],
 -  "380ac33a4ff9f22e": "Loading environments",
 -  "5db99c0d6e154509": "Connections on this device are managed in Settings.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11108,7 +11106,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "other": ["Could not preserve local drafts for ", ["count"], " cloud environments before sign-out."] }]],
+   "8895876176426e1e": "DPoP key coordinate is not 32 canonical bytes.",
+   "f45d8b49e274c62e": "Generated DPoP public key is not an uncompressed P-256 point.",
+@@ -5582,7 +5580,6 @@
+   "063bcb497a48e505": ["Create a pairing code on ", ["environment"], ", in its Settings → Sharing & access or with `t3 auth pairing create`, and enter it here."],
    "7faad0b047fe4aa9": "Scan QR code",
    "5aecefdf7630f733": "Tap to scan",
 -  "230a7de3117292db": "Or use the managed relay",
    "5883004554464d02": "Close environments",
    "83a931e05f64c696": ["Link several machines to ", ["environment"], "…"],
    "613383a88d730855": "Link several environments",
-@@ -11219,9 +11216,6 @@
-     ["product"],
-     ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."
-   ],
+@@ -5629,9 +5626,6 @@
+   "b769ecfb64585798": "Crash reports",
+   "dc7bb245682702c3": "Send crash reports",
+   "e98d7b1583b5057c": ["When the app connects to a computer through ", ["product"], ", it sends the T3 Code team how long each step took, any error type, an ID for this app session, and the app version. Traces never include your threads, prompts, or code."],
 -  "93eb8ae0bf209025": "Reading crash log…",
 -  "4429ccae147b2b2f": "Paste the report into a GitHub issue. It contains the app version, the JavaScript error message, and the component stack. Error messages can quote values from the app, so read it over before sharing.",
 -  "58df920ec2681250": "When the app crashes or hits an error, it sends the error message, the stack trace, the app version, and the device model and OS version to the T3 Code team. Each launch also sends startup timings. Reports carry a random ID for this install.",
@@ -11341,30 +11644,30 @@ index 2b4aad8..3a2fd4b 100644
    "9f5803fbf9c4c9f2": "Try loading the diff view again.",
    "6303d25312581389": "Retry diff",
 diff --git a/apps/mobile/src/i18n/translations/es.json b/apps/mobile/src/i18n/translations/es.json
-index 914a175..941dba3 100644
+index c00ba2d5..b8174ee6 100644
 --- a/apps/mobile/src/i18n/translations/es.json
 +++ b/apps/mobile/src/i18n/translations/es.json
-@@ -11259,8 +11259,6 @@
-   },
+@@ -6030,8 +6030,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Una pestaña abierta", "other": [{ "i": 2, "v": "v" }, " pestañas abiertas"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Ayuda al equipo de T3 Code a solucionar problemas de conexión. Las trazas incluyen tiempos, tipos de error, un ID de esta sesión de la app y la versión de la app, nunca tus hilos, prompts ni código. Puedes cambiarlo en Ajustes > Acerca de T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Acciones de ", ["environment"]],
 -  "380ac33a4ff9f22e": "Cargando entornos",
 -  "5db99c0d6e154509": "Las conexiones de este dispositivo se gestionan en Ajustes.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11315,7 +11313,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "one": ["No se pudieron conservar los borradores locales de ", ["count"], " entorno en la nube antes de cerrar sesión."], "other": ["No se pudieron conservar los borradores locales de ", ["count"], " entornos en la nube antes de cerrar sesión."] }]],
+   "8895876176426e1e": "La coordenada de la clave DPoP no tiene 32 bytes canónicos.",
+   "f45d8b49e274c62e": "La clave pública DPoP generada no es un punto P-256 sin comprimir.",
+@@ -6064,7 +6062,6 @@
+   "063bcb497a48e505": ["Crea un código de emparejamiento en ", ["environment"], ", en sus Ajustes → Compartir y acceso o con `t3 auth pairing create`, e introdúcelo aquí."],
    "7faad0b047fe4aa9": "Escanear código QR",
    "5aecefdf7630f733": "Toca para escanear",
 -  "230a7de3117292db": "O usa el relay gestionado",
    "5883004554464d02": "Cerrar entornos",
    "83a931e05f64c696": ["Vincular varias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular varios entornos",
-@@ -11426,9 +11423,6 @@
-     ["product"],
-     ", envía al equipo de T3 Code cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."
-   ],
+@@ -6111,9 +6108,6 @@
+   "b769ecfb64585798": "Informes de fallos",
+   "dc7bb245682702c3": "Enviar informes de fallos",
+   "e98d7b1583b5057c": ["Cuando la app se conecta a un ordenador mediante ", ["product"], ", envía al equipo de T3 Code cuánto tardó cada paso, el tipo de error, un ID de esta sesión de la app y la versión de la app. Las trazas nunca incluyen tus hilos, prompts ni código."],
 -  "93eb8ae0bf209025": "Leyendo el registro de fallos…",
 -  "4429ccae147b2b2f": "Pega el informe en una incidencia de GitHub. Contiene la versión de la app, el mensaje de error de JavaScript y la pila de componentes. Los mensajes de error pueden citar valores de la app, así que revísalo antes de compartirlo.",
 -  "58df920ec2681250": "Cuando la app falla o encuentra un error, envía al equipo de T3 Code el mensaje de error, la traza de la pila, la versión de la app y el modelo y la versión del sistema del dispositivo. Cada inicio también envía tiempos de arranque. Los informes llevan un ID aleatorio para esta instalación.",
@@ -11372,30 +11675,30 @@ index 914a175..941dba3 100644
    "9f5803fbf9c4c9f2": "Prueba a cargar de nuevo la vista del diff.",
    "6303d25312581389": "Reintentar diff",
 diff --git a/apps/mobile/src/i18n/translations/fr.json b/apps/mobile/src/i18n/translations/fr.json
-index c189d43..1b41e14 100644
+index 3740b9f4..a2ebcb7f 100644
 --- a/apps/mobile/src/i18n/translations/fr.json
 +++ b/apps/mobile/src/i18n/translations/fr.json
-@@ -11310,8 +11310,6 @@
-   },
+@@ -6058,8 +6058,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Un onglet ouvert", "other": [{ "i": 2, "v": "v" }, " onglets ouverts"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Aide l’équipe T3 Code à résoudre les problèmes de connexion. Les traces contiennent des durées, des types d’erreur, un identifiant de cette session de l’app et la version de l’app, jamais vos fils, prompts ni votre code. Modifiable dans Réglages > À propos de T3 Code > Diagnostic.",
    "303f9e0e53a6ce33": ["Actions pour ", ["environment"]],
 -  "380ac33a4ff9f22e": "Chargement des environnements",
 -  "5db99c0d6e154509": "Les connexions de cet appareil sont gérées dans les Paramètres.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11366,7 +11364,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "one": ["Impossible de conserver les brouillons locaux de ", ["count"], " environnement cloud avant la déconnexion."], "other": ["Impossible de conserver les brouillons locaux de ", ["count"], " environnements cloud avant la déconnexion."] }]],
+   "8895876176426e1e": "La coordonnée de la clé DPoP ne fait pas 32 octets canoniques.",
+   "f45d8b49e274c62e": "La clé publique DPoP générée n’est pas un point P-256 non compressé.",
+@@ -6092,7 +6090,6 @@
+   "063bcb497a48e505": ["Créez un code d’appairage sur ", ["environment"], ", dans ses Paramètres → Partage et accès ou avec `t3 auth pairing create`, puis saisissez-le ici."],
    "7faad0b047fe4aa9": "Scanner un code QR",
    "5aecefdf7630f733": "Touchez pour scanner",
 -  "230a7de3117292db": "Ou utilisez le relais géré",
    "5883004554464d02": "Fermer les environnements",
    "83a931e05f64c696": ["Associer plusieurs machines à ", ["environment"], "…"],
    "613383a88d730855": "Associer plusieurs environnements",
-@@ -11476,9 +11473,6 @@
-     ["product"],
-     ", elle envoie à l’équipe T3 Code la durée de chaque étape, le type d’erreur, un identifiant de cette session de l’app et la version de l’app. Les traces n’incluent jamais vos fils, prompts ni votre code."
-   ],
+@@ -6139,9 +6136,6 @@
+   "b769ecfb64585798": "Rapports de plantage",
+   "dc7bb245682702c3": "Envoyer les rapports de plantage",
+   "e98d7b1583b5057c": ["Quand l’app se connecte à un ordinateur via ", ["product"], ", elle envoie à l’équipe T3 Code la durée de chaque étape, le type d’erreur, un identifiant de cette session de l’app et la version de l’app. Les traces n’incluent jamais vos fils, prompts ni votre code."],
 -  "93eb8ae0bf209025": "Lecture du journal des plantages…",
 -  "4429ccae147b2b2f": "Collez le rapport dans une issue GitHub. Il contient la version de l’app, le message d’erreur JavaScript et la pile des composants. Les messages d’erreur peuvent citer des valeurs de l’app, relisez-le donc avant de le partager.",
 -  "58df920ec2681250": "Quand l’app plante ou rencontre une erreur, elle envoie à l’équipe T3 Code le message d’erreur, la trace de pile, la version de l’app, ainsi que le modèle et la version du système de l’appareil. Chaque lancement envoie aussi les temps de démarrage. Les rapports portent un ID aléatoire propre à cette installation.",
@@ -11403,30 +11706,30 @@ index c189d43..1b41e14 100644
    "9f5803fbf9c4c9f2": "Essayez de recharger la vue du diff.",
    "6303d25312581389": "Recharger le diff",
 diff --git a/apps/mobile/src/i18n/translations/ja.json b/apps/mobile/src/i18n/translations/ja.json
-index 1cbc3e2..e77ec99 100644
+index b752e8e7..6f763672 100644
 --- a/apps/mobile/src/i18n/translations/ja.json
 +++ b/apps/mobile/src/i18n/translations/ja.json
-@@ -10687,8 +10687,6 @@
-   },
+@@ -6030,8 +6030,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "1 個のタブを開いています", "other": [{ "i": 2, "v": "v" }, " 個のタブを開いています"] }, "t": "s" } },
    "bb42e5259b4a0da4": "T3 Code チームが接続の問題を修正するのに役立ちます。トレースには所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンが含まれ、スレッド、プロンプト、コードは含まれません。設定 > T3 Code について > 診断 で変更できます。",
    "303f9e0e53a6ce33": [["environment"], " の操作"],
 -  "380ac33a4ff9f22e": "環境を読み込んでいます",
 -  "5db99c0d6e154509": "このデバイスの接続は設定で管理します。",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -10737,7 +10735,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "other": ["サインアウト前に ", ["count"], " 個のクラウド環境のローカルの下書きを保持できませんでした。"] }]],
+   "8895876176426e1e": "DPoP キーの座標が 32 バイトの正規形式ではありません。",
+   "f45d8b49e274c62e": "生成された DPoP 公開鍵が非圧縮の P-256 ポイントではありません。",
+@@ -6064,7 +6062,6 @@
+   "063bcb497a48e505": [["environment"], " の設定 → 共有とアクセス、または `t3 auth pairing create` でペアリングコードを作成し、ここに入力してください。"],
    "7faad0b047fe4aa9": "QR コードをスキャン",
    "5aecefdf7630f733": "タップしてスキャン",
 -  "230a7de3117292db": "または管理対象のリレーを使用",
    "5883004554464d02": "環境を閉じる",
    "83a931e05f64c696": ["複数のマシンを ", ["environment"], " にリンク…"],
    "613383a88d730855": "複数の環境をリンク",
-@@ -10843,9 +10840,6 @@
-     ["product"],
-     " 経由でコンピューターに接続すると、各ステップの所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンを T3 Code チームに送信します。トレースにスレッド、プロンプト、コードは含まれません。"
-   ],
+@@ -6111,9 +6108,6 @@
+   "b769ecfb64585798": "クラッシュレポート",
+   "dc7bb245682702c3": "クラッシュレポートを送信",
+   "e98d7b1583b5057c": ["アプリが ", ["product"], " 経由でコンピューターに接続すると、各ステップの所要時間、エラーの種類、このアプリセッションの ID、アプリのバージョンを T3 Code チームに送信します。トレースにスレッド、プロンプト、コードは含まれません。"],
 -  "93eb8ae0bf209025": "クラッシュログを読み込んでいます…",
 -  "4429ccae147b2b2f": "レポートを GitHub の Issue に貼り付けてください。アプリのバージョン、JavaScript のエラーメッセージ、コンポーネントスタックが含まれます。エラーメッセージにはアプリ内の値が含まれる場合があるため、共有する前に内容を確認してください。",
 -  "58df920ec2681250": "アプリがクラッシュしたりエラーが発生したりすると、エラーメッセージ、スタックトレース、アプリのバージョン、デバイスのモデルと OS のバージョンを T3 Code チームに送信します。起動のたびに起動時間も送信します。レポートにはこのインストール固有のランダムな ID が含まれます。",
@@ -11434,61 +11737,92 @@ index 1cbc3e2..e77ec99 100644
    "9f5803fbf9c4c9f2": "差分ビューをもう一度読み込んでください。",
    "6303d25312581389": "差分を再試行",
 diff --git a/apps/mobile/src/i18n/translations/ko.json b/apps/mobile/src/i18n/translations/ko.json
-index 9aa9c0e..86748c4 100644
+index d9a482da..78501820 100644
 --- a/apps/mobile/src/i18n/translations/ko.json
 +++ b/apps/mobile/src/i18n/translations/ko.json
-@@ -10583,8 +10583,6 @@
-   },
+@@ -5320,8 +5320,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "탭 1개 열림", "other": ["탭 ", { "i": 2, "v": "v" }, "개 열림"] }, "t": "s" } },
    "bb42e5259b4a0da4": "T3 Code 팀이 연결 문제를 해결하는 데 도움이 됩니다. 트레이스에는 소요 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전이 포함되며 스레드, 프롬프트, 코드는 포함되지 않습니다. 설정 > T3 Code 정보 > 진단에서 변경할 수 있습니다.",
    "303f9e0e53a6ce33": [["environment"], " 작업"],
 -  "380ac33a4ff9f22e": "환경 불러오는 중",
 -  "5db99c0d6e154509": "이 기기의 연결은 설정에서 관리합니다.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -10633,7 +10631,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "other": ["로그아웃하기 전에 클라우드 환경 ", ["count"], "개의 로컬 초안을 보존할 수 없습니다."] }]],
+   "8895876176426e1e": "DPoP 키 좌표가 32바이트 정규 형식이 아닙니다.",
+   "f45d8b49e274c62e": "생성된 DPoP 공개 키가 압축되지 않은 P-256 포인트가 아닙니다.",
+@@ -5354,7 +5352,6 @@
+   "063bcb497a48e505": [["environment"], "의 설정 → 공유 및 액세스에서 또는 `t3 auth pairing create`로 페어링 코드를 만든 다음 여기에 입력하세요."],
    "7faad0b047fe4aa9": "QR 코드 스캔",
    "5aecefdf7630f733": "탭하여 스캔",
 -  "230a7de3117292db": "또는 관리형 릴레이 사용",
    "5883004554464d02": "환경 닫기",
    "83a931e05f64c696": ["여러 머신을 ", ["environment"], "에 연결…"],
    "613383a88d730855": "여러 환경 연결",
-@@ -10740,9 +10737,6 @@
-     ["product"],
-     "를 통해 컴퓨터에 연결하면 각 단계에 걸린 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전을 T3 Code 팀에 보냅니다. 트레이스에는 스레드, 프롬프트, 코드가 포함되지 않습니다."
-   ],
+@@ -5401,9 +5398,6 @@
+   "b769ecfb64585798": "충돌 보고서",
+   "dc7bb245682702c3": "충돌 보고서 보내기",
+   "e98d7b1583b5057c": ["앱이 ", ["product"], "를 통해 컴퓨터에 연결하면 각 단계에 걸린 시간, 오류 유형, 이 앱 세션의 ID, 앱 버전을 T3 Code 팀에 보냅니다. 트레이스에는 스레드, 프롬프트, 코드가 포함되지 않습니다."],
 -  "93eb8ae0bf209025": "충돌 로그 읽는 중…",
 -  "4429ccae147b2b2f": "보고서를 GitHub 이슈에 붙여 넣으세요. 앱 버전, JavaScript 오류 메시지, 구성 요소 스택이 포함됩니다. 오류 메시지에 앱의 값이 인용될 수 있으므로 공유하기 전에 읽어 보세요.",
 -  "58df920ec2681250": "앱이 충돌하거나 오류가 발생하면 오류 메시지, 스택 추적, 앱 버전, 기기 모델 및 OS 버전을 T3 Code 팀에 보냅니다. 실행할 때마다 시작 소요 시간도 보냅니다. 보고서에는 이 설치에 대한 임의 ID가 포함됩니다.",
    "1dd993097b000338": "변경 사항을 표시할 수 없습니다",
    "9f5803fbf9c4c9f2": "변경 사항 보기를 다시 불러와 보세요.",
    "6303d25312581389": "변경 사항 다시 시도",
+diff --git a/apps/mobile/src/i18n/translations/pl.json b/apps/mobile/src/i18n/translations/pl.json
+index b194c500..5dbdfe5d 100644
+--- a/apps/mobile/src/i18n/translations/pl.json
++++ b/apps/mobile/src/i18n/translations/pl.json
+@@ -6460,8 +6460,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Jedna karta otwarta", "other": [{ "i": 2, "v": "v" }, " otwartych kart"] }, "t": "s" } },
+   "bb42e5259b4a0da4": "Pomaga zespołowi T3 Code naprawiać problemy z połączeniami. Ślady zawierają czasy, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji, nigdy Twoje wątki, prompty ani kod. Możesz to zmienić w Ustawienia > O T3 Code > Diagnostyka.",
+   "303f9e0e53a6ce33": ["Akcje dla ", ["environment"]],
+-  "380ac33a4ff9f22e": "Wczytywanie środowisk",
+-  "5db99c0d6e154509": "Połączenia na tym urządzeniu są zarządzane w Ustawieniach.",
+   "b5875c7ea9458719": [["count", "plural", { "other": ["Nie udało się zachować lokalnych szkiców dla ", ["count"], " środowisk chmurowych przed wylogowaniem."] }]],
+   "8895876176426e1e": "Współrzędna klucza DPoP nie składa się z 32 bajtów kanonicznych.",
+   "f45d8b49e274c62e": "Wygenerowany klucz publiczny DPoP nie jest nieskompresowanym punktem P-256.",
+@@ -6494,7 +6492,6 @@
+   "063bcb497a48e505": ["Utwórz kod parowania na ", ["environment"], ", w jego Ustawieniach → Udostępnianie i dostęp albo poleceniem `t3 auth pairing create`, i wpisz go tutaj."],
+   "7faad0b047fe4aa9": "Zeskanuj kod QR",
+   "5aecefdf7630f733": "Dotknij, aby zeskanować",
+-  "230a7de3117292db": "Albo skorzystaj z zarządzanego Relay",
+   "5883004554464d02": "Zamknij środowiska",
+   "83a931e05f64c696": ["Połącz kilka maszyn z ", ["environment"], "…"],
+   "613383a88d730855": "Połącz kilka środowisk",
+@@ -6541,9 +6538,6 @@
+   "b769ecfb64585798": "Raporty awarii",
+   "dc7bb245682702c3": "Wysyłaj raporty awarii",
+   "e98d7b1583b5057c": ["Gdy aplikacja łączy się z komputerem przez ", ["product"], ", wysyła zespołowi T3 Code czas trwania każdego kroku, typy błędów, identyfikator tej sesji aplikacji i wersję aplikacji. Ślady nigdy nie zawierają Twoich wątków, promptów ani kodu."],
+-  "93eb8ae0bf209025": "Odczytywanie dziennika awarii…",
+-  "4429ccae147b2b2f": "Wklej raport do zgłoszenia na GitHubie. Zawiera wersję aplikacji, komunikat błędu JavaScript i stos komponentów. Komunikaty błędów mogą cytować wartości z aplikacji, więc przeczytaj go przed udostępnieniem.",
+-  "58df920ec2681250": "Gdy aplikacja ulega awarii albo napotyka błąd, wysyła komunikat błędu, ślad stosu, wersję aplikacji oraz model urządzenia i wersję systemu operacyjnego do zespołu T3 Code. Każde uruchomienie wysyła też czasy startu. Raporty zawierają losowy identyfikator tej instalacji.",
+   "1dd993097b000338": "Nie udało się wyświetlić diffu",
+   "9f5803fbf9c4c9f2": "Spróbuj ponownie wczytać widok diffu.",
+   "6303d25312581389": "Ponów diff",
 diff --git a/apps/mobile/src/i18n/translations/pt-BR.json b/apps/mobile/src/i18n/translations/pt-BR.json
-index 21fa9e6..3afba35 100644
+index 80987aeb..3435ded2 100644
 --- a/apps/mobile/src/i18n/translations/pt-BR.json
 +++ b/apps/mobile/src/i18n/translations/pt-BR.json
-@@ -11247,8 +11247,6 @@
-   },
+@@ -5994,8 +5994,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Uma aba aberta", "other": [{ "i": 2, "v": "v" }, " abas abertas"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Ajuda a equipe do T3 Code a corrigir problemas de conexão. Os traces incluem tempos, tipos de erro, um ID desta sessão do app e a versão do app, nunca suas conversas, prompts ou código. Você pode mudar isso em Configurações > Sobre o T3 Code > Diagnóstico.",
    "303f9e0e53a6ce33": ["Ações de ", ["environment"]],
 -  "380ac33a4ff9f22e": "Carregando ambientes",
 -  "5db99c0d6e154509": "As conexões deste dispositivo são gerenciadas em Configurações.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11303,7 +11301,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "one": ["Não foi possível preservar os rascunhos locais de ", ["count"], " ambiente na nuvem antes de sair."], "other": ["Não foi possível preservar os rascunhos locais de ", ["count"], " ambientes na nuvem antes de sair."] }]],
+   "8895876176426e1e": "A coordenada da chave DPoP não tem 32 bytes canônicos.",
+   "f45d8b49e274c62e": "A chave pública DPoP gerada não é um ponto P-256 não comprimido.",
+@@ -6028,7 +6026,6 @@
+   "063bcb497a48e505": ["Crie um código de pareamento em ", ["environment"], ", em Configurações → Compartilhamento e acesso ou com `t3 auth pairing create`, e insira-o aqui."],
    "7faad0b047fe4aa9": "Escanear QR code",
    "5aecefdf7630f733": "Toque para escanear",
 -  "230a7de3117292db": "Ou use o relay gerenciado",
    "5883004554464d02": "Fechar ambientes",
    "83a931e05f64c696": ["Vincular várias máquinas a ", ["environment"], "…"],
    "613383a88d730855": "Vincular vários ambientes",
-@@ -11413,9 +11410,6 @@
-     ["product"],
-     ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."
-   ],
+@@ -6075,9 +6072,6 @@
+   "b769ecfb64585798": "Relatórios de falhas",
+   "dc7bb245682702c3": "Enviar relatórios de falhas",
+   "e98d7b1583b5057c": ["Quando o app se conecta a um computador pelo ", ["product"], ", ele envia à equipe do T3 Code quanto tempo cada etapa levou, o tipo de erro, um ID desta sessão do app e a versão do app. Os traces nunca incluem suas conversas, prompts ou código."],
 -  "93eb8ae0bf209025": "Lendo log de falhas…",
 -  "4429ccae147b2b2f": "Cole o relatório em uma issue do GitHub. Ele contém a versão do app, a mensagem de erro do JavaScript e a pilha de componentes. As mensagens de erro podem citar valores do app, então revise antes de compartilhar.",
 -  "58df920ec2681250": "Quando o app falha ou encontra um erro, ele envia a mensagem de erro, o stack trace, a versão do app e o modelo e a versão do sistema do dispositivo à equipe do T3 Code. Cada inicialização também envia os tempos de inicialização. Os relatórios levam um ID aleatório desta instalação.",
@@ -11496,11 +11830,11 @@ index 21fa9e6..3afba35 100644
    "9f5803fbf9c4c9f2": "Tente carregar a visualização do diff novamente.",
    "6303d25312581389": "Tentar o diff novamente",
 diff --git a/apps/mobile/src/i18n/translations/ru.json b/apps/mobile/src/i18n/translations/ru.json
-index 9223497..78e3e68 100644
+index 211c6339..387af811 100644
 --- a/apps/mobile/src/i18n/translations/ru.json
 +++ b/apps/mobile/src/i18n/translations/ru.json
-@@ -12051,8 +12051,6 @@
-   },
+@@ -6288,8 +6288,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "Открыта одна вкладка", "other": ["Открыто вкладок: ", { "i": 2, "v": "v" }] }, "t": "s" } },
    "bb42e5259b4a0da4": "Помогает команде T3 Code устранять проблемы с подключением. Трассировки содержат время, типы ошибок, ID этого сеанса приложения и версию приложения, но никогда ваши треды, промпты или код. Это можно изменить в разделе Настройки > О T3 Code > Диагностика.",
    "303f9e0e53a6ce33": ["Действия для ", ["environment"]],
 -  "380ac33a4ff9f22e": "Загрузка окружений",
@@ -11508,18 +11842,18 @@ index 9223497..78e3e68 100644
    "b5875c7ea9458719": [
      [
        "count",
-@@ -12117,7 +12115,6 @@
-   ],
+@@ -6333,7 +6331,6 @@
+   "063bcb497a48e505": ["Создайте код сопряжения на ", ["environment"], " в разделе «Настройки → Общий доступ» или командой `t3 auth pairing create` и введите его здесь."],
    "7faad0b047fe4aa9": "Сканировать QR-код",
    "5aecefdf7630f733": "Нажмите, чтобы сканировать",
 -  "230a7de3117292db": "Или используйте управляемый relay",
    "5883004554464d02": "Закрыть окружения",
    "83a931e05f64c696": ["Привязать несколько машин к ", ["environment"], "…"],
    "613383a88d730855": "Привязать несколько окружений",
-@@ -12234,9 +12231,6 @@
-     ["product"],
-     ", оно отправляет команде T3 Code длительность каждого шага, тип ошибки, ID этого сеанса приложения и версию приложения. Трассировки никогда не содержат ваши треды, промпты или код."
-   ],
+@@ -6380,9 +6377,6 @@
+   "b769ecfb64585798": "Отчёты о сбоях",
+   "dc7bb245682702c3": "Отправлять отчёты о сбоях",
+   "e98d7b1583b5057c": ["Когда приложение подключается к компьютеру через ", ["product"], ", оно отправляет команде T3 Code длительность каждого шага, тип ошибки, ID этого сеанса приложения и версию приложения. Трассировки никогда не содержат ваши треды, промпты или код."],
 -  "93eb8ae0bf209025": "Чтение журнала сбоев…",
 -  "4429ccae147b2b2f": "Вставьте отчёт в issue на GitHub. Он содержит версию приложения, сообщение об ошибке JavaScript и стек компонентов. Сообщения об ошибках могут цитировать значения из приложения, поэтому прочитайте отчёт перед отправкой.",
 -  "58df920ec2681250": "Когда приложение падает или сталкивается с ошибкой, оно отправляет команде T3 Code сообщение об ошибке, трассировку стека, версию приложения, модель устройства и версию ОС. При каждом запуске также отправляются тайминги запуска. Отчёты содержат случайный ID этой установки.",
@@ -11527,30 +11861,30 @@ index 9223497..78e3e68 100644
    "9f5803fbf9c4c9f2": "Попробуйте загрузить дифф снова.",
    "6303d25312581389": "Повторить дифф",
 diff --git a/apps/mobile/src/i18n/translations/sv.json b/apps/mobile/src/i18n/translations/sv.json
-index d28869f..0f47ac5 100644
+index c9914a5e..58e7c911 100644
 --- a/apps/mobile/src/i18n/translations/sv.json
 +++ b/apps/mobile/src/i18n/translations/sv.json
-@@ -11168,8 +11168,6 @@
-   },
+@@ -5800,8 +5800,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "En flik öppen", "other": [{ "i": 2, "v": "v" }, " flikar öppna"] }, "t": "s" } },
    "bb42e5259b4a0da4": "Hjälper T3 Code-teamet att åtgärda anslutningsproblem. Spårningar innehåller tider, feltyper, ett ID för den här appsessionen och appversionen, aldrig dina trådar, prompter eller din kod. Du kan ändra det under Inställningar > Om T3 Code > Diagnostik.",
    "303f9e0e53a6ce33": ["Åtgärder för ", ["environment"]],
 -  "380ac33a4ff9f22e": "Läser in miljöer",
 -  "5db99c0d6e154509": "Anslutningar på den här enheten hanteras i Inställningar.",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -11220,7 +11218,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "one": ["Kunde inte bevara lokala utkast för ", ["count"], " molnmiljö före utloggningen."], "other": ["Kunde inte bevara lokala utkast för ", ["count"], " molnmiljöer före utloggningen."] }]],
+   "8895876176426e1e": "DPoP-nyckelns koordinat är inte 32 kanoniska byte.",
+   "f45d8b49e274c62e": "Den genererade offentliga DPoP-nyckeln är inte en okomprimerad P-256-punkt.",
+@@ -5834,7 +5832,6 @@
+   "063bcb497a48e505": ["Skapa en parkopplingskod på ", ["environment"], ", i dess Inställningar → Delning och åtkomst eller med `t3 auth pairing create`, och ange den här."],
    "7faad0b047fe4aa9": "Skanna QR-kod",
    "5aecefdf7630f733": "Tryck för att skanna",
 -  "230a7de3117292db": "Eller använd det hanterade reläet",
    "5883004554464d02": "Stäng miljöer",
    "83a931e05f64c696": ["Länka flera datorer till ", ["environment"], "…"],
    "613383a88d730855": "Länka flera miljöer",
-@@ -11331,9 +11328,6 @@
-     ["product"],
-     " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."
-   ],
+@@ -5881,9 +5878,6 @@
+   "b769ecfb64585798": "Kraschrapporter",
+   "dc7bb245682702c3": "Skicka kraschrapporter",
+   "e98d7b1583b5057c": ["När appen ansluter till en dator via ", ["product"], " skickar den hur lång tid varje steg tog, feltypen, ett ID för den här appsessionen och appversionen till T3 Code-teamet. Spårningar innehåller aldrig dina trådar, prompter eller din kod."],
 -  "93eb8ae0bf209025": "Läser kraschloggen…",
 -  "4429ccae147b2b2f": "Klistra in rapporten i ett GitHub-ärende. Den innehåller appversionen, JavaScript-felmeddelandet och komponentstacken. Felmeddelanden kan citera värden från appen, så läs igenom den innan du delar den.",
 -  "58df920ec2681250": "När appen kraschar eller stöter på ett fel skickas felmeddelandet, stackspårningen, appversionen samt enhetsmodell och OS-version till T3 Code-teamet. Varje start skickar också starttider. Rapporterna har ett slumpmässigt id för den här installationen.",
@@ -11558,30 +11892,30 @@ index d28869f..0f47ac5 100644
    "9f5803fbf9c4c9f2": "Försök läsa in diff-vyn igen.",
    "6303d25312581389": "Försök med diffen igen",
 diff --git a/apps/mobile/src/i18n/translations/zh.json b/apps/mobile/src/i18n/translations/zh.json
-index 2a1eb46..3ab00a2 100644
+index a4cd22ad..0b0fa8c1 100644
 --- a/apps/mobile/src/i18n/translations/zh.json
 +++ b/apps/mobile/src/i18n/translations/zh.json
-@@ -10287,8 +10287,6 @@
-   },
+@@ -5099,8 +5099,6 @@
+   "d600a23042aca16a": { "t": "Select", "i": 1, "d": { "b": { "singular": "已打开 1 个标签页", "other": ["已打开 ", { "i": 2, "v": "v" }, " 个标签页"] }, "t": "s" } },
    "bb42e5259b4a0da4": "帮助 T3 Code 团队修复连接问题。追踪数据包含耗时、错误类型、此应用会话的 ID 和应用版本，绝不包含你的线程、提示词或代码。可在 设置 > 关于 T3 Code > 诊断 中更改。",
    "303f9e0e53a6ce33": [["environment"], " 的操作"],
 -  "380ac33a4ff9f22e": "正在加载环境",
 -  "5db99c0d6e154509": "此设备上的连接在“设置”中管理。",
-   "b5875c7ea9458719": [
-     [
-       "count",
-@@ -10334,7 +10332,6 @@
-   ],
+   "b5875c7ea9458719": [["count", "plural", { "other": ["退出登录前无法为 ", ["count"], " 个云环境保留本地草稿。"] }]],
+   "8895876176426e1e": "DPoP 密钥坐标不是 32 个规范字节。",
+   "f45d8b49e274c62e": "生成的 DPoP 公钥不是未压缩的 P-256 点。",
+@@ -5133,7 +5131,6 @@
+   "063bcb497a48e505": ["在 ", ["environment"], " 的设置 → 共享与访问中或使用 `t3 auth pairing create` 创建配对码，然后在此输入。"],
    "7faad0b047fe4aa9": "扫描二维码",
    "5aecefdf7630f733": "轻点以扫描",
 -  "230a7de3117292db": "或使用托管中继",
    "5883004554464d02": "关闭环境",
    "83a931e05f64c696": ["将多台机器关联到 ", ["environment"], "…"],
    "613383a88d730855": "关联多个环境",
-@@ -10440,9 +10437,6 @@
-     ["product"],
-     " 连接到电脑时，会向 T3 Code 团队发送每一步的耗时、错误类型、此应用会话的 ID 和应用版本。追踪数据绝不包含你的线程、提示词或代码。"
-   ],
+@@ -5180,9 +5177,6 @@
+   "b769ecfb64585798": "崩溃报告",
+   "dc7bb245682702c3": "发送崩溃报告",
+   "e98d7b1583b5057c": ["当应用通过 ", ["product"], " 连接到电脑时，会向 T3 Code 团队发送每一步的耗时、错误类型、此应用会话的 ID 和应用版本。追踪数据绝不包含你的线程、提示词或代码。"],
 -  "93eb8ae0bf209025": "正在读取崩溃日志…",
 -  "4429ccae147b2b2f": "将报告粘贴到 GitHub issue 中。报告包含应用版本、JavaScript 错误消息和组件堆栈。错误消息可能会引用应用中的值，分享前请先通读。",
 -  "58df920ec2681250": "当应用崩溃或出错时，会将错误消息、堆栈追踪、应用版本以及设备型号和系统版本发送给 T3 Code 团队。每次启动也会发送启动耗时。报告带有此安装的随机 ID。",
@@ -11589,7 +11923,7 @@ index 2a1eb46..3ab00a2 100644
    "9f5803fbf9c4c9f2": "请尝试重新加载差异视图。",
    "6303d25312581389": "重试差异",
 diff --git a/apps/mobile/src/lib/protectedData.test.ts b/apps/mobile/src/lib/protectedData.test.ts
-index d8a7fd7..223fbba 100644
+index d8a7fd7f..223fbba4 100644
 --- a/apps/mobile/src/lib/protectedData.test.ts
 +++ b/apps/mobile/src/lib/protectedData.test.ts
 @@ -51,9 +51,6 @@ vi.mock("../features/cloud/managedRelayLayer", async () => {
@@ -11603,7 +11937,7 @@ index d8a7fd7..223fbba 100644
    const Layer = await import("effect/Layer");
    return { layerRemoteHttpClient: () => Layer.empty };
 diff --git a/apps/mobile/src/lib/runtime.ts b/apps/mobile/src/lib/runtime.ts
-index 64b98d4..428419f 100644
+index 64b98d42..428419f8 100644
 --- a/apps/mobile/src/lib/runtime.ts
 +++ b/apps/mobile/src/lib/runtime.ts
 @@ -7,7 +7,6 @@ import { layerRemoteHttpClient } from "@t3tools/client-runtime/rpc";
@@ -11635,7 +11969,7 @@ index 64b98d4..428419f 100644
    // failed build is kept for the life of the process.
 diff --git a/apps/mobile/src/native/voiceRecorder.android.ts b/apps/mobile/src/native/voiceRecorder.android.ts
 deleted file mode 100644
-index 4ac0497..0000000
+index 4ac0497d..00000000
 --- a/apps/mobile/src/native/voiceRecorder.android.ts
 +++ /dev/null
 @@ -1,8 +0,0 @@
@@ -11649,7 +11983,7 @@ index 4ac0497..0000000
 -}
 diff --git a/apps/mobile/src/native/voiceTranscription.android.test.ts b/apps/mobile/src/native/voiceTranscription.android.test.ts
 deleted file mode 100644
-index 6c97008..0000000
+index 6c97008c..00000000
 --- a/apps/mobile/src/native/voiceTranscription.android.test.ts
 +++ /dev/null
 @@ -1,95 +0,0 @@
@@ -11750,7 +12084,7 @@ index 6c97008..0000000
 -});
 diff --git a/apps/mobile/src/native/voiceTranscription.android.ts b/apps/mobile/src/native/voiceTranscription.android.ts
 deleted file mode 100644
-index 5d05b2b..0000000
+index 5d05b2bd..00000000
 --- a/apps/mobile/src/native/voiceTranscription.android.ts
 +++ /dev/null
 @@ -1,114 +0,0 @@
@@ -11869,11 +12203,11 @@ index 5d05b2b..0000000
 -  }
 -}
 diff --git a/apps/mobile/src/state/use-remote-environment-registry.ts b/apps/mobile/src/state/use-remote-environment-registry.ts
-index f6eb683..974c5c6 100644
+index 3b594d2d..d50d76bf 100644
 --- a/apps/mobile/src/state/use-remote-environment-registry.ts
 +++ b/apps/mobile/src/state/use-remote-environment-registry.ts
-@@ -8,8 +8,6 @@ import { getMessages, useMessages, msg, type Msg, type M } from "gt-react-native
- import { AsyncResult, Atom } from "effect/reactivity";
+@@ -9,8 +9,6 @@ import * as AsyncResult from "effect/reactivity/AsyncResult";
+ import * as Atom from "effect/reactivity/Atom";
  import { runAtomCommand } from "@t3tools/client-runtime/state/runtime";
  
 -import { hasCloudPublicConfig } from "../features/cloud/publicConfig";
@@ -11881,7 +12215,7 @@ index f6eb683..974c5c6 100644
  import { useConnectionController } from "../features/connection/useConnectionController";
  import { useRetryEnvironment } from "../features/connection/useRetryEnvironment";
  import { environmentPresentations } from "./presentation";
-@@ -26,7 +24,6 @@ import {
+@@ -27,7 +25,6 @@ import {
  import { serverEnvironment } from "./server";
  import { relayEnvironmentDiscovery } from "./relay";
  import { connectPairingUrl as connectPairingUrlCommand } from "../connection/onboarding";
@@ -11889,7 +12223,7 @@ index f6eb683..974c5c6 100644
  
  const RELAY_REMOVAL_ACCOUNT_NOTE: Record<Discovery.RelayEnvironmentRegistration, string | Msg> = {
    registered: msg`It stays on your ${{ connect: "T3 Connect" }} account and keeps its host space. Deregister it under ${{ account: "T3 Account" }} → ${{ connect: "T3 Connect" }} to free it.`,
-@@ -212,19 +209,13 @@ export function useRemoteConnections() {
+@@ -213,19 +210,13 @@ export function useRemoteConnections() {
          appAtomRegistry.get(relayEnvironmentDiscovery.stateValueAtom),
          environmentId,
        );
@@ -11912,7 +12246,7 @@ index f6eb683..974c5c6 100644
      }
 diff --git a/patches/@clerk__expo-native-components@1.1.3.patch b/patches/@clerk__expo-native-components@1.1.3.patch
 deleted file mode 100644
-index ce26372..0000000
+index ce263722..00000000
 --- a/patches/@clerk__expo-native-components@1.1.3.patch
 +++ /dev/null
 @@ -1,129 +0,0 @@
@@ -12046,7 +12380,7 @@ index ce26372..0000000
 - 
 -     return ClerkNativeBridge.shared.makeUserProfileViewController(
 diff --git a/pnpm-workspace.yaml b/pnpm-workspace.yaml
-index dd2b754..ec20cab 100644
+index b8952f4b..a8d817e0 100644
 --- a/pnpm-workspace.yaml
 +++ b/pnpm-workspace.yaml
 @@ -42,7 +42,6 @@ catalog:
@@ -12057,15 +12391,15 @@ index dd2b754..ec20cab 100644
    "@clerk/react": 6.22.1
    "@clerk/shared": 4.53.3
    "@cloudflare/workers-types": 5.20261129.1
-@@ -135,7 +134,6 @@ overrides:
-   expo-audio: 58.0.12
+@@ -138,7 +137,6 @@ overrides:
    expo-camera: 58.0.14
+   expo-image-manipulator: 58.0.16
    expo-network: 58.0.5
 -  "@clerk/expo-native-components": 1.1.3
-   "@cursor/sdk": 1.5.5
+   "@cursor/sdk": 1.7.0
    expo-sharing: 58.0.23
    expo-widgets: 58.0.29
-@@ -191,7 +189,6 @@ overrides:
+@@ -202,7 +200,6 @@ overrides:
    "@clerk/clerk-js>@wallet-standard/core": "-"
    "@clerk/electron": "catalog:"
    "@clerk/electron-passkeys": "catalog:"
@@ -12073,23 +12407,23 @@ index dd2b754..ec20cab 100644
    "@clerk/react": "catalog:"
    "@clerk/shared": "catalog:"
    "@effect/atom-react": "catalog:"
-@@ -273,7 +270,6 @@ patchedDependencies:
-   expo-camera@58.0.14: patches/expo-camera@58.0.14.patch
+@@ -285,7 +282,6 @@ patchedDependencies:
+   expo-image-manipulator@58.0.16: patches/expo-image-manipulator@58.0.16.patch
    expo-video@58.0.14: patches/expo-video@58.0.14.patch
    expo-network@58.0.5: patches/expo-network@58.0.5.patch
 -  "@clerk/expo-native-components@1.1.3": patches/@clerk__expo-native-components@1.1.3.patch
    "@alchemy.run/test@2.0.0-beta.88": patches/@alchemy.run__test@2.0.0-beta.88.patch
    "@effect/vitest@4.2.0": patches/@effect__vitest@4.2.0.patch
    expo-sharing@58.0.23: patches/expo-sharing@58.0.23.patch
-@@ -426,8 +422,6 @@ minimumReleaseAgeExclude:
-   - "@clerk/backend@3.39.0"
+@@ -440,8 +436,6 @@ minimumReleaseAgeExclude:
+   - vite-plus@1.9.0
    - "@clerk/clerk-js@6.50.4"
    - "@clerk/electron@0.1.28"
 -  - "@clerk/expo-native-components@1.1.3"
 -  - "@clerk/expo@4.18.8"
    - "@clerk/react@6.22.1"
    - "@clerk/shared@4.53.3"
-   - "@generaltranslation/api@12.0.0-samsara.21"
+   - "@generaltranslation/api@12.0.0"
 -- 
 2.56.1
 

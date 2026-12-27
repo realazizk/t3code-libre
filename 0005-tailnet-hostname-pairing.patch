@@ -1,6 +1,6 @@
-From eb8d55ad7ef93cd69b9d99f87d239a6b8be3c0f5 Mon Sep 17 00:00:00 2001
+From 44e632444c4e6e1e23a2e0f94308ffd88b56bb5b Mon Sep 17 00:00:00 2001
 From: pkg <pkg@localhost>
-Date: Fri, 25 Dec 2026 09:00:45 +0100
+Date: Sun, 27 Dec 2026 13:08:28 +0100
 Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
 
 ---
@@ -14,10 +14,10 @@ Subject: [PATCH 5/7] tailnet: pair by MagicDNS or tailnet hostname over http
  7 files changed, 116 insertions(+), 22 deletions(-)
 
 diff --git a/apps/desktop/src/backend/DesktopServerExposure.test.ts b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-index 281117d..baee90c 100644
+index 222b8605..843de8e5 100644
 --- a/apps/desktop/src/backend/DesktopServerExposure.test.ts
 +++ b/apps/desktop/src/backend/DesktopServerExposure.test.ts
-@@ -436,6 +436,7 @@ describe("DesktopServerExposure", () => {
+@@ -458,6 +458,7 @@ describe("DesktopServerExposure", () => {
                  "http://127.0.0.1:4173/",
                  "http://192.168.1.20:4173/",
                  `http://${address}:4173/`,
@@ -26,10 +26,10 @@ index 281117d..baee90c 100644
                ],
              );
 diff --git a/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts b/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
-index 1e279da..e577d58 100644
+index d4ab60f8..777288c9 100644
 --- a/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
 +++ b/apps/desktop/src/backend/tailscaleEndpointProvider.test.ts
-@@ -37,6 +37,37 @@ describe("tailscale endpoint provider", () => {
+@@ -38,6 +38,37 @@ describe("tailscale endpoint provider", () => {
      }).pipe(Effect.provide(layerUnusedTailscaleExternalServices)),
    );
  
@@ -68,7 +68,7 @@ index 1e279da..e577d58 100644
      "recognizes a macOS Tailscale tunnel by its IPv6 address when status is unavailable",
      () =>
 diff --git a/apps/desktop/src/backend/tailscaleEndpointProvider.ts b/apps/desktop/src/backend/tailscaleEndpointProvider.ts
-index ec498bd..e417c00 100644
+index f8668e37..52218fc1 100644
 --- a/apps/desktop/src/backend/tailscaleEndpointProvider.ts
 +++ b/apps/desktop/src/backend/tailscaleEndpointProvider.ts
 @@ -121,6 +121,27 @@ const probeServesThisBackend = (localHttpUrl: string) => (baseUrl: string) =>
@@ -123,7 +123,7 @@ index ec498bd..e417c00 100644
    },
  );
 diff --git a/apps/mobile/src/features/connection/pairing.test.ts b/apps/mobile/src/features/connection/pairing.test.ts
-index 76da56c..f271a00 100644
+index 76da56c8..f271a005 100644
 --- a/apps/mobile/src/features/connection/pairing.test.ts
 +++ b/apps/mobile/src/features/connection/pairing.test.ts
 @@ -16,6 +16,15 @@ describe("buildPairingUrl", () => {
@@ -143,7 +143,7 @@ index 76da56c..f271a00 100644
      const pairingUrl = buildPairingUrl(
        "https://remote.example.com/?host=https%3A%2F%2Fother.example.com",
 diff --git a/apps/mobile/src/features/connection/pairing.ts b/apps/mobile/src/features/connection/pairing.ts
-index 9a86d12..ad12da0 100644
+index 9a86d12c..ad12da0f 100644
 --- a/apps/mobile/src/features/connection/pairing.ts
 +++ b/apps/mobile/src/features/connection/pairing.ts
 @@ -1,4 +1,4 @@
@@ -184,7 +184,7 @@ index 9a86d12..ad12da0 100644
      url.search = "";
      url.hash = new URLSearchParams([["token", c]]).toString();
 diff --git a/packages/shared/src/remote.test.ts b/packages/shared/src/remote.test.ts
-index 890d61d..9bdab09 100644
+index 890d61de..9bdab09a 100644
 --- a/packages/shared/src/remote.test.ts
 +++ b/packages/shared/src/remote.test.ts
 @@ -61,11 +61,28 @@ describe("remote", () => {
@@ -219,7 +219,7 @@ index 890d61d..9bdab09 100644
      const pairingUrl = "https://vps.example.com/pair#token=ABC123";
      const appLink = buildPairingAppLink(pairingUrl);
 diff --git a/packages/shared/src/remote.ts b/packages/shared/src/remote.ts
-index 69439fe..5b9831c 100644
+index 69439fed..5b9831c4 100644
 --- a/packages/shared/src/remote.ts
 +++ b/packages/shared/src/remote.ts
 @@ -76,6 +76,25 @@ export type RemotePairingTargetError = typeof RemotePairingTargetError.Type;
